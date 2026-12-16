@@ -16,9 +16,6 @@ const store = {
 		}
 	},
 };
-
-// these two are stringified and injected into proxied pages,
-// so they must not reference anything outside themselves
 const codec = {
 	encode: (url) => {
 		if (!url) return url;
@@ -34,7 +31,6 @@ const codec = {
 	decode: (path) => {
 		if (!path) return path;
 		const key = "astolfo";
-		// anything after a literal slash was appended to the encoded part (import maps)
 		const cut = path.indexOf("/");
 		const head = cut < 0 ? path : path.slice(0, cut);
 		const tail = cut < 0 ? "" : path.slice(cut);
@@ -47,15 +43,12 @@ const codec = {
 		return decodeURIComponent(out) + decodeURIComponent(tail);
 	},
 };
-
 function el(tag, cls, text) {
 	const e = document.createElement(tag);
 	if (cls) e.className = cls;
 	if (text != null) e.textContent = text;
 	return e;
 }
-
-// ---- icons ----
 const ICONS = {
 	globe:
 		'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
@@ -123,10 +116,6 @@ function iconEl(name) {
 	i.dataset.done = "1";
 	return i;
 }
-
-// ---- character art: a plain silhouette until you paste your own image link ----
-const SPRITE =
-	'<svg viewBox="0 0 120 200" fill="none"><path d="M60 14c-14 0-24 11-24 26 0 8 3 15 8 20-14 10-24 28-24 52 0 14 4 28 10 42h60c6-14 10-28 10-42 0-24-10-42-24-52 5-5 8-12 8-20 0-15-10-26-24-26z" fill="#fff" fill-opacity=".88"/><circle cx="60" cy="44" r="14" fill="#0a0e1a" opacity=".55"/><path d="M99 34l-6 148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="26" r="8" fill="currentColor"/></svg>';
 function applySprite() {
 	for (const n of document.querySelectorAll("[data-sprite]")) {
 		if (state.sprite) {
@@ -135,15 +124,13 @@ function applySprite() {
 				n.textContent = "";
 				img = el("img");
 				img.alt = "";
-				img.onerror = () => (n.innerHTML = SPRITE);
+				img.onerror = () => (n.textContent = "");
 				n.append(img);
 			}
 			if (img.getAttribute("src") !== state.sprite) img.src = state.sprite;
-		} else if (!n.querySelector("svg")) n.innerHTML = SPRITE;
+		} else n.textContent = "";
 	}
 }
-
-// ---- wallpapers: hosted photos, each with a gradient shown first and as the fallback ----
 const photo = (id, w) =>
 	`https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=${w}`;
 const walls = [
@@ -256,11 +243,9 @@ function paintWall(node, src, fb, cb) {
 	};
 	img.src = src;
 }
-
-// ---- state ----
 const DEFAULTS = {
 	name: "",
-	shell: "classic", // classic | fluid | basic | retro
+	shell: "classic",
 	wall: "aurora",
 	wallurl: "",
 	accent: "#7aa7ff",
@@ -293,8 +278,6 @@ function undo() {
 	store.set("jv", JSON.stringify(state));
 	applyState();
 }
-
-// ---- themes ----
 const THEME_KEYS = [
 	"shell",
 	"wall",
@@ -420,8 +403,6 @@ const allThemes = () => [...themes, ...savedThemes()];
 const pick = (obj, keys) =>
 	Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
 const themeMatches = (p) => Object.keys(p).every((k) => state[k] === p[k]);
-
-// ---- clock, date and little widgets ----
 const visits = (() => {
 	const n = (parseInt(store.get("visits", "0"), 10) || 0) + 1;
 	store.set("visits", String(n));
@@ -460,7 +441,7 @@ function tick() {
 	});
 	$("tray-date").textContent = d.toLocaleDateString();
 }
-setInterval(tick, 1000);
+setInterval(tick, 1e3);
 const quotes = [
 	"you showed up. that counts.",
 	"small steps still move you forward.",
@@ -493,8 +474,6 @@ function toast(msg) {
 	clearTimeout(toast.t);
 	toast.t = setTimeout(() => (t.hidden = true), 3700);
 }
-
-// ---- apply the whole state to the page ----
 let curWallCss = GRAD_INK;
 let lastTiled = false;
 function pvHTML() {
@@ -544,6 +523,7 @@ function applyState() {
 		state.mode === "light" ? "moon" : "sun",
 	);
 	applySprite();
+	$("spritebox").hidden = !state.sprite;
 	tick();
 	if (lastTiled && state.shell !== "fluid")
 		for (const x of document.querySelectorAll(".window"))
@@ -557,8 +537,6 @@ function applyState() {
 	syncDock();
 }
 let samplePv = false;
-
-// ================= customizer (used by setup and by Settings) =================
 const czList = [];
 const CZ_PANES = [
 	["themes", "Themes", "spark"],
@@ -601,7 +579,6 @@ const ACCENTS = [
 	"#34d399",
 	"#2dd4bf",
 ];
-
 function btn(label, cls, fn) {
 	const b = el("button", cls, label);
 	b.type = "button";
@@ -625,8 +602,7 @@ function opts(items, current, onPick) {
 	return w;
 }
 const extraNodes = { cloak: $("x-cloak"), account: $("x-account") };
-
-function createCz(host, { setup }) {
+function createCz(host, { setup: setup }) {
 	let cur = "themes";
 	const panes = setup ? CZ_PANES : [...CZ_PANES, ...CZ_EXTRA];
 	host.textContent = "";
@@ -639,7 +615,6 @@ function createCz(host, { setup }) {
 	main.append(head, body, foot);
 	root.append(nav, main);
 	host.append(root);
-
 	function buildPane(id) {
 		const p = el("div", "czpane");
 		if (id === "themes") {
@@ -663,7 +638,7 @@ function createCz(host, { setup }) {
 					if (!name) return;
 					const list = savedThemes();
 					list.push({
-						name,
+						name: name,
 						desc: "Your saved setup.",
 						patch: pick(state, THEME_KEYS),
 					});
@@ -820,7 +795,7 @@ function createCz(host, { setup }) {
 				const img = new Image();
 				const u = URL.createObjectURL(f);
 				img.onload = () => {
-					const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+					const k = Math.min(1, 2e3 / Math.max(img.width, img.height));
 					const c = document.createElement("canvas");
 					c.width = Math.round(img.width * k);
 					c.height = Math.round(img.height * k);
@@ -887,7 +862,6 @@ function createCz(host, { setup }) {
 		}
 		return p;
 	}
-
 	function render() {
 		const top = body.scrollTop;
 		nav.textContent = "";
@@ -938,7 +912,7 @@ function createCz(host, { setup }) {
 			foot.append(u, g);
 		}
 	}
-	const api = { render };
+	const api = { render: render };
 	czList.push(api);
 	render();
 	return api;
@@ -946,8 +920,6 @@ function createCz(host, { setup }) {
 function renderAllCz() {
 	for (const c of czList) c.render();
 }
-
-// ================= first-run setup =================
 function openSetup() {
 	$("setup").hidden = false;
 	$("step1").hidden = false;
@@ -1014,15 +986,13 @@ $("signout").onclick = () => {
 	} catch {}
 	location.reload();
 };
-
-// ================= lock screen (a local lock only, not real account security) =================
 function unlock(name) {
 	try {
 		sessionStorage.setItem("user", name);
 	} catch {}
 	$("lock").hidden = true;
 	$("desk").hidden = false;
-	if (!state.name && name !== "guest") set({ name }, { noUndo: true });
+	if (!state.name && name !== "guest") set({ name: name }, { noUndo: true });
 	applyState();
 	if (store.get("jv-setup", "0") !== "1") openSetup();
 	else toast(`Welcome back${state.name ? ", " + state.name : ""}`);
@@ -1066,8 +1036,6 @@ $("login").onsubmit = async (e) => {
 	$("pass").value = "";
 	unlock(name);
 };
-
-// ================= windows =================
 let zTop = 10;
 let cascade = 0;
 function place(w) {
@@ -1196,8 +1164,6 @@ for (const w of document.querySelectorAll(".window")) {
 	});
 }
 addEventListener("resize", tile);
-
-// ================= desktop widgets =================
 $("wk-open").onclick = () => showWin("settings");
 $("wk-later").onclick = () => {
 	$("weekcard").hidden = true;
@@ -1214,11 +1180,7 @@ $("dsearch").onkeydown = (e) => {
 const noteBox = $("notetext");
 noteBox.value = store.get("notes", "");
 noteBox.oninput = () => store.set("notes", noteBox.value);
-
-// settings window gets the customizer
 createCz($("settings-body"), { setup: false });
-
-// ================= relay + browser tabs =================
 let controllerP;
 async function startController() {
 	await navigator.serviceWorker.register("/lively.js");
@@ -1235,7 +1197,7 @@ async function startController() {
 			wasmPath: "/prism/prism.wasm",
 			injectPath: "/polygon/polygon.inject.js",
 			virtualWasmPath: "prism.wasm.js",
-			codec,
+			codec: codec,
 		},
 		ionjetConfig: { maskedfiles: ["polygon.inject.js", "prism.wasm.js"] },
 	});
@@ -1249,11 +1211,9 @@ function getController() {
 	});
 	return controllerP;
 }
-
 const tabs = [];
 let active = null;
 const pageWin = () => active?.iframe.contentWindow;
-
 function renderTabs() {
 	const list = $("tablist");
 	list.textContent = "";
@@ -1289,13 +1249,12 @@ function newTab() {
 	iframe.title = "Page";
 	iframe.hidden = true;
 	$("stage").append(iframe);
-	const t = { iframe, frame: null, title: "New tab", url: null };
+	const t = { iframe: iframe, frame: null, title: "New tab", url: null };
 	iframe.addEventListener("load", () => {
 		if (!t.url) return;
 		try {
 			const d = iframe.contentDocument;
 			if (d && d.title) t.title = d.title;
-			// keys pressed inside the proxied page don't reach this window by themselves
 			iframe.contentWindow.addEventListener("keydown", hotkey, true);
 		} catch {}
 		renderTabs();
@@ -1376,8 +1335,6 @@ addEventListener("keydown", (e) => {
 		else $("ntq").focus();
 	}
 });
-
-// ---- restore the session ----
 let user;
 try {
 	user = sessionStorage.getItem("user");
@@ -1386,7 +1343,6 @@ mode(false);
 tick();
 applyState();
 if (user) unlock(user);
-// ---- tab cloak ----
 const icon = (color, text) =>
 	"data:image/svg+xml," +
 	encodeURIComponent(
@@ -1416,10 +1372,7 @@ function showCustom() {
 	$("custom-name").hidden = !on;
 	$("custom-icon").hidden = !on;
 }
-
-// ---- decoy and anti-close ----
 let leaving = false;
-// the top window can be cross-origin if we are embedded somewhere else
 function topWin() {
 	try {
 		void window.top.document;
@@ -1443,10 +1396,6 @@ function hotkey(e) {
 	}
 }
 addEventListener("keydown", hotkey);
-
-// the guard lives on the top window so it still works when we run inside
-// an about:blank or blob: wrapper; it is always re-bound because the old
-// handler can belong to an iframe that has since been reloaded
 function guardHandler(e) {
 	if (leaving) return;
 	e.preventDefault();
@@ -1458,9 +1407,6 @@ function setAntiClose(on) {
 	top.__antiClose = on ? guardHandler : null;
 	if (on) top.addEventListener("beforeunload", guardHandler);
 }
-
-// ---- about:blank and blob: launchers ----
-// the wrapper copies whatever title and icon this tab is wearing right now
 const FRAME_CSS =
 	"html,body{margin:0;height:100%;overflow:hidden;background:#000}" +
 	"iframe{position:fixed;inset:0;width:100%;height:100%;border:0}";
@@ -1469,7 +1415,6 @@ const esc = (s) =>
 		/[&<>"]/g,
 		(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
 	);
-
 function openBlank() {
 	const win = window.open("about:blank", "_blank");
 	if (!win) return false;
@@ -1485,7 +1430,7 @@ function openBlank() {
 	const frame = doc.createElement("iframe");
 	frame.src = location.href;
 	doc.body.appendChild(frame);
-	panic(); // the original tab becomes the decoy
+	panic();
 	return true;
 }
 function openBlob() {
@@ -1512,22 +1457,19 @@ function launch(mode) {
 	return ok;
 }
 function autoLaunch() {
-	if (window.self !== window.top) return; // already inside the wrapper
+	if (window.self !== window.top) return;
 	if (new URLSearchParams(location.search).has("nocloak")) return;
 	if ($("auto").value === "off") return;
 	if (launch($("auto").value)) return;
-	// pop-up blockers want a user gesture, so retry on the first click or key
 	const retry = () => {
 		if ($("auto").value !== "off") launch($("auto").value);
 	};
 	addEventListener("pointerdown", retry, { once: true });
 	addEventListener("keydown", retry, { once: true });
 }
-
-// ---- settings ----
 function restore(id, key, fallback) {
 	$(id).value = store.get(key, fallback);
-	if ($(id).value === "") $(id).value = fallback; // saved value no longer valid
+	if ($(id).value === "") $(id).value = fallback;
 }
 restore("cloak", "cloak", "none");
 restore("auto", "auto", "blank");
@@ -1538,7 +1480,6 @@ $("guard").checked = store.get("guard", "0") === "1";
 showCustom();
 applyCloak(document, $("icon"));
 setAntiClose($("guard").checked);
-
 $("cloak").onchange = () => {
 	store.set("cloak", $("cloak").value);
 	showCustom();

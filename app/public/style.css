@@ -1719,7 +1719,6 @@ body.tiled .window:not(.max) {
 	}
 }
 
-/* narrow browser windows (tiled layouts): keep the address bar usable */
 .toolbar {
 	container-type: inline-size;
 }
