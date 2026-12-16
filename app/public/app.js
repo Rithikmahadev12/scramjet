@@ -57,14 +57,36 @@ const cloaks = {
 	docs: ["Untitled document", icon("#1a73e8", "≡")],
 	tab: ["New Tab", "data:,"],
 };
+function cloakFor() {
+	if ($("cloak").value === "custom")
+		return [
+			$("cname").value.trim() || cloaks.none[0],
+			$("cicon").value.trim() || "data:,",
+		];
+	return cloaks[$("cloak").value] || cloaks.none;
+}
 function applyCloak(doc, link) {
-	const [title, href] = cloaks[$("cloak").value] || cloaks.none;
+	const [title, href] = cloakFor();
 	doc.title = title;
 	link.href = href;
+}
+function showCustom() {
+	const on = $("cloak").value === "custom";
+	$("custom-name").hidden = !on;
+	$("custom-icon").hidden = !on;
 }
 
 // ---- decoy and anti-close ----
 let leaving = false;
+// the top window can be cross-origin if we are embedded somewhere else
+function topWin() {
+	try {
+		void window.top.document;
+		return window.top;
+	} catch {
+		return window;
+	}
+}
 function decoyUrl() {
 	const v = $("decoy").value.trim();
 	return /^https?:\/\//.test(v) ? v : "https://www.google.com/";
@@ -80,41 +102,124 @@ function hotkey(e) {
 	}
 }
 addEventListener("keydown", hotkey);
-addEventListener("beforeunload", (e) => {
-	if (leaving || !$("guard").checked) return;
+
+// the guard lives on the top window so it still works when we run inside
+// an about:blank or blob: wrapper; it is always re-bound because the old
+// handler can belong to an iframe that has since been reloaded
+function guardHandler(e) {
+	if (leaving) return;
 	e.preventDefault();
 	e.returnValue = "";
-});
+}
+function setAntiClose(on) {
+	const top = topWin();
+	if (top.__antiClose) top.removeEventListener("beforeunload", top.__antiClose);
+	top.__antiClose = on ? guardHandler : null;
+	if (on) top.addEventListener("beforeunload", guardHandler);
+}
 
-// ---- about:blank ----
+// ---- about:blank and blob: launchers ----
+// the wrapper copies whatever title and icon this tab is wearing right now
+const FRAME_CSS =
+	"html,body{margin:0;height:100%;overflow:hidden;background:#000}" +
+	"iframe{position:fixed;inset:0;width:100%;height:100%;border:0}";
+const esc = (s) =>
+	s.replace(
+		/[&<>"]/g,
+		(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+	);
+
 function openBlank() {
 	const win = window.open("about:blank", "_blank");
-	if (!win) return ($("status").textContent = "allow pop-ups first");
+	if (!win) return false;
 	const doc = win.document;
+	doc.title = document.title;
 	const link = doc.createElement("link");
 	link.rel = "icon";
+	link.href = $("icon").href;
 	doc.head.appendChild(link);
-	applyCloak(doc, link);
+	const style = doc.createElement("style");
+	style.textContent = FRAME_CSS;
+	doc.head.appendChild(style);
 	const frame = doc.createElement("iframe");
 	frame.src = location.href;
-	frame.style.cssText =
-		"position:fixed;inset:0;width:100%;height:100%;border:0";
 	doc.body.appendChild(frame);
 	panic(); // the original tab becomes the decoy
+	return true;
+}
+function openBlob() {
+	const html =
+		`<!doctype html><html><head><meta charset="utf-8">` +
+		`<title>${esc(document.title)}</title>` +
+		`<link rel="icon" href="${esc($("icon").href)}">` +
+		`<style>${FRAME_CSS}</style></head>` +
+		`<body><iframe src="${esc(location.href)}"></iframe></body></html>`;
+	const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+	const win = window.open(url, "_blank");
+	if (!win) {
+		URL.revokeObjectURL(url);
+		return false;
+	}
+	panic();
+	return true;
+}
+function launch(mode) {
+	const ok = mode === "blob" ? openBlob() : openBlank();
+	$("cloak-status").textContent = ok
+		? ""
+		: "allow pop-ups, then click anywhere";
+	return ok;
+}
+function autoLaunch() {
+	if (window.self !== window.top) return; // already inside the wrapper
+	if (new URLSearchParams(location.search).has("nocloak")) return;
+	if ($("auto").value === "off") return;
+	if (launch($("auto").value)) return;
+	// pop-up blockers want a user gesture, so retry on the first click or key
+	const retry = () => {
+		if ($("auto").value !== "off") launch($("auto").value);
+	};
+	addEventListener("pointerdown", retry, { once: true });
+	addEventListener("keydown", retry, { once: true });
 }
 
 // ---- settings ----
-$("cloak").value = store.get("cloak", "none");
+function restore(id, key, fallback) {
+	$(id).value = store.get(key, fallback);
+	if ($(id).value === "") $(id).value = fallback; // saved value no longer valid
+}
+restore("cloak", "cloak", "none");
+restore("auto", "auto", "blank");
+$("cname").value = store.get("cname", "");
+$("cicon").value = store.get("cicon", "");
 $("decoy").value = store.get("decoy", "https://www.google.com/");
 $("guard").checked = store.get("guard", "0") === "1";
+showCustom();
 applyCloak(document, $("icon"));
+setAntiClose($("guard").checked);
+
 $("cloak").onchange = () => {
 	store.set("cloak", $("cloak").value);
+	showCustom();
 	applyCloak(document, $("icon"));
 };
+$("cname").oninput = () => {
+	store.set("cname", $("cname").value);
+	applyCloak(document, $("icon"));
+};
+$("cicon").oninput = () => {
+	store.set("cicon", $("cicon").value);
+	applyCloak(document, $("icon"));
+};
+$("auto").onchange = () => store.set("auto", $("auto").value);
 $("decoy").onchange = () => store.set("decoy", $("decoy").value);
-$("guard").onchange = () => store.set("guard", $("guard").checked ? "1" : "0");
-$("blank").onclick = openBlank;
+$("guard").onchange = () => {
+	store.set("guard", $("guard").checked ? "1" : "0");
+	setAntiClose($("guard").checked);
+};
+$("blank").onclick = () => launch("blank");
+$("blob").onclick = () => launch("blob");
+autoLaunch();
 
 // ---- relay ----
 let ready;
