@@ -1189,7 +1189,7 @@ async function startController() {
 	const controller = new $yebeseController.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new LibcurlTransport.LibcurlClient({
-			wisp: `${wsProtocol}//${location.host}/charon/`,
+			wisp: `${wsProtocol}//${location.host}__WISP_PATH__`,
 		}),
 		config: {
 			prefix: "/~/glass/",

@@ -1,5 +1,6 @@
 // run from the repo root after `./cv build`: node app/server.mjs
 import http from "node:http";
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
@@ -7,6 +8,10 @@ import { server as wisp } from "@mercuryworkshop/wisp-js/server";
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const core = "../packages/core/dist/";
 const ctl = "../packages/controller/dist/";
+
+const wispName =
+	process.env.WISP_PATH || `live/${randomBytes(12).toString("hex")}`;
+const wispPath = `/${wispName.replace(/^\/+|\/+$/g, "")}/`;
 
 // public name -> real file
 const files = {
@@ -28,7 +33,12 @@ const server = http.createServer(async (req, res) => {
 	const file = Object.hasOwn(files, path) && files[path];
 	if (!file) return res.writeHead(404).end("not found");
 	try {
-		const body = await readFile(here(file));
+		let body = await readFile(here(file));
+		const headers = {};
+		if (path === "/app.js") {
+			body = body.toString().replace("__WISP_PATH__", wispPath);
+			headers["cache-control"] = "no-store";
+		}
 		const type = path.endsWith(".wasm")
 			? "application/wasm"
 			: path.endsWith(".js")
@@ -36,7 +46,7 @@ const server = http.createServer(async (req, res) => {
 				: path.endsWith(".css")
 					? "text/css"
 					: "text/html; charset=utf-8";
-		res.writeHead(200, { "content-type": type }).end(body);
+		res.writeHead(200, { ...headers, "content-type": type }).end(body);
 	} catch {
 		console.error("missing file, did you run ./cv build?", here(file));
 		res.writeHead(500).end("missing build output");
@@ -44,7 +54,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.on("upgrade", (req, socket, head) => {
-	if (req.url.startsWith("/charon/")) wisp.routeRequest(req, socket, head);
+	if (req.url === wispPath) wisp.routeRequest(req, socket, head);
 	else socket.destroy();
 });
 
