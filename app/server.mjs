@@ -111,10 +111,10 @@ const server = http.createServer(async (req, res) => {
 	try {
 		let body = await readFile(here(file));
 		const headers = {};
-		if (path === "/app.js") {
-			body = body.toString().replace("__WISP_PATH__", wispPath);
+		if (path === "/" || path === "/app.js")
 			headers["cache-control"] = "no-store";
-		}
+		if (path === "/app.js")
+			body = body.toString().replace("__WISP_PATH__", wispPath);
 		const type = path.endsWith(".wasm")
 			? "application/wasm"
 			: path.endsWith(".js")
