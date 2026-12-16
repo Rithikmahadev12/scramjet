@@ -52,7 +52,7 @@ const icon = (color, text) =>
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="${color}"/><text x="8" y="12" font-size="11" text-anchor="middle" fill="white">${text}</text></svg>`,
 	);
 const cloaks = {
-	none: ["home", "data:,"],
+	none: ["Jarvis OS", "data:,"],
 	drive: ["My Drive", icon("#188038", "D")],
 	docs: ["Untitled document", icon("#1a73e8", "≡")],
 	tab: ["New Tab", "data:,"],
@@ -158,12 +158,109 @@ $("go").onsubmit = async (e) => {
 				? "https://" + url
 				: "https://duckduckgo.com/?q=" + encodeURIComponent(url);
 	try {
-		$("status").textContent = "";
+		$("status").textContent = "loading";
 		ready ??= start();
 		(await ready).go(url);
+		$("start").hidden = true;
+		$("status").textContent = "";
 	} catch (err) {
 		ready = undefined;
-		$("status").textContent = err.message;
+		$("status").textContent = "could not load: " + err.message;
 		console.error(err);
 	}
 };
+const page = () => $("view").contentWindow;
+$("back").onclick = () => page().history.back();
+$("forward").onclick = () => page().history.forward();
+$("reload").onclick = () => page().location.reload();
+
+// ---- clock ----
+function tick() {
+	const d = new Date();
+	const time = d.toLocaleTimeString([], {
+		hour: "2-digit",
+		minute: "2-digit",
+		hour12: false,
+	});
+	for (const el of document.querySelectorAll(".time")) el.textContent = time;
+	$("date").textContent = d.toLocaleDateString([], {
+		weekday: "long",
+		day: "numeric",
+		month: "long",
+	});
+}
+tick();
+setInterval(tick, 1000);
+
+// ---- lock screen (a local lock only, not real account security) ----
+function unlock(name) {
+	try {
+		sessionStorage.setItem("user", name);
+	} catch {}
+	$("who").textContent = name;
+	$("lock").hidden = true;
+	$("desk").hidden = false;
+}
+let creating = false;
+function mode(create) {
+	creating = create;
+	$("tab-in").setAttribute("aria-pressed", !create);
+	$("tab-new").setAttribute("aria-pressed", create);
+	$("enter").textContent = create ? "Create account" : "Sign in";
+	$("error").textContent = "";
+}
+$("tab-in").onclick = () => mode(false);
+$("tab-new").onclick = () => mode(true);
+$("guest").onclick = () => unlock("guest");
+$("signout").onclick = () => {
+	try {
+		sessionStorage.removeItem("user");
+	} catch {}
+	location.reload();
+};
+$("login").onsubmit = async (e) => {
+	e.preventDefault();
+	const name = $("name").value.trim();
+	const pass = $("pass").value;
+	if (!name || !pass)
+		return ($("error").textContent = "enter a nickname and password");
+	if (!crypto.subtle)
+		return ($("error").textContent = "accounts need https or localhost");
+	const bytes = await crypto.subtle.digest(
+		"SHA-256",
+		new TextEncoder().encode(name + "\n" + pass),
+	);
+	const hash = Array.from(new Uint8Array(bytes), (b) =>
+		b.toString(16).padStart(2, "0"),
+	).join("");
+	const key = "account:" + name;
+	const saved = store.get(key, null);
+	if (creating) {
+		if (saved)
+			return ($("error").textContent = "that nickname is taken on this device");
+		store.set(key, hash);
+	} else if (saved !== hash) {
+		return ($("error").textContent = "wrong nickname or password");
+	}
+	$("pass").value = "";
+	unlock(name);
+};
+
+// ---- windows ----
+function open_(id) {
+	for (const w of document.querySelectorAll(".window")) w.hidden = w.id !== id;
+}
+for (const b of document.querySelectorAll("[data-open]"))
+	b.onclick = () => open_(b.dataset.open);
+for (const b of document.querySelectorAll("[data-close]"))
+	b.onclick = () => (b.closest(".window").hidden = true);
+for (const b of document.querySelectorAll("[data-soon]"))
+	b.onclick = () => {
+		$("soon-title").textContent = b.textContent;
+		open_("soon");
+	};
+let user;
+try {
+	user = sessionStorage.getItem("user");
+} catch {}
+if (user) unlock(user);

@@ -1,45 +1,196 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
-		<title>home</title>
+		<title>Jarvis OS</title>
 		<link id="icon" rel="icon" href="data:," />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@300;400;500&display=swap"
+		/>
 		<style>
+			* {
+				box-sizing: border-box;
+			}
+			[hidden] {
+				display: none !important;
+			}
 			html,
 			body {
 				height: 100%;
 				margin: 0;
 			}
 			body {
+				overflow: hidden;
+				color: #fff;
+				font:
+					300 15px Jost,
+					system-ui,
+					sans-serif;
+				background: #000;
+			}
+			/* a single eclipse: black disc, white rim */
+			body::before {
+				content: "";
+				position: fixed;
+				width: 110vmin;
+				height: 110vmin;
+				right: -18vmin;
+				top: -22vmin;
+				border-radius: 50%;
+				background: #000;
+				box-shadow:
+					-3px 5px 0 #fff,
+					-18px 30px 90px #fff6,
+					0 0 0 1px #fff2;
+			}
+			button,
+			input,
+			select {
+				font: inherit;
+				color: #fff;
+				background: #000;
+				border: 1px solid #555;
+				padding: 9px 14px;
+				border-radius: 2px;
+			}
+			button {
+				cursor: pointer;
+			}
+			button:hover,
+			button[aria-pressed="true"] {
+				background: #fff;
+				color: #000;
+			}
+			:focus-visible {
+				outline: 2px solid #fff;
+				outline-offset: 3px;
+			}
+			.big {
+				font:
+					400 clamp(72px, 14vw, 170px) / 1 "Bodoni Moda",
+					Georgia,
+					serif;
+			}
+			#lock,
+			#desk {
+				position: relative;
+				height: 100%;
+			}
+			#lock {
 				display: flex;
 				flex-direction: column;
-				font: 14px system-ui;
-				background: #15151b;
-				color: #eee;
+				justify-content: center;
+				gap: 14px;
+				padding: 4vh 7vw;
+				overflow: auto;
 			}
-			header {
+			#date {
+				font:
+					400 24px "Bodoni Moda",
+					Georgia,
+					serif;
+			}
+			#login {
+				display: grid;
+				gap: 10px;
+				width: min(340px, 100%);
+				margin-top: 18px;
+			}
+			.row {
 				display: flex;
-				flex-wrap: wrap;
-				gap: 6px;
-				padding: 8px;
-				align-items: center;
+				gap: 8px;
 			}
-			input,
-			select,
-			button {
-				font: inherit;
-				padding: 6px;
+			.row > * {
+				flex: 1;
+			}
+			#enter {
+				background: #fff;
+				color: #000;
+				font-weight: 500;
+			}
+			#error {
+				min-height: 1.4em;
+				margin: 0;
+			}
+			#desk {
+				display: flex;
+				flex-direction: column;
+			}
+			#hero {
+				padding: 7vh 7vw;
+				flex: 1;
+			}
+			#dock {
+				display: flex;
+				gap: 6px;
+				flex-wrap: wrap;
+				justify-content: center;
+				align-items: center;
+				margin: 12px;
+				padding: 8px;
+				border: 1px solid #444;
+				background: #000;
+			}
+			.window {
+				position: absolute;
+				inset: 20px 20px 90px;
+				display: flex;
+				flex-direction: column;
+				background: #000;
+				border: 1px solid #fff;
+			}
+			.bar {
+				display: flex;
+				gap: 6px;
+				align-items: center;
+				padding: 8px;
+				border-bottom: 1px solid #444;
+			}
+			.bar b {
+				flex: 1;
+				font:
+					500 17px "Bodoni Moda",
+					Georgia,
+					serif;
+			}
+			#go {
+				display: contents;
 			}
 			#address {
 				flex: 1;
-				min-width: 200px;
+				min-width: 0;
 			}
-			iframe {
+			#stage {
 				flex: 1;
+				position: relative;
+			}
+			#view {
+				width: 100%;
+				height: 100%;
 				border: 0;
 				background: #fff;
+			}
+			#start {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-content: center;
+				text-align: center;
+				background: #000;
+				pointer-events: none;
+			}
+			#start .big {
+				font-size: clamp(48px, 9vw, 110px);
+			}
+			.body {
+				padding: 24px;
+				display: grid;
+				gap: 14px;
+				max-width: 460px;
+				overflow: auto;
 			}
 		</style>
 		<script src="/prism/prism.js"></script>
@@ -47,23 +198,108 @@
 		<script src="/libby/libby.js"></script>
 	</head>
 	<body>
-		<header>
-			<form id="go" style="display: contents">
-				<input id="address" placeholder="search or type a url" />
-				<button>go</button>
+		<main id="lock">
+			<div class="big time"></div>
+			<div id="date"></div>
+			<form id="login">
+				<div class="row">
+					<button type="button" id="tab-in" aria-pressed="true">Sign in</button>
+					<button type="button" id="tab-new" aria-pressed="false">
+						Create account
+					</button>
+				</div>
+				<input
+					id="name"
+					placeholder="Nickname"
+					autocomplete="username"
+					aria-label="Nickname"
+				/>
+				<input
+					id="pass"
+					type="password"
+					placeholder="Password"
+					autocomplete="current-password"
+					aria-label="Password"
+				/>
+				<button id="enter">Sign in</button>
+				<p id="error" role="alert"></p>
+				<button type="button" id="guest">Continue as guest</button>
 			</form>
-			<select id="cloak">
-				<option value="none">no cloak</option>
-				<option value="drive">my drive</option>
-				<option value="docs">untitled document</option>
-				<option value="tab">new tab</option>
-			</select>
-			<button id="blank">about:blank</button>
-			<label><input id="guard" type="checkbox" /> anti-close</label>
-			<input id="decoy" title="decoy url (press ` to jump there)" />
-			<span id="status"></span>
-		</header>
-		<iframe id="view"></iframe>
+			<div>Jarvis OS</div>
+		</main>
+
+		<div id="desk" hidden>
+			<div id="hero">
+				<div class="big time"></div>
+				<p>Welcome, <span id="who"></span>.</p>
+			</div>
+
+			<section class="window" id="browser" hidden>
+				<div class="bar">
+					<button id="back" aria-label="Back">←</button>
+					<button id="forward" aria-label="Forward">→</button>
+					<button id="reload" aria-label="Reload">↻</button>
+					<form id="go">
+						<input
+							id="address"
+							placeholder="Search or enter a URL"
+							aria-label="Address"
+						/><button>Go</button>
+					</form>
+					<button data-close aria-label="Close">✕</button>
+				</div>
+				<span id="status" role="status"></span>
+				<div id="stage">
+					<iframe id="view" title="Page"></iframe>
+					<div id="start">
+						<div class="big">Jarvis</div>
+						<p>Type an address above to begin.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="window" id="settings" hidden>
+				<div class="bar">
+					<b>Settings</b><button data-close aria-label="Close">✕</button>
+				</div>
+				<div class="body">
+					<label
+						>Tab cloak
+						<select id="cloak">
+							<option value="none">Off</option>
+							<option value="drive">My Drive</option>
+							<option value="docs">Untitled document</option>
+							<option value="tab">New Tab</option>
+						</select>
+					</label>
+					<label><input id="guard" type="checkbox" /> Ask before closing</label>
+					<label
+						>Decoy address (press ` to jump there)<br /><input id="decoy"
+					/></label>
+					<button id="blank">Open in about:blank</button>
+					<button id="signout">Sign out</button>
+				</div>
+			</section>
+
+			<section class="window" id="soon" hidden>
+				<div class="bar">
+					<b id="soon-title"></b
+					><button data-close aria-label="Close">✕</button>
+				</div>
+				<div class="body">This app is coming later.</div>
+			</section>
+
+			<nav id="dock">
+				<button data-open="browser">Browser</button>
+				<button data-soon>Files</button>
+				<button data-soon>Games</button>
+				<button data-soon>Music</button>
+				<button data-soon>AI</button>
+				<button data-soon>Chat</button>
+				<button data-open="settings">Settings</button>
+				<span class="time"></span>
+			</nav>
+		</div>
 		<script src="/app.js"></script>
 	</body>
 </html>
