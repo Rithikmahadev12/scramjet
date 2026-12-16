@@ -13,6 +13,7 @@ const files = {
 	"/": "public/index.html",
 	"/app.js": "public/app.js",
 	"/lively.js": "public/lively.js",
+	"/style.css": "public/style.css",
 	"/prism/prism.js": core + "ionjet.js",
 	"/prism/prism.wasm": core + "ionjet.wasm",
 	"/polygon/polygon.api.js": ctl + "controller.api.js",
@@ -32,7 +33,9 @@ const server = http.createServer(async (req, res) => {
 			? "application/wasm"
 			: path.endsWith(".js")
 				? "text/javascript"
-				: "text/html; charset=utf-8";
+				: path.endsWith(".css")
+					? "text/css"
+					: "text/html; charset=utf-8";
 		res.writeHead(200, { "content-type": type }).end(body);
 	} catch {
 		console.error("missing file, did you run ./cv build?", here(file));
