@@ -54,7 +54,7 @@ export default [
 		out.reject = await ask(w, { cmd: "reject" });
 		out.listener = await ask(w, { cmd: "listener" });
 		out.portOpt = await ask(w, { cmd: "portOpt" });
-		out.envelopeLike = await ask(w, { $ionjet$messagetype: "worker", $ionjet$data: 7 });
+		out.envelopeLike = await ask(w, { $yebese$messagetype: "worker", $yebese$data: 7 });
 		out.blobUrlImg = await guard(async () => { const u = await ask(w, { cmd: "blobUrl" }); const img = new Image(); img.src = u; await img.decode(); return [u.slice(0, 5), img.naturalWidth, img.naturalHeight]; });
 		out.blobUrlFetch = await guard(async () => { const u = await ask(w, { cmd: "blobText" }); return [new URL(u).origin === location.origin, await (await fetch(u)).text()]; });
 		out.blobUrlXhr = await guard(async () => { const u = await ask(w, { cmd: "blobText" }); return await new Promise((res) => { const x = new XMLHttpRequest(); x.open("GET", u); x.onload = () => res(x.responseText); x.onerror = () => res("xhr error"); x.send(); }); });

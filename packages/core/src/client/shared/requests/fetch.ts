@@ -71,7 +71,7 @@ export default function (client: IonjetClient, self: Self) {
 	 * `new Headers(h)`, `new Request(u, {headers: h})` and
 	 * `new Response(b, {headers: h})` all fill from `h` by walking its internal
 	 * header list, not by calling the `entries()` we patched - so handing them a
-	 * tagged Headers copies the `x-ionjet-` carriers straight through into a
+	 * tagged Headers copies the `x-yebese-` carriers straight through into a
 	 * list nothing corrects afterwards. Substitute the corrected view.
 	 */
 	const restoreHeadersInit = (init: unknown): unknown =>
@@ -507,7 +507,7 @@ export default function (client: IonjetClient, self: Self) {
 	/**
 	 * Make the native reject a name the carrier prefix would otherwise rescue.
 	 *
-	 * `carriedHeaderName("")` is `x-ionjet-`, which is a perfectly good header
+	 * `carriedHeaderName("")` is `x-yebese-`, which is a perfectly good header
 	 * name, so prefixing first turns the TypeError Fetch owes the page for an
 	 * invalid name into a silent `null`. Asking the native about the page's own
 	 * string is the only way to get its verdict without restating the token

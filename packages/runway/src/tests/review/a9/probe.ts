@@ -46,8 +46,8 @@ const exports_default = [
 							sw: typeof (navigator as any).serviceWorker,
 							secure: isSecureContext,
 							origin: self.origin,
-							ctl: typeof (window as any).$ionjetController,
-							sj: typeof (window as any).$ionjet,
+							ctl: typeof (window as any).$yebeseController,
+							sj: typeof (window as any).$yebese,
 							feSandbox:
 								fe && fe !== "throws"
 									? (fe as Element).getAttribute("sandbox")

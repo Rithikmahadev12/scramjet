@@ -53,7 +53,7 @@ import {
 import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
 import type { Frame } from "@mercuryworkshop/ionjet-controller";
 
-export const CACHE_NAME = "ionjet-http-cache-v2";
+export const CACHE_NAME = "yebese-http-cache-v2";
 
 /** Header recording when this entry entered the cache (ms since epoch). */
 const STORED_AT_HEADER = "x-sj-cached-at";
@@ -313,7 +313,7 @@ export class HttpCachePlugin extends ManagedPlugin {
 	private cameFromCache = new WeakMap<IonjetFetchRequest, true>();
 
 	constructor(options: HttpCachePluginOptions = {}) {
-		super("ionjet-http-cache", []);
+		super("yebese-http-cache", []);
 		this.cacheName = options.cacheName ?? CACHE_NAME;
 	}
 
@@ -454,7 +454,7 @@ export class HttpCachePlugin extends ManagedPlugin {
 			} catch (err) {
 				// Cache.put can fail on opaque or oddly-headered responses;
 				// don't let a cache write failure break the actual fetch.
-				console.warn("[ionjet-http-cache] cache.put failed:", err);
+				console.warn("[yebese-http-cache] cache.put failed:", err);
 			}
 		});
 	}
@@ -470,7 +470,7 @@ export class HttpCachePlugin extends ManagedPlugin {
 			this.cachePromise = null;
 			return await caches.delete(this.cacheName);
 		} catch (err) {
-			console.error("[ionjet-http-cache] bust failed:", err);
+			console.error("[yebese-http-cache] bust failed:", err);
 			return false;
 		}
 	}

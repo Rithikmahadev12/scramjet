@@ -90,10 +90,10 @@ export class ManagedPlugin extends Plugin {
 	}
 }
 
-const COOKIE_DB_NAME = "__ionjet_controller";
+const COOKIE_DB_NAME = "__yebese_controller";
 const COOKIE_STORE_NAME = "state";
 const COOKIE_STATE_KEY = "cookies";
-const BROADCASTCHANNEL_NAME = "__ionjet_controller_channel";
+const BROADCASTCHANNEL_NAME = "__yebese_controller_channel";
 
 let cookieDbPromise: Promise<IDBDatabase> | null = null;
 
@@ -692,8 +692,8 @@ function yieldGetInjectScripts(
 			script(
 				"data:text/javascript;charset=utf-8;base64," +
 					base64Encode(`
-					document.querySelectorAll("script[ionjet-injected]").forEach(script => script.remove());
-					$ionjetController.load({
+					document.querySelectorAll("script[yebese-injected]").forEach(script => script.remove());
+					$yebeseController.load({
 						config: ${JSON.stringify(config)},
 						sjconfig: ${JSON.stringify(sjconfig)},
 						prefix: new URL("${prefix.href}"),
@@ -749,7 +749,7 @@ export class Frame {
 						"data:text/javascript;charset=utf-8;base64," +
 							base64Encode(`
 					(()=>{
-						const { IonjetClient, CookieJar, setWasm } = $ionjet;
+						const { IonjetClient, CookieJar, setWasm } = $yebese;
 
 						setWasm(Uint8Array.from(atob(self.WASM), (c) => c.charCodeAt(0)));
 						delete self.WASM;

@@ -1,7 +1,7 @@
 import { basicTest } from "../../testcommon.ts";
 
 // The rewriter rewrites *every* `.postMessage` member expression to
-// `$ionjet$wrappostmessage(obj).postMessage`, and that helper returns a
+// `$yebese$wrappostmessage(obj).postMessage`, and that helper returns a
 // throwaway object:
 //
 //   if (!obj || typeof obj.postMessage !== "function") return obj;

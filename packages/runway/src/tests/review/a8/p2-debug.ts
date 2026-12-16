@@ -13,7 +13,7 @@ export default [
 				});
 				if (req.url!.startsWith("/child"))
 					res.end(
-						`<!DOCTYPE html><body>child<script>window.__child = location.href; window.__sjc = typeof $ionjet$wrap; window.__cookie = (document.cookie = "a=1", document.cookie);</script><a id=l href="/x">x</a></body>`
+						`<!DOCTYPE html><body>child<script>window.__child = location.href; window.__sjc = typeof $yebese$wrap; window.__cookie = (document.cookie = "a=1", document.cookie);</script><a id=l href="/x">x</a></body>`
 					);
 				else if (req.url === "/data.txt") res.end("data");
 				else

@@ -52,7 +52,7 @@ export default [
 <a id=a1 href="/first" href="/second">dup</a>
 <a id=a2 HREF="/upper" href="/lower">case</a>
 <img id=i1 src="/one.png" SRC="/two.png">
-<a id=a3 href="/x" ionjet-attr-href="/y">pre-mirrored</a>
+<a id=a3 href="/x" yebese-attr-href="/y">pre-mirrored</a>
 <div id=d1 style="color: red" style="color: blue">dup style</div>
 <body style="padding: 2px" onclick="window.BC=1" class=second>
 <html style="font-size: 20px" lang=xx>

@@ -649,7 +649,7 @@ export default [
 		js: `
 		const id = uid("forged");
 		await fetch(rurl(MAIN, id), {
-			headers: { "x-ionjet-referrer-fallback": "https://foreign.example/secret" },
+			headers: { "x-yebese-referrer-fallback": "https://foreign.example/secret" },
 			referrerPolicy: "origin",
 		});
 		await expectRef(id, MAIN + "/", "a page-written fallback header");

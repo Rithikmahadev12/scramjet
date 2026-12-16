@@ -6,7 +6,7 @@ import { assertEvalAllowed } from "@client/csp";
 
 export default function (client: IonjetClient, self: Self) {
 	// used for relaying *direct eval*
-	// eval("...") -> eval($ionjet$rewrite("..."))
+	// eval("...") -> eval($yebese$rewrite("..."))
 	Object_defineProperty(self, client.config.globals.rewritefn, {
 		value: function (js: any) {
 			// if eval is called on anything other than a string, we should just return it unchanged

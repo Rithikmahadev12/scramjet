@@ -19,7 +19,7 @@ runTest(async () => {
 	try { fetchLater(location.origin + '/fl-abs', { activateAfter: 0 }); } catch (e) {}
 	await new Promise(r => setTimeout(r, 2500));
 	const l = await (await fetch('/__log')).json();
-	console.log('RV7FL ' + JSON.stringify([typeof $ionjet, l]));
+	console.log('RV7FL ' + JSON.stringify([typeof $yebese, l]));
 	assert(l.includes('/fl-rel?x=1') && l.includes('/fl-abs'), 'fetchLater reached origin: ' + JSON.stringify(l));
 	pass();
 }, false);

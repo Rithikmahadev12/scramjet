@@ -15,7 +15,7 @@ const probes: Record<string, string> = {
 	attrs_instanceof: `${mk} return [a.attributes instanceof NamedNodeMap, a.attributes === a.attributes, Object.prototype.toString.call(a.attributes)];`,
 	attrs_live: `${mk} const m=a.attributes; a.setAttribute('title','t'); a.removeAttribute('data-k'); return [m.length, Array.from(m).map(x=>x.name)];`,
 	img_attrs: `const i=document.createElement('img'); i.src='/i.png'; i.srcset='/i1.png 1x, /i2.png 2x'; return [i.attributes.length, Array.from(i.attributes).map(x=>x.name+'='+x.value), i.outerHTML];`,
-	lookupNamespace: `${mk} return [a.hasAttribute('ionjet-attr-href'), a.getAttribute('ionjet-attr-href'), a.matches('[ionjet-attr-href]')];`,
+	lookupNamespace: `${mk} return [a.hasAttribute('yebese-attr-href'), a.getAttribute('yebese-attr-href'), a.matches('[yebese-attr-href]')];`,
 	dataset: `${mk} return [a.dataset.k, JSON.stringify(Object.keys(a.dataset))];`,
 	compareDocPos: `${mk} const x=a.getAttributeNode('href'), y=a.getAttributeNode('data-k'); return x.compareDocumentPosition(y);`,
 	mutation_attr: `${mk} const recs=[]; const mo=new MutationObserver(l=>l.forEach(r=>recs.push(r.attributeName+':'+r.oldValue))); mo.observe(a,{attributes:true, attributeOldValue:true}); a.setAttribute('href','/n'); a.href='/m'; a.removeAttribute('href'); await new Promise(r=>setTimeout(r,10)); return recs;`,

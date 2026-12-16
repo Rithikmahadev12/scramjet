@@ -17,8 +17,8 @@ export default [
 		async start(server) {
 			server.on("request", (req, res) => {
 				if (req.url === "/h") {
-					res.setHeader("X-Ionjet-Content-Type", "text/html");
-					res.setHeader("X-Ionjet-Trace", "abc");
+					res.setHeader("x-yebese-Content-Type", "text/html");
+					res.setHeader("x-yebese-Trace", "abc");
 					res.setHeader("Content-Type", "text/plain");
 					res.end("x");
 					return;

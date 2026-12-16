@@ -191,8 +191,8 @@ if (isSw) {
 		event.respondWith(
 			(async () => {
 				// If ionjet controller is loaded, check if it should handle this request
-				if (ionjetControllerLoaded && (self as any).$ionjetController) {
-					const controller = (self as any).$ionjetController;
+				if (ionjetControllerLoaded && (self as any).$yebeseController) {
+					const controller = (self as any).$yebeseController;
 					if (controller.shouldRoute(event)) {
 						return controller.route(event);
 					}

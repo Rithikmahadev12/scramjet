@@ -353,7 +353,7 @@ export default function (client: IonjetClient, _self: Self) {
 				);
 			if (isInternalAttribute(qualifiedName)) {
 				return new client.native.NamedNodeMap(map).removeNamedItem(
-					"ionjet-attr"
+					"yebese-attr"
 				);
 			}
 

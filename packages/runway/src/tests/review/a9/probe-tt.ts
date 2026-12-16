@@ -5,7 +5,7 @@ export default [
 		ionjetOnly: true,
 		js: `
 		const seen = [];
-		trustedTypes.createPolicy("default", { createHTML: (s) => { seen.push(s); return s.replace(/ionjet-attr-[a-z-]+="[^"]*"/g, ""); }, createScript: s => s, createScriptURL: s => s });
+		trustedTypes.createPolicy("default", { createHTML: (s) => { seen.push(s); return s.replace(/yebese-attr-[a-z-]+="[^"]*"/g, ""); }, createScript: s => s, createScriptURL: s => s });
 		const m = document.createElement("meta");
 		m.setAttribute("http-equiv", "Content-Security-Policy");
 		m.setAttribute("content", "require-trusted-types-for 'script'");

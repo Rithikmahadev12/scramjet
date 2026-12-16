@@ -40,7 +40,7 @@ export default [
 		html: `<!doctype html><html><head></head><body>${markup}
 <script>
 runTest(async () => {
-	const R = {__marker: typeof $ionjet !== 'undefined' ? '$ionjet' : 'bare'};
+	const R = {__marker: typeof $yebese !== 'undefined' ? '$yebese' : 'bare'};
 	const O = location.origin;
 	for (const id of ${JSON.stringify(ids)}) {
 		const el = document.getElementById(id);

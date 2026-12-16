@@ -77,16 +77,16 @@ function resolveWindowPostMessage(args: any[]): {
  * data.
  */
 export type WindowMessageEnvelope = {
-	$ionjet$messagetype: "window";
+	$yebese$messagetype: "window";
 	/** the sender's origin, serialized - what `MessageEvent.origin` says */
-	$ionjet$origin: string;
-	$ionjet$data: any;
-	$ionjet$clientid: string;
+	$yebese$origin: string;
+	$yebese$data: any;
+	$yebese$clientid: string;
 	/**
 	 * The {@link IonjetClient.originKey} the recipient's document has to have
 	 * for the message to be delivered, or null for `"*"`.
 	 */
-	$ionjet$target: string | null;
+	$yebese$target: string | null;
 };
 
 /** whether `data` is an envelope {@link WindowMessageEnvelope} describes */
@@ -94,9 +94,9 @@ export function isWindowEnvelope(data: unknown): data is WindowMessageEnvelope {
 	return (
 		typeof data === "object" &&
 		data !== null &&
-		Object_hasOwn(data, "$ionjet$messagetype") &&
-		(data as WindowMessageEnvelope).$ionjet$messagetype === "window" &&
-		Object_hasOwn(data, "$ionjet$target")
+		Object_hasOwn(data, "$yebese$messagetype") &&
+		(data as WindowMessageEnvelope).$yebese$messagetype === "window" &&
+		Object_hasOwn(data, "$yebese$target")
 	);
 }
 
@@ -180,11 +180,11 @@ export default function (client: IonjetClient, self: Self) {
 				}
 
 				const envelope: WindowMessageEnvelope = {
-					$ionjet$messagetype: "window",
-					$ionjet$origin: serializeOriginKey(sender.originKey),
-					$ionjet$data: message,
-					$ionjet$clientid: sender.id,
-					$ionjet$target: target,
+					$yebese$messagetype: "window",
+					$yebese$origin: serializeOriginKey(sender.originKey),
+					$yebese$data: message,
+					$yebese$clientid: sender.id,
+					$yebese$target: target,
 				};
 
 				// serialization, transfer and its errors, and the queued task
@@ -219,7 +219,7 @@ export default function (client: IonjetClient, self: Self) {
 			const data = new client.native.MessageEvent(event).data;
 			if (!isWindowEnvelope(data)) return;
 
-			const target = data.$ionjet$target;
+			const target = data.$yebese$target;
 			if (target === null || target === client.originKey) return;
 
 			new client.native.Event(event).stopImmediatePropagation();
@@ -230,18 +230,18 @@ export default function (client: IonjetClient, self: Self) {
 	client.Relay("BroadcastChannel.prototype.postMessage", {
 		apply(ctx) {
 			ctx.args[0] = {
-				$ionjet$messagetype: "window",
+				$yebese$messagetype: "window",
 				// TODO: need to actually look up the broadcastchannel itself in box i think
-				$ionjet$origin: client.url.origin,
-				$ionjet$data: ctx.args[0],
+				$yebese$origin: client.url.origin,
+				$yebese$data: ctx.args[0],
 			};
 		},
 	});
 
 	const makeWorkerPostMessageBody = (message: any) => {
 		return {
-			$ionjet$messagetype: "worker",
-			$ionjet$data: message,
+			$yebese$messagetype: "worker",
+			$yebese$data: message,
 		};
 	};
 

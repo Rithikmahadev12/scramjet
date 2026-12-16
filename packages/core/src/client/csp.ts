@@ -90,7 +90,7 @@ export function initializeCsp(client: IonjetClient): CspState {
 			if (equiv === null || equiv.toLowerCase() !== "content-security-policy")
 				continue;
 			const value =
-				element.getAttribute("ionjet-attr-content") ??
+				element.getAttribute("yebese-attr-content") ??
 				element.getAttribute("content");
 			if (!value) continue;
 			seen.add(children[i]);

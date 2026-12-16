@@ -25,8 +25,8 @@ export default [
 	htmlTest({
 		name: "native-reflection-of-ordinary-objects-untouched",
 		html: `<script>runTest(async () => {
-			const record = { $ionjetVersion: 3 };
-			assertEqual(JSON.stringify(Reflect.ownKeys(record)), '["$ionjetVersion"]');
+			const record = { $yebeseVersion: 3 };
+			assertEqual(JSON.stringify(Reflect.ownKeys(record)), '["$yebeseVersion"]');
 			assertEqual(Object.keys(Object.getOwnPropertyDescriptors(record)).length, 1);
 			const frame = document.createElement("iframe");
 			document.documentElement.appendChild(frame);

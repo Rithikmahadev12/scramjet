@@ -1,7 +1,7 @@
 import { basicTest, multiFrameTest } from "../../testcommon.ts";
 
 // Tests for the BroadcastChannel.postMessage relay that wraps data in a
-// {$ionjet$messagetype, $ionjet$origin, $ionjet$data} envelope.
+// {$yebese$messagetype, $yebese$origin, $yebese$data} envelope.
 // The matching unwrap happens in the message-event relay, so a receiving
 // listener should see only the inner data and the envelope keys should
 // never be visible to page code.
@@ -46,16 +46,16 @@ export default [
 	basicTest({
 		name: "broadcastchannel-envelope-not-leaked",
 		js: `
-			// The relay wraps data in an envelope with $ionjet$ keys.
+			// The relay wraps data in an envelope with $yebese$ keys.
 			// Page code must never see those keys on event.data.
 			const channel = "ionjet-bc-envelope-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
 				assertEqual(typeof event.data, "object", "data should be an object");
-				assert(!("$ionjet$data" in event.data), "$ionjet$data should not leak");
-				assert(!("$ionjet$origin" in event.data), "$ionjet$origin should not leak");
-				assert(!("$ionjet$messagetype" in event.data), "$ionjet$messagetype should not leak");
+				assert(!("$yebese$data" in event.data), "$yebese$data should not leak");
+				assert(!("$yebese$origin" in event.data), "$yebese$origin should not leak");
+				assert(!("$yebese$messagetype" in event.data), "$yebese$messagetype should not leak");
 				assertEqual(event.data.payload, "real", "inner payload should be untouched");
 				a.close();
 				b.close();
@@ -93,7 +93,7 @@ export default [
 			b.addEventListener("message", (event) => {
 				assertEqual(typeof event.origin, "string", "event.origin should be a string");
 				assert(event.origin.length > 0, "event.origin should not be empty");
-				assert(!event.origin.includes("$ionjet$"), "event.origin should not be the envelope");
+				assert(!event.origin.includes("$yebese$"), "event.origin should not be the envelope");
 				a.close();
 				b.close();
 				pass();
@@ -244,7 +244,7 @@ export default [
 				assertEqual(event.data[0], 1, "array[0]");
 				assertEqual(event.data[1], "x", "array[1]");
 				assertEqual(event.data[2], null, "array[2]");
-				assert(!("$ionjet$data" in event.data), "$ionjet$data should not appear on the array");
+				assert(!("$yebese$data" in event.data), "$yebese$data should not appear on the array");
 				a.close();
 				b.close();
 				pass();
@@ -262,8 +262,8 @@ export default [
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
 				assertEqual(event.data.outer.inner.value, "deep", "nested value should round-trip");
-				assert(!("$ionjet$data" in event.data), "envelope must not leak at top level");
-				assert(!("$ionjet$data" in event.data.outer), "envelope must not appear nested");
+				assert(!("$yebese$data" in event.data), "envelope must not leak at top level");
+				assert(!("$yebese$data" in event.data.outer), "envelope must not appear nested");
 				a.close();
 				b.close();
 				pass();
@@ -367,7 +367,7 @@ export default [
 				bc.addEventListener("message", (event) => {
 					assertEqual(event.data, "from-child", "parent should receive unwrapped child message");
 					assert(
-						typeof event.data !== "object" || !("$ionjet$data" in event.data),
+						typeof event.data !== "object" || !("$yebese$data" in event.data),
 						"envelope must not leak across frames"
 					);
 					bc.close();

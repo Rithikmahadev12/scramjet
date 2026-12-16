@@ -3,7 +3,7 @@ import { basicTest, serverTest } from "../../testcommon.ts";
 /* eslint-disable quotes -- browser snippets are clearer as template literals */
 
 // The service worker does five different things to a response's headers: it
-// copies every original as `X-Ionjet-<name>`, deletes the ~18 security
+// copies every original as `x-yebese-<name>`, deletes the ~18 security
 // headers, deletes permissions-policy and set-cookie, and rewrites the
 // URL-bearing ones (location, content-location, referer) and link.
 //
@@ -70,7 +70,7 @@ export default [
 
 			const check = (label, names) => {
 				for (const n of names) {
-					if (String(n).toLowerCase().startsWith("x-ionjet-")) leaked.push(label + ":" + n);
+					if (String(n).toLowerCase().startsWith("x-yebese-")) leaked.push(label + ":" + n);
 				}
 			};
 
@@ -90,9 +90,9 @@ export default [
 			assertEqual(leaked.length, 0, "carrier headers leaked through: " + leaked.join(", "));
 
 			// and not one at a time either
-			assertEqual(h.get("x-ionjet-content-type"), null, "get() must not read the carrier");
-			assertEqual(h.has("x-ionjet-content-type"), false, "has() must not see the carrier");
-			assertEqual(h.get("X-Ionjet-Content-Type"), null, "get() is case-insensitive about it too");
+			assertEqual(h.get("x-yebese-content-type"), null, "get() must not read the carrier");
+			assertEqual(h.has("x-yebese-content-type"), false, "has() must not see the carrier");
+			assertEqual(h.get("x-yebese-Content-Type"), null, "get() is case-insensitive about it too");
 		`,
 	}),
 
@@ -110,7 +110,7 @@ export default [
 				}
 			}
 			// names that are NOT in the list must be absent through both
-			for (const name of ["x-ionjet-content-type", "x-not-here", "set-cookie"]) {
+			for (const name of ["x-yebese-content-type", "x-not-here", "set-cookie"]) {
 				if (h.has(name) !== (h.get(name) !== null)) {
 					disagree.push(name + " has=" + h.has(name) + " get=" + JSON.stringify(h.get(name)));
 				}
@@ -143,7 +143,7 @@ export default [
 		`,
 	}),
 
-	// Restoring `x-ionjet-content-security-policy` to `content-security-policy`
+	// Restoring `x-yebese-content-security-policy` to `content-security-policy`
 	// moves it from the x-region to the c-region of a lexicographic sort, so a
 	// view corrected entry-by-entry as the native iterator walks would emit them
 	// out of order.
@@ -313,11 +313,11 @@ export default [
 			h.set("Link", "</style.css>; rel=preload");
 			h.set("Location", "/somewhere");
 			h.set("Content-Security-Policy", "default-src 'none'");
-			h.set("X-Ionjet-Content-Type", "not-a-carrier");
+			h.set("x-yebese-Content-Type", "not-a-carrier");
 			assertEqual(h.get("link"), "</style.css>; rel=preload", "Link untouched");
 			assertEqual(h.get("location"), "/somewhere", "Location untouched");
 			assertEqual(h.get("content-security-policy"), "default-src 'none'", "CSP untouched");
-			assertEqual(h.get("x-ionjet-content-type"), "not-a-carrier", "a page-set x-ionjet- name is the page's own data");
+			assertEqual(h.get("x-yebese-content-type"), "not-a-carrier", "a page-set x-yebese- name is the page's own data");
 			assertEqual([...h.keys()].length, 4, "all four are iterable");
 
 			const r = new Response("x", { headers: h });

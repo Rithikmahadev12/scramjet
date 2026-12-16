@@ -32,7 +32,7 @@ import type { Test } from "../../testcommon.ts";
  *   after running `?js=`. `?head=` goes into its head, `?rp=` as above.
  * - `/seen?id=<id>` answers `{ found, referer, count, ionjetHeaders,
  *   cookie, origin }`, `referer` being null when the request had no Referer
- *   header, `ionjetHeaders` naming any `x-ionjet-` header that reached the
+ *   header, `ionjetHeaders` naming any `x-yebese-` header that reached the
  *   site, and `cookie` and `origin` the headers of those names, or null.
  * - `/lib.js` the page-side helpers, see {@link LIB}.
  */
@@ -295,7 +295,7 @@ export function referrerTest(props: ReferrerTestProps): Test {
 						count: (prev?.count ?? 0) + 1,
 						// anything of the relay's own that reached the site
 						ionjetHeaders: Object.keys(req.headers).filter((name) =>
-							name.startsWith("x-ionjet-")
+							name.startsWith("x-yebese-")
 						),
 						cookie: req.headers.cookie ?? null,
 						origin: req.headers.origin ?? null,

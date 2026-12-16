@@ -20,7 +20,7 @@ runTest(async () => {
 		const bu = URL.createObjectURL(blob);
 		const res2 = await new Promise((r) => { const i = new Image(); i.onload = () => r("load " + i.naturalWidth); i.onerror = () => r("error"); i.src = bu; });
 		assertConsistent(id + " as blob image", res2);
-		assertConsistent(id + " mentions mirror", /ionjet-attr/.test(str));
+		assertConsistent(id + " mentions mirror", /yebese-attr/.test(str));
 	}
 }, true);
 </script></body>`,

@@ -13,14 +13,14 @@ body:
     id: version
     attributes:
       label: Version
-      description: Can be copied from ionjet://about or through the web console with `$ionjet.versionInfo.version`
+      description: Can be copied from ionjet://about or through the web console with `$yebese.versionInfo.version`
     validations:
       required: true
   - type: input
     id: Build
     attributes:
       label: Build
-      description: Can be copied from ionjet://about or through the web console with `$ionjet.versionInfo.build`
+      description: Can be copied from ionjet://about or through the web console with `$yebese.versionInfo.build`
     validations:
       required: true
   - type: checkboxes

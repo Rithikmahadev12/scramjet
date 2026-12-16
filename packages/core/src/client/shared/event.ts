@@ -40,9 +40,9 @@ export default function (client: IonjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$ionjet$messagetype")
+						Object_hasOwn(data, "$yebese$messagetype")
 					) {
-						const cl = client.box.clientIds.get(data.$ionjet$clientid);
+						const cl = client.box.clientIds.get(data.$yebese$clientid);
 						// a sender whose client has since gone - its document
 						// navigated away - leaves nothing better than the native
 						if (cl) return cl.global;
@@ -54,7 +54,7 @@ export default function (client: IonjetClient, self: Self) {
 				 * The *sender's* origin, fixed when the message was posted.
 				 *
 				 * `postmessage.ts` stamps every message it sends with a
-				 * `$ionjet$messagetype` saying which shape it is, so that is
+				 * `$yebese$messagetype` saying which shape it is, so that is
 				 * what gets read here rather than guessing from whether an
 				 * origin happens to be present.
 				 */
@@ -64,15 +64,15 @@ export default function (client: IonjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$ionjet$messagetype")
+						Object_hasOwn(data, "$yebese$messagetype")
 					) {
 						// ports, workers and a worker's own `postMessage` carry no
 						// origin, and neither does the event a browser fires for
 						// them - it is the empty string
-						if (data.$ionjet$messagetype === "worker") return "";
+						if (data.$yebese$messagetype === "worker") return "";
 
-						if (Object_hasOwn(data, "$ionjet$origin"))
-							return data.$ionjet$origin;
+						if (Object_hasOwn(data, "$yebese$origin"))
+							return data.$yebese$origin;
 					}
 
 					// not one of ours: a control message from the service worker or
@@ -86,9 +86,9 @@ export default function (client: IonjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$ionjet$data")
+						Object_hasOwn(data, "$yebese$data")
 					)
-						return data.$ionjet$data;
+						return data.$yebese$data;
 
 					return data;
 				},
@@ -225,7 +225,7 @@ export default function (client: IonjetClient, self: Self) {
 			// one ionjet dispatched standing in for the platform. It is
 			// deliberately *not* run through `handlers`: a fake WebSocket's
 			// `message` is not a postMessage envelope, and unwrapping it as one
-			// would hand the page `$ionjet$data`
+			// would hand the page `$yebese$data`
 			return wrapEvent(event, trustedProps);
 		}
 
@@ -606,7 +606,7 @@ export default function (client: IonjetClient, self: Self) {
 	 *
 	 * `window.event` is the event currently being dispatched, and for a type we
 	 * wrap the page has to be handed the same stand-in its listeners were given
-	 * - otherwise it reads `$ionjet$data` off the raw event and the relay's
+	 * - otherwise it reads `$yebese$data` off the raw event and the relay's
 	 * origin off `origin`.
 	 *
 	 * Answered from the native rather than remembered: the browser already

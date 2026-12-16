@@ -154,7 +154,7 @@ runTest(async () => {
 	const logArr = await (await fetch('/__log')).json();
 	R.lazyAfter = logArr.filter(x => /lazy/.test(x));
 	R.log = [...new Set(logArr)].sort();
-	console.log('RV7PROBE ' + JSON.stringify(Object.fromEntries(Object.entries(Object.assign({__marker: typeof $ionjet !== 'undefined' ? '$ionjet' : 'bare'}, R)).map(([k, v]) => [k, JSON.stringify(v)]))));
+	console.log('RV7PROBE ' + JSON.stringify(Object.fromEntries(Object.entries(Object.assign({__marker: typeof $yebese !== 'undefined' ? '$yebese' : 'bare'}, R)).map(([k, v]) => [k, JSON.stringify(v)]))));
 	fail('done');
 }, false);
 </script></body></html>`;

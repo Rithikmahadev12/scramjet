@@ -175,7 +175,7 @@ export default [
 						let v: any;
 						try {
 							v = await fr.evaluate(
-								`[typeof $ionjetController, typeof $ionjet, document.readyState, location.href.slice(0, 200), document.querySelectorAll("script").length]`
+								`[typeof $yebeseController, typeof $yebese, document.readyState, location.href.slice(0, 200), document.querySelectorAll("script").length]`
 							);
 						} catch (e: any) {
 							v = "ERR " + String(e).slice(0, 100);

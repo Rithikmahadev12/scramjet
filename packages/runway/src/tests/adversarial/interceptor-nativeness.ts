@@ -350,7 +350,7 @@ export default [
 					...Object.getOwnPropertyNames(self[n].prototype),
 				];
 				for (const k of names) {
-					if (/ionjet|\\$ionjet|__sj/i.test(k)) suspicious.push(n + "." + k);
+					if (/ionjet|\\$yebese|__sj/i.test(k)) suspicious.push(n + "." + k);
 				}
 			}
 			assertEqual(suspicious.length, 0, "relay-shaped members exposed: " + suspicious.join(", "));

@@ -127,7 +127,7 @@ tests.push(
 						body: "hello",
 						status: 200,
 						statusText: "OK",
-						headers: w.$ionjet.IonjetHeaders.fromRawHeaders([
+						headers: w.$yebese.IonjetHeaders.fromRawHeaders([
 							["content-type", "text/plain"],
 							["x-rv6", "yes"],
 						]),
@@ -399,7 +399,7 @@ tests.push(
 	const w = window.frames[window.frames.length - 1];
 	Object.defineProperty(w, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); }, configurable: true });
 	let r = "none";
-	try { const cw = f.contentWindow; r = "hooked=" + (typeof cw.$ionjet$wrap) + " fetchIsNative=" + /native code/.test(cw.Function.prototype.toString.call(cw.fetch)); } catch (e) { r = "contentWindow threw " + e.name + ": " + e.message; }
+	try { const cw = f.contentWindow; r = "hooked=" + (typeof cw.$yebese$wrap) + " fetchIsNative=" + /native code/.test(cw.Function.prototype.toString.call(cw.fetch)); } catch (e) { r = "contentWindow threw " + e.name + ": " + e.message; }
 	throw new Error("RESULT " + r);
 `,
 	})

@@ -6,11 +6,11 @@ import { basicTest } from "../../testcommon.ts";
 // Ionjet rewrites URL attributes, strips `nonce` / `sandbox` / `csp` /
 // `credentialless`, blanks `integrity`, CSS-rewrites `style`, JS-rewrites
 // `on*` handlers and HTML-rewrites `srcdoc` - keeping the page's own value in
-// a `ionjet-attr-<name>` mirror. None of that may be observable, so almost
+// a `yebese-attr-<name>` mirror. None of that may be observable, so almost
 // every test here is *differential*: it snapshots everything the page can see
 // and the runner fails it when the bare browser and the relayed page disagree.
 //
-// The exception is the internal prefix. Natively `ionjet-attr-src` is an
+// The exception is the internal prefix. Natively `yebese-attr-src` is an
 // attribute like any other; under ionjet it is deliberately unreachable.
 // Differential tests over those names would only ever measure that choice, so
 // the prefix tests below assert invariants that hold both ways instead: a page
@@ -609,7 +609,7 @@ export default [
 	// --- the internal prefix: invariants, not differentials -----------------
 
 	// writing under a mirror's name, by any route, must not change what the
-	// page reads under the real one. Natively a `ionjet-attr-src` attribute
+	// page reads under the real one. Natively a `yebese-attr-src` attribute
 	// is simply an unrelated attribute, so this holds bare too
 	invariant(
 		"prefix-writes-do-not-poison-mirror",
@@ -626,7 +626,7 @@ export default [
 				for (const [tag, attr, value] of [["img", "src", "own.png"], ["a", "href", "own"], ["div", "style", "color: red;"], ["div", "onclick", "void 0"], ["div", "nonce", "own"]]) {
 					const el = html(tag);
 					el.setAttribute(attr, value);
-					write(el, "ionjet-attr-" + attr, "https://evil.test/");
+					write(el, "yebese-attr-" + attr, "https://evil.test/");
 					assertEqual(el.getAttribute(attr), value, route + ": " + tag + " getAttribute(" + attr + ")");
 					assertEqual(el.getAttributeNS(null, attr), value, route + ": " + tag + " getAttributeNS(" + attr + ")");
 					assertEqual(el.getAttributeNode(attr).value, value, route + ": " + tag + " Attr.value");
@@ -634,7 +634,7 @@ export default [
 				}
 				const use = svg("use");
 				use.setAttribute("href", "#own");
-				write(use, "ionjet-attr-href", "https://evil.test/");
+				write(use, "yebese-attr-href", "https://evil.test/");
 				assertEqual(use.getAttribute("href"), "#own", route + ": svg use href");
 				assertEqual(use.href.baseVal, "#own", route + ": svg use href.baseVal");
 			}
@@ -644,7 +644,7 @@ export default [
 	invariant(
 		"prefix-writes-do-not-conjure-attributes",
 		`
-			for (const n of ["ionjet-attr-src", "IONJET-ATTR-src", "ionjet-attr-nonce"]) {
+			for (const n of ["yebese-attr-src", "IONJET-ATTR-src", "yebese-attr-nonce"]) {
 				const img = html("img");
 				img.setAttribute(n, "https://evil.test/x.png");
 				img.setAttributeNS(null, n.toLowerCase(), "https://evil.test/y.png");
@@ -665,7 +665,7 @@ export default [
 			const img = html("img");
 			img.setAttribute("src", "own.png");
 			img.setAttribute("nonce", "own");
-			for (const n of ["ionjet-attr-src", "IONJET-ATTR-SRC", "ionjet-attr-nonce", "ionjet-attr", "ionjet-attrx"]) {
+			for (const n of ["yebese-attr-src", "IONJET-ATTR-SRC", "yebese-attr-nonce", "yebese-attr", "yebese-attrx"]) {
 				img.removeAttribute(n);
 				img.removeAttributeNS(null, n);
 				img.toggleAttribute(n, false);
@@ -707,7 +707,7 @@ export default [
 				];
 				for (let i = 0; i < el.attributes.length; i++) seen.push(el.attributes.item(i).name);
 				for (const k in el.attributes) seen.push(k);
-				assert(!seen.some((n) => n.toLowerCase().includes("ionjet-attr")), el.localName + " exposes a mirror: " + JSON.stringify(seen));
+				assert(!seen.some((n) => n.toLowerCase().includes("yebese-attr")), el.localName + " exposes a mirror: " + JSON.stringify(seen));
 				assertEqual(el.attributes.length, el.getAttributeNames().length, el.localName + " length");
 			}
 			assert(!s.hasAttributes(), "a script with only a source has no attributes");
@@ -720,7 +720,7 @@ export default [
 			const img = html("img");
 			img.setAttribute("src", "a.png");
 			img.setAttribute("nonce", "n");
-			for (const n of ["ionjet-attr-src", "ionjet-attr-nonce"]) {
+			for (const n of ["yebese-attr-src", "yebese-attr-nonce"]) {
 				assertEqual(img.getAttribute(n), null, n + " getAttribute");
 				assertEqual(img.getAttributeNS(null, n), null, n + " getAttributeNS");
 				assert(!img.hasAttribute(n), n + " hasAttribute");
@@ -747,10 +747,10 @@ export default [
 			img.setAttribute("src", "a.png");
 			img.setAttribute("nonce", "n");
 			host.append(img);
-			assert(!img.matches("[ionjet-attr-src]"), "matches [ionjet-attr-src]");
-			assert(!img.matches("[ionjet-attr-nonce]"), "matches [ionjet-attr-nonce]");
-			assertEqual(host.querySelector("[ionjet-attr-src]"), null, "querySelector [ionjet-attr-src]");
-			assertEqual(host.querySelectorAll("[ionjet-attr-nonce='n']").length, 0, "querySelectorAll by mirror value");
+			assert(!img.matches("[yebese-attr-src]"), "matches [yebese-attr-src]");
+			assert(!img.matches("[yebese-attr-nonce]"), "matches [yebese-attr-nonce]");
+			assertEqual(host.querySelector("[yebese-attr-src]"), null, "querySelector [yebese-attr-src]");
+			assertEqual(host.querySelectorAll("[yebese-attr-nonce='n']").length, 0, "querySelectorAll by mirror value");
 		`
 	),
 	// the script source record is not a page-writable attribute either
@@ -759,7 +759,7 @@ export default [
 		`
 			for (const route of ["setAttribute", "setAttributeNS", "setAttributeNode"]) {
 				const s = html("script");
-				const n = "ionjet-attr-script-source-src";
+				const n = "yebese-attr-script-source-src";
 				const v = btoa("window.__elattrPoisoned = 1");
 				if (route === "setAttribute") s.setAttribute(n, v);
 				else if (route === "setAttributeNS") s.setAttributeNS(null, n, v);
@@ -775,14 +775,14 @@ export default [
 		"prefix-lookalikes-are-ordinary",
 		`
 			const d = html("div");
-			d.setAttribute("data-ionjet-attr-src", "1");
-			d.setAttribute("x-ionjet-attr", "2");
+			d.setAttribute("data-yebese-attr-src", "1");
+			d.setAttribute("x-yebese-attr", "2");
 			d.dataset.ionjetAttrHref = "3";
-			d.className = "ionjet-attr-src";
+			d.className = "yebese-attr-src";
 			const s = svg("use");
 			s.setAttribute("IONJET-ATTR-href", "#upper");
 			s.setAttribute("Ionjet-Attr-x", "y");
-			return { div: [state(d), d.dataset.ionjetAttrSrc, d.matches(".ionjet-attr-src")], svg: [state(s), probe(s, "IONJET-ATTR-href"), s.getAttribute("href")] };
+			return { div: [state(d), d.dataset.ionjetAttrSrc, d.matches(".yebese-attr-src")], svg: [state(s), probe(s, "IONJET-ATTR-href"), s.getAttribute("href")] };
 		`
 	),
 
@@ -1505,7 +1505,7 @@ export default [
 		`
 			const calls = [];
 			class El extends HTMLElement {
-				static get observedAttributes() { return ["src", "href", "onclick", "style", "nonce", "sandbox", "integrity", "data-x", "ionjet-attr-src"]; }
+				static get observedAttributes() { return ["src", "href", "onclick", "style", "nonce", "sandbox", "integrity", "data-x", "yebese-attr-src"]; }
 				attributeChangedCallback(n, o, v) { calls.push([n, o, v]); }
 			}
 			customElements.define("elattr-plain-el", El);

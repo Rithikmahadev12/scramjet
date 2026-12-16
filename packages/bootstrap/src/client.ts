@@ -33,7 +33,7 @@ export async function loadRest(sw: ServiceWorker, cfg: BootstrapOptions) {
 		//...
 	}
 	const { Controller, config } = (window as any)
-		.$ionjetController as typeof ControllerApi;
+		.$yebeseController as typeof ControllerApi;
 	config.injectPath = cfg.ionjetControllerInjectPath;
 	config.wasmPath = cfg.ionjetWasmPath;
 	config.ionjetPath = cfg.ionjetBundlePath;

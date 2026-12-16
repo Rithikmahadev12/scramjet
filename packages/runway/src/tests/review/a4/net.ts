@@ -159,7 +159,7 @@ export default [
 		const resp = await fetch("/text");
 		j = await (await fetch("/echo", { headers: resp.headers })).json();
 		assertEqual(j.headers["x-custom"], "abc", "fetched headers forwarded");
-		assert(!Object.keys(j.headers).some(k => k.startsWith("x-ionjet")), "no carrier leak: " + Object.keys(j.headers).join());
+		assert(!Object.keys(j.headers).some(k => k.startsWith("x-yebese")), "no carrier leak: " + Object.keys(j.headers).join());
 	`
 	),
 	t(
@@ -189,7 +189,7 @@ export default [
 		assertEqual(t.headers.get("link"), '</next>; rel="next"', "link");
 		const all = [...t.headers];
 		assert(all.some(([k]) => k === "x-custom"), "spread");
-		assert(!all.some(([k]) => k.startsWith("x-ionjet")), "no carriers: " + JSON.stringify(all));
+		assert(!all.some(([k]) => k.startsWith("x-yebese")), "no carriers: " + JSON.stringify(all));
 		const obj = Object.fromEntries(t.headers);
 		assertEqual(obj["x-custom"], "abc", "fromEntries");
 		const b = await t.blob();
@@ -264,7 +264,7 @@ export default [
 					const all = x.getAllResponseHeaders();
 					assert(/x-custom: abc/.test(all), "all has custom: " + all);
 					assert(/content-type: text\\/plain/.test(all), "all has ct: " + all);
-					assert(!/x-ionjet/.test(all), "no carrier");
+					assert(!/x-yebese/.test(all), "no carrier");
 					assertEqual(x.getResponseHeader("link"), '</next>; rel="next"', "link");
 				} catch (e) { rej(e); return; }
 			};
@@ -428,7 +428,7 @@ export default [
 		assert(!d.err, "worker err " + d.err);
 		assertEqual(d.url, location.origin + "/text", "url");
 		assertEqual(d.custom, "abc", "custom");
-		assert(!d.keys.includes("x-ionjet"), "no carriers " + d.keys);
+		assert(!d.keys.includes("x-yebese"), "no carriers " + d.keys);
 	`
 	),
 	t(

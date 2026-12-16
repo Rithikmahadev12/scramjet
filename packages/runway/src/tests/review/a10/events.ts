@@ -19,7 +19,7 @@ const probes: Record<string, string> = {
 	msg_signal: `let n=0; const ac=new AbortController(); addEventListener('message', ()=>n++, {signal:ac.signal}); ac.abort(); postMessage('s','*'); await new Promise(r=>setTimeout(r,100)); return n;`,
 	msg_capture_remove: `let n=0; const f=()=>n++; addEventListener('message', f, true); removeEventListener('message', f, {capture:true}); postMessage('c','*'); await new Promise(r=>setTimeout(r,100)); return n;`,
 	msg_remove_wrong_capture: `let n=0; const f=()=>n++; addEventListener('message', f, true); removeEventListener('message', f); postMessage('c','*'); await new Promise(r=>setTimeout(r,100)); removeEventListener('message', f, true); return n;`,
-	msg_data_has_ionjet_keys: `return await new Promise(r=>{ const f=(e)=>{ removeEventListener('message', f); r(Object.keys(e.data)); }; addEventListener('message', f); postMessage({$ionjet$data:1, x:2}, '*'); });`,
+	msg_data_has_ionjet_keys: `return await new Promise(r=>{ const f=(e)=>{ removeEventListener('message', f); r(Object.keys(e.data)); }; addEventListener('message', f); postMessage({$yebese$data:1, x:2}, '*'); });`,
 	msg_json_string: `return await new Promise(r=>{ const f=(e)=>{ removeEventListener('message', f); r([typeof e.data, e.data]); }; addEventListener('message', f); postMessage(JSON.stringify({a:1}), '*'); });`,
 	msg_structured_err: `try { postMessage(()=>{}, '*'); return 'nothrow'; } catch(e) { return e.name; }`,
 	msg_ev_lastEventId: `return await new Promise(r=>{ const f=(e)=>{ removeEventListener('message', f); r([e.lastEventId, e.ports.length, Array.isArray(e.ports)]); }; addEventListener('message', f); postMessage('le', '*'); });`,

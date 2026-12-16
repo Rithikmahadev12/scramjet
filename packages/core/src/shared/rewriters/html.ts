@@ -47,15 +47,15 @@ export type ForeignContext = "svg" | "math" | "html";
  * Where a script element's original source is kept, in base64.
  *
  * Under the prefix every internal attribute shares, so it is hidden like the
- * rest - but not under the `ionjet-attr-` a mirror is named with. As
- * `ionjet-attr-script-source-src` it was also the mirror of a page's own
+ * rest - but not under the `yebese-attr-` a mirror is named with. As
+ * `yebese-attr-script-source-src` it was also the mirror of a page's own
  * `script-source-src` attribute, and every lookup of that name found the
  * source instead.
  */
-export const SCRIPT_SOURCE_ATTRIBUTE = "ionjet-attr_script-source";
+export const SCRIPT_SOURCE_ATTRIBUTE = "yebese-attr_script-source";
 
 /** The name the mirror of `attr` is kept under. */
-const mirrorName = (attr: string) => `ionjet-attr-${attr}`;
+const mirrorName = (attr: string) => `yebese-attr-${attr}`;
 
 // Initialized on first rewrite because htmlRules imports rewriteHtml from this
 // module. Keep rule order, but avoid enumerating every rule for every element.
@@ -316,7 +316,7 @@ function rewriteHtmlInner(
 
 	if (htmlcontext.loadScripts) {
 		const script = (src: string) =>
-			new Element("script", { src, "ionjet-injected": "true" });
+			new Element("script", { src, "yebese-injected": "true" });
 		const injectScripts = context.interface.getInjectScripts(
 			meta,
 			root,
@@ -437,17 +437,17 @@ export function unrewriteHtml(
 
 				// The marker put on a script the rewriter injected. It is not a
 				// mirror, so the prefix branch below never sees it: it does not
-				// start with `ionjet-attr-`. No browser has an attribute by
+				// start with `yebese-attr-`. No browser has an attribute by
 				// that name and nothing outside ionjet should read it, but it
 				// survived into the serialised output, where anything
 				// fingerprinting an element by its attribute names can see it.
-				if (lower === "ionjet-injected" && node.name === "script") {
+				if (lower === "yebese-injected" && node.name === "script") {
 					delete attribs[key];
 					continue;
 				}
 
-				if (String_startsWith(lower, "ionjet-attr-")) {
-					attribs[String_slice(key, "ionjet-attr-".length)] = attribs[key];
+				if (String_startsWith(lower, "yebese-attr-")) {
+					attribs[String_slice(key, "yebese-attr-".length)] = attribs[key];
 					delete attribs[key];
 				}
 			}

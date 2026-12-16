@@ -182,7 +182,7 @@ export default function (client: IonjetClient, self: GlobalThis) {
 	);
 
 	// location = "..." can't be rewritten as wrapfn(location) = ..., so instead it will actually be rewritten as
-	// ((t)=>$ionjet$tryset(location,"+=",t)||location+=t)(...);
+	// ((t)=>$yebese$tryset(location,"+=",t)||location+=t)(...);
 	// it has to be a discrete function because there's always the possibility that "location" is a local variable
 	// we have to use an IIFE to avoid duplicating side-effects in the getter
 	Object_defineProperty(self, client.config.globals.trysetfn, {
@@ -204,17 +204,17 @@ export default function (client: IonjetClient, self: GlobalThis) {
 	// miss them -- but `getOwnPropertyNames` and `Reflect.ownKeys` report
 	// non-enumerable properties too, and walking the global is the first thing
 	// a fingerprinter does. A page reading
-	// `Object.getOwnPropertyNames(window)` got `$ionjet`,
-	// `$ionjetController`, `$ionjet$rewrite` and the rest back by name,
-	// and `Object.prototype` handed over `$ionjet__location` and its
+	// `Object.getOwnPropertyNames(window)` got `$yebese`,
+	// `$yebeseController`, `$yebese$rewrite` and the rest back by name,
+	// and `Object.prototype` handed over `$yebese__location` and its
 	// siblings -- none of which exist on any browser.
 	//
-	// `$ionjet` prefixes every one of them, and a page that has its own is
+	// `$yebese` prefixes every one of them, and a page that has its own is
 	// already broken under a relay that claims the name. The one symbol on the
 	// global, the client's own, goes the same way
 	const isShimKey = (k: unknown) =>
 		k === IONJETCLIENT ||
-		(typeof k === "string" && String_startsWith(k, "$ionjet"));
+		(typeof k === "string" && String_startsWith(k, "$yebese"));
 	// they are only ever defined on the global and on Object.prototype, and
 	// every other object's keys are the page's own, whatever they are called
 	const objectPrototype = self.Object.prototype;
@@ -252,7 +252,7 @@ export default function (client: IonjetClient, self: GlobalThis) {
 		},
 	});
 
-	// the bundles' own globals, `$ionjet` and `$ionjetController`, are
+	// the bundles' own globals, `$yebese` and `$yebeseController`, are
 	// ordinary assignments, so enumerable: `Object.keys(window)` and for-in
 	// would list them
 	for (const k of drain(Reflect_ownKeys(self))) {

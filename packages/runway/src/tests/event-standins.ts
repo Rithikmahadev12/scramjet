@@ -146,12 +146,12 @@ export default [
 			// the page's window, and the page can call it. Something that only
 			// looks like a browser event must come back untouched, never with the
 			// views that resolve a client id to another client's window
-			const standin = window["$ionjet$" + "standin"];
+			const standin = window["$yebese$" + "standin"];
 			assert(typeof standin === "function", "the global is there");
 			const fake = {
 				isTrusted: true,
 				type: "message",
-				data: { $ionjet$messagetype: "window", $ionjet$clientid: 1, $ionjet$origin: "https://a.example", $ionjet$data: 1 },
+				data: { $yebese$messagetype: "window", $yebese$clientid: 1, $yebese$origin: "https://a.example", $yebese$data: 1 },
 			};
 			assert(standin(fake) === fake, "a look-alike is not given a stand-in");
 			assert(fake.source === undefined, "and gets no source");
@@ -197,7 +197,7 @@ export default [
 		// an event the page made itself never gets a stand-in, and reads back
 		// exactly what it was given
 		const keys = ["data", "origin", "lastEventId", "source", "ports"];
-		const made = new MessageEvent("message", { data: { $ionjet$data: 1 }, origin: "https://made.example" });
+		const made = new MessageEvent("message", { data: { $yebese$data: 1 }, origin: "https://made.example" });
 		let got;
 		addEventListener("message", (ev) => (got = ev), { once: true });
 		dispatchEvent(made);

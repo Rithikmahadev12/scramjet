@@ -2,5 +2,5 @@ import * as Types from "./index";
 export * from "./index";
 
 declare global {
-	const $ionjetController: typeof Types;
+	const $yebeseController: typeof Types;
 }

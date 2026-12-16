@@ -88,7 +88,7 @@ pub(crate) enum RewriteType<'alloc: 'data, 'data> {
 	Eval {
 		inner: Span,
 	},
-	/// `((t)=>$ionjet$tryset(name,"op",t)||(name op t))(rhs)`
+	/// `((t)=>$yebese$tryset(name,"op",t)||(name op t))(rhs)`
 	Assignment {
 		name: Atom<'data>,
 		rhs: Span,

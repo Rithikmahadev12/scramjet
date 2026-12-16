@@ -85,7 +85,7 @@ const dbg = (name: string, url: string, wait = 20000, filter = /./) =>
 					.evaluate(
 						`(async () => {
 					const maps = [...document.querySelectorAll("script")].filter(s => /importmap/i.test(s.type)).map(s => s.textContent.slice(0, 400));
-					let res; try { const m = await $ionjet$import("https://builds.crazygames.com/gameframe/v2.10/bundle.js", "./static/js/C8PzrStM2.js"); res = "ok " + Object.keys(m).length; } catch (e) { res = "err " + String(e).slice(0, 300); }
+					let res; try { const m = await $yebese$import("https://builds.crazygames.com/gameframe/v2.10/bundle.js", "./static/js/C8PzrStM2.js"); res = "ok " + Object.keys(m).length; } catch (e) { res = "err " + String(e).slice(0, 300); }
 					return { maps, res, base: document.baseURI, href: location.href };
 				})()`
 					)

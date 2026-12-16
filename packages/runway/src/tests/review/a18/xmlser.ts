@@ -1,7 +1,7 @@
 import { probeTest } from "./harness.ts";
 
 // Serialisers that don't go through the element layer: do they show the
-// ionjet-attr-style mirror that develop now creates on every CSSOM write?
+// yebese-attr-style mirror that develop now creates on every CSSOM write?
 const probes: Record<string, string> = {
 	svg_cssom_xmlser: `const s=mksvg(); const r=document.createElementNS('http://www.w3.org/2000/svg','rect'); s.appendChild(r); r.style.fill='red'; r.style.opacity='0.5'; return [new XMLSerializer().serializeToString(s)];`,
 	svg_setattr_xmlser: `const s=mksvg(); const r=document.createElementNS('http://www.w3.org/2000/svg','rect'); s.appendChild(r); r.setAttribute('style','fill:red'); return [new XMLSerializer().serializeToString(s)];`,

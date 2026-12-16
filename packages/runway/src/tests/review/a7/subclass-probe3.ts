@@ -21,7 +21,7 @@ export default [
 		const probes = {${Object.entries(P)
 			.map(([k, v]) => JSON.stringify(k) + ": async () => {" + v + "\n}")
 			.join(",\n")}};
-		const out = {__marker: typeof $ionjet !== 'undefined' ? '$ionjet' : 'bare'};
+		const out = {__marker: typeof $yebese !== 'undefined' ? '$yebese' : 'bare'};
 		for (const [k, v] of Object.entries(probes)) {
 			try {
 				const res = await Promise.race([v(), new Promise(r=>setTimeout(()=>r('TIMEOUT'), 3000))]);

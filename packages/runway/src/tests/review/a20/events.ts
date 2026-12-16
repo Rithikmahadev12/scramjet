@@ -27,7 +27,7 @@ export default [
 		const syn = new MessageEvent("message", { data: 5, origin: "https://other.example", lastEventId: "7", source: window });
 		out.synthetic = [syn.origin, syn.data, syn.lastEventId, syn.source === window];
 		out.syntheticNoOrigin = [new MessageEvent("message", { data: 6 }).origin];
-		out.syntheticEnvelope = [new MessageEvent("message", { data: { $ionjet$messagetype: "worker", $ionjet$data: 1 } }).data];
+		out.syntheticEnvelope = [new MessageEvent("message", { data: { $yebese$messagetype: "worker", $yebese$data: 1 } }).data];
 		out.dispatchedWin = await new Promise((res) => { const f = (m) => { window.removeEventListener("message", f); res([m.origin, m.data, m.isTrusted]); }; window.addEventListener("message", f); window.dispatchEvent(new MessageEvent("message", { data: "d", origin: "https://third.example" })); });
 		out.bcOrigin = await new Promise((res) => { const a = new BroadcastChannel("rv20ev2"), b = new BroadcastChannel("rv20ev2"); b.onmessage = (m) => { res([m.origin, m.data]); a.close(); b.close(); }; a.postMessage("x"); setTimeout(() => res("timeout"), 1500); });
 		out.worker = await new Promise((res) => { const w = new Worker("/ev.js"); w.onmessage = (e) => res(e.data); w.postMessage(1); setTimeout(() => res("timeout"), 4000); });

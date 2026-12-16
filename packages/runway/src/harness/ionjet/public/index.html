@@ -22,7 +22,7 @@
 			const statusEl = document.getElementById("status");
 			const testframe = document.getElementById("testframe");
 			const reloadBtn = document.getElementById("reload-btn");
-			const { Controller } = $ionjetController;
+			const { Controller } = $yebeseController;
 			const LibcurlClient = window.LibcurlTransport.LibcurlClient;
 
 			let controller;
@@ -96,7 +96,7 @@
 				};
 
 				window.__runwayGetRelayedUrl = (url) => {
-					return $ionjet.rewriteUrl(url, ionjetFrame.context, {
+					return $yebese.rewriteUrl(url, ionjetFrame.context, {
 						origin: new URL(location.href),
 						base: new URL(location.href),
 					});

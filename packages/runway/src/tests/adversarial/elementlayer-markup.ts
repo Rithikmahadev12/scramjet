@@ -310,11 +310,11 @@ const CORPUS: [string, string][] = [
 		"link-preload",
 		`<link rel="preload" as="image" imagesrcset="/a.png 1x, /b.png 2x" imagesizes="50vw" href="/c.png"><link rel="icon" href="/fav.ico"><link rel="modulepreload" href="/m.js">`,
 	],
-	// the relay stores its bookkeeping in ionjet-attr-* attributes; one the
+	// the relay stores its bookkeeping in yebese-attr-* attributes; one the
 	// page wrote itself is not bookkeeping and must come back as written
 	[
-		"page-authored-ionjet-attr",
-		`<div data-href="/x" ionjet-attr-href="/spoof" href="/real"></div><a ionjet-attr-href="/mirror">m</a><script ionjet-attr-script-source-src="Zm9v">bar</script>`,
+		"page-authored-yebese-attr",
+		`<div data-href="/x" yebese-attr-href="/spoof" href="/real"></div><a yebese-attr-href="/mirror">m</a><script yebese-attr-script-source-src="Zm9v">bar</script>`,
 	],
 ];
 

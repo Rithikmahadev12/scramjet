@@ -11,7 +11,7 @@ const P: Record<string, string> = {
 	vue_like_location: `const ctx=new Proxy({}, {has:(t,key)=> typeof key==='string' && key[0] !== '_' && key!=='location' && key!=='window', get:(t,key)=> t[key]}); const f=new Function('_ctx', 'with(_ctx){ return location.pathname }'); try { return f(ctx); } catch(e){ return 'THROW '+e.message; }`,
 	vue_like_eval_str: `const ctx=new Proxy({s:'1+1'}, {has:(t,key)=> typeof key==='string' && key[0] !== '_' && key!=='eval', get:(t,key)=> t[key]}); const f=new Function('_ctx', 'with(_ctx){ return eval(s) }'); try { return f(ctx); } catch(e){ return 'THROW '+e.message; }`,
 	with_plain_obj: `const o={item:{x:1}, k:'x'}; const f=new Function('o','with(o){ return item[k] }'); return f(o);`,
-	with_inline_script: `window.__ws=null; const s=document.createElement('script'); s.textContent='with({item:{x:2},k:"x", $ionjet$prop:undefined, $ionjet$wrap: undefined}){ window.__ws=item[k]; }'; try { document.body.appendChild(s); } catch(e){} return window.__ws;`,
+	with_inline_script: `window.__ws=null; const s=document.createElement('script'); s.textContent='with({item:{x:2},k:"x", $yebese$prop:undefined, $yebese$wrap: undefined}){ window.__ws=item[k]; }'; try { document.body.appendChild(s); } catch(e){} return window.__ws;`,
 };
 
 export default [
@@ -22,7 +22,7 @@ export default [
 		const probes = {${Object.entries(P)
 			.map(([k, v]) => JSON.stringify(k) + ": async () => {" + v + "\n}")
 			.join(",\n")}};
-		const out = {__marker: typeof $ionjet !== 'undefined' ? '$ionjet' : 'bare'};
+		const out = {__marker: typeof $yebese !== 'undefined' ? '$yebese' : 'bare'};
 		for (const [k, v] of Object.entries(probes)) {
 			try { out[k] = JSON.stringify(await v()); } catch (e) { out[k] = 'THROW ' + (e && e.name) + ': ' + (e && e.message); }
 		}

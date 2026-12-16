@@ -11,11 +11,11 @@ let frame;
 async function init() {
 	controller = await initBootstrap();
 
-	const cachePlugin = new $ionjetUtils.HttpCachePlugin();
-	const urlWatcher = new $ionjetUtils.UrlWatcherPlugin((url) => {
+	const cachePlugin = new $yebeseUtils.HttpCachePlugin();
+	const urlWatcher = new $yebeseUtils.UrlWatcherPlugin((url) => {
 		frameUrl.textContent = url;
 	});
-	const catchEscapedLinks = new $ionjetUtils.CatchEscapedLinksPlugin(
+	const catchEscapedLinks = new $yebeseUtils.CatchEscapedLinksPlugin(
 		(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
 	);
 

@@ -97,8 +97,8 @@ export default [
 	// THE headline case, and the one the old `Trap` got wrong.
 	//
 	// Old logic: read the native `frameElement`, and hand it back whenever the
-	// container's document belonged to a ionjet-controlled window. Under
-	// ionjet the embedder is always ionjet-controlled, and the native
+	// container's document belonged to a yebese-controlled window. Under
+	// ionjet the embedder is always yebese-controlled, and the native
 	// always answers with the element because the two documents really are
 	// same-origin - so the test above and this one took the same branch. A site
 	// embedded cross-origin could tell it was framed where a browser reports

@@ -303,12 +303,12 @@ function formatAttributes(
 			key = attributeNames.get(key) ?? key;
 		}
 
-		// in an XML document `ionjet-attr-xlink:href` names an undeclared
+		// in an XML document `yebese-attr-xlink:href` names an undeclared
 		// prefix, which fails the whole parse; the rewritten value stays and
 		// only the original's read-back is lost
 		if (
 			xmlMode === true &&
-			String_startsWith(key, "ionjet-attr-") &&
+			String_startsWith(key, "yebese-attr-") &&
 			String_indexOf(key, ":") !== -1
 		) {
 			continue;

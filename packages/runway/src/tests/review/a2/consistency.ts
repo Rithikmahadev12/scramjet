@@ -99,7 +99,7 @@ export default [
 		rec("idx", () => { const o = []; for (let i = 0; i < el.attributes.length; i++) o.push(el.attributes[i].name + "=" + el.attributes[i].value); return o; });
 		rec("named", () => el.attributes.src.value + "|" + el.attributes["src"].nodeValue + "|" + el.attributes.getNamedItem("src").textContent);
 		rec("keys", () => Object.keys(el.attributes));
-		rec("in", () => ["src" in el.attributes, "ionjet-attr-src" in el.attributes, "0" in el.attributes, "6" in el.attributes]);
+		rec("in", () => ["src" in el.attributes, "yebese-attr-src" in el.attributes, "0" in el.attributes, "6" in el.attributes]);
 		rec("hasAttributes", () => el.hasAttributes());
 		rec("outer", () => el.outerHTML);
 		rec("style", () => el.getAttribute("style"));
@@ -121,7 +121,7 @@ export default [
 		rec("undef", () => { el.setAttribute("alt", undefined); return el.getAttribute("alt"); });
 		rec("missing arg", () => { el.setAttribute("alt"); return "noerr"; });
 		rec("bad name", () => { el.setAttribute("a b", "x"); return "noerr"; });
-		rec("internal", () => { el.setAttribute("ionjet-attr-foo", "x"); return [el.getAttribute("ionjet-attr-foo"), el.getAttributeNames()]; });
+		rec("internal", () => { el.setAttribute("yebese-attr-foo", "x"); return [el.getAttribute("yebese-attr-foo"), el.getAttributeNames()]; });
 		const d = document.createElement("div");
 		d.dataset.fooBar = "1";
 		d.classList.add("a", "b");
@@ -184,7 +184,7 @@ export default [
 		`
 		document.body.insertAdjacentHTML("beforeend", "<div id=selroot><a href='/foo/bar' target=_blank>1</a><a href='https://x.test/y'>2</a><img src='/img/a.png'><script src='/js/app.js' type='x-no'><\/script><link rel=stylesheet href='/s.css'><div style='color:red'></div><details open></details><div onclick='x()'></div></div>");
 		const root = document.getElementById("selroot");
-		const sels = ["a[href]", "a[href^='/foo']", "a[href*='x.test']", "a[href$='bar']", "a[href='/foo/bar']", "img[src*='a.png']", "script[src*='app']", "link[href$='.css']", "[style*=red]", "details[open]", "[onclick]", "a[target=_blank]", "[ionjet-attr-href]", "[class]", ":is(a[href^='/foo'], img)", "a:not([href^='http'])", "div:has(> a[href^='/foo'])", "[HREF^='/foo']", "a[href^='/FOO' i]"];
+		const sels = ["a[href]", "a[href^='/foo']", "a[href*='x.test']", "a[href$='bar']", "a[href='/foo/bar']", "img[src*='a.png']", "script[src*='app']", "link[href$='.css']", "[style*=red]", "details[open]", "[onclick]", "a[target=_blank]", "[yebese-attr-href]", "[class]", ":is(a[href^='/foo'], img)", "a:not([href^='http'])", "div:has(> a[href^='/foo'])", "[HREF^='/foo']", "a[href^='/FOO' i]"];
 		for (const s of sels) {
 			rec("qsa " + s, () => root.querySelectorAll(s).length);
 			rec("dqsa " + s, () => document.querySelectorAll("#selroot " + s).length);

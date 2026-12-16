@@ -1974,7 +1974,7 @@ return { apply, construct };
 		}
 	}
 
-	/** The topmost ionjet-controlled window this one is inside, or itself. */
+	/** The topmost yebese-controlled window this one is inside, or itself. */
 	topmostClient(): IonjetClient {
 		// eslint-disable-next-line @typescript-eslint/no-this-alias
 		let current: IonjetClient = this;

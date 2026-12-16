@@ -618,7 +618,7 @@ async function ensureServer() {
 										Object.entries(recorded).filter(
 											([k]) =>
 												k.startsWith("sec-fetch") ||
-												k === "x-ionjet-debug" ||
+												k === "x-yebese-debug" ||
 												k === "host" ||
 												k === "origin" ||
 												k === "referer"

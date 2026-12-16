@@ -71,7 +71,7 @@ export default [
 			addEventListener("message", l1);
 			addEventListener("message", l2);
 			onmessage = (e) => { R.onmsgran = "yes"; };
-			postMessage({ a: 1, $ionjet$data: "x", nested: { $ionjet$origin: "evil" } }, "*");
+			postMessage({ a: 1, $yebese$data: "x", nested: { $yebese$origin: "evil" } }, "*");
 			setTimeout(() => { removeEventListener("message", l1); removeEventListener("message", l2); onmessage = null; res(); }, 300);
 		});
 		// after dispatch

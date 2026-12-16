@@ -26,9 +26,9 @@ import {
  * case-insensitive - which is exactly the sort of thing that gets missed when
  * the literal is spelled out at each site.
  */
-export const CARRIED_HEADER_PREFIX = "x-ionjet-";
+export const CARRIED_HEADER_PREFIX = "x-yebese-";
 
-/** The carrier name for an original header: `Link` -> `x-ionjet-Link`. */
+/** The carrier name for an original header: `Link` -> `x-yebese-Link`. */
 export function carriedHeaderName(name: string): string {
 	return CARRIED_HEADER_PREFIX + name;
 }

@@ -9,7 +9,7 @@
  * concatenation of its Text children - held two ways at once:
  *
  *   - what the page wrote, per node, in `box.characterDataSources` (and, for a
- *     script, in the `ionjet-attr_script-source` attribute, which is
+ *     script, in the `yebese-attr_script-source` attribute, which is
  *     where the HTML rewriter leaves it and which survives cloning)
  *   - what the document holds, which is the rewritten whole in the *first* Text
  *     child with every later one emptied, so that the browser's own

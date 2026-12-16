@@ -412,13 +412,13 @@ function cases() {
 			"reserved-property-payload-survives",
 			`
 			const data = {
-				$ionjet$messagetype: "worker",
-				$ionjet$data: "nested",
-				$ionjet$origin: "https://untrusted.example",
-				$ionjet$clientid: "not-a-client"
+				$yebese$messagetype: "worker",
+				$yebese$data: "nested",
+				$yebese$origin: "https://untrusted.example",
+				$yebese$clientid: "not-a-client"
 			};
 			addEventListener("message", (event) => {
-				if (event.data?.$ionjet$clientid !== "not-a-client") return;
+				if (event.data?.$yebese$clientid !== "not-a-client") return;
 				assertDeepEqual(event.data, data, "page data is not mistaken for the relay envelope");
 				pass();
 			}, { once: true });

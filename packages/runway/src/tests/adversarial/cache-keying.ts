@@ -388,7 +388,7 @@ export default [
 				assert(!m.url.includes("/~/sj/"), "no prefix in the cached url");
 
 				const names = [...m.headers.keys()];
-				assert(!names.some((n) => n.startsWith("x-ionjet-")), "no carrier headers survive caching: " + names.join(","));
+				assert(!names.some((n) => n.startsWith("x-yebese-")), "no carrier headers survive caching: " + names.join(","));
 				const link = m.headers.get("link");
 				assert(link === null || !link.includes("/~/sj/"), "cached Link is unrewritten: " + link);
 				assertEqual(m.headers.get("content-security-policy"), "default-src 'self'", "cached CSP is restored");
@@ -397,7 +397,7 @@ export default [
 				const again = await c.match("/hdr");
 				assert(again !== m, "each match() mints a fresh Response object");
 				assertEqual(again.url, m.url, "and the fresh one is corrected too");
-				assert(![...again.headers.keys()].some((n) => n.startsWith("x-ionjet-")), "including its headers");
+				assert(![...again.headers.keys()].some((n) => n.startsWith("x-yebese-")), "including its headers");
 			} finally {
 				await caches.delete("ck-retrieve");
 			}

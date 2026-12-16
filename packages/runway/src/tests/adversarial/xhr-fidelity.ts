@@ -3,7 +3,7 @@ import { serverTest } from "../../testcommon.ts";
 /* eslint-disable quotes -- browser snippets are clearer as template literals */
 
 // `requests/XMLHttpRequest.ts` restores the response header list from the
-// `x-ionjet-` carriers `rewriteResponseHeaders` wrote. The fetch side of the
+// `x-yebese-` carriers `rewriteResponseHeaders` wrote. The fetch side of the
 // same restoration gates on `box.taggedHeaders`, so a Headers object that
 // never came off the wire is left alone; the XHR side has no such gate and
 // assumes every response it ever sees carries them. Anything that reaches XHR

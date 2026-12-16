@@ -71,7 +71,7 @@ export default [
 		const m = await c.match("/text");
 		assertEqual(m.url, location.origin + "/text", "cache url");
 		assertEqual(m.headers.get("x-custom"), "abc", "cache header");
-		assert(![...m.headers.keys()].some(k => k.startsWith("x-ionjet")), "no carrier");
+		assert(![...m.headers.keys()].some(k => k.startsWith("x-yebese")), "no carrier");
 		await c.add("/echo");
 		const m2 = await c.match("/echo");
 		assertEqual(m2.headers.get("x-custom"), "custom-value", "cache.add header");
@@ -87,7 +87,7 @@ export default [
 		assertEqual(d.url, location.origin + "/text", "url");
 		assertEqual(d.custom, "abc", "custom");
 		assertEqual(d.xhr, "abc", "worker xhr header");
-		assert(!d.keys.includes("x-ionjet"), "no carriers " + d.keys);
+		assert(!d.keys.includes("x-yebese"), "no carriers " + d.keys);
 	`,
 		(server) => {
 			server.on("request", (req, res) => {

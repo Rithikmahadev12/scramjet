@@ -114,11 +114,11 @@ export default [
 			const host = document.createElement("section");
 			const div = document.createElement("div");
 			host.append(div);
-			assertEqual(host.querySelector("div, [ionjet-attr-src]"), div, "ordinary selector branch still matches");
-			assertEqual(host.querySelectorAll("div, [ionjet-attr-src]").length, 1, "selector list retains ordinary matches");
-			assertEqual(div.matches("div, [ionjet-attr-src]"), true, "matches accepts either branch");
-			assertEqual(div.matches(":not([ionjet-attr-src])"), true, "a hidden attribute is absent for negation");
-			assertEqual(div.closest("div, [ionjet-attr-src]"), div, "closest accepts either branch");
+			assertEqual(host.querySelector("div, [yebese-attr-src]"), div, "ordinary selector branch still matches");
+			assertEqual(host.querySelectorAll("div, [yebese-attr-src]").length, 1, "selector list retains ordinary matches");
+			assertEqual(div.matches("div, [yebese-attr-src]"), true, "matches accepts either branch");
+			assertEqual(div.matches(":not([yebese-attr-src])"), true, "a hidden attribute is absent for negation");
+			assertEqual(div.closest("div, [yebese-attr-src]"), div, "closest accepts either branch");
 		`,
 	}),
 	basicTest({

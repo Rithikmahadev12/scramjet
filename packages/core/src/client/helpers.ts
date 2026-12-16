@@ -12,7 +12,7 @@ import { IONJETCLIENT } from "@/symbols";
 import type { IonjetClient } from "./client";
 import { dictionaryReader } from "./webidl";
 
-const GENERATED_NAME_PREFIX = "ionjet-frame-";
+const GENERATED_NAME_PREFIX = "yebese-frame-";
 
 /**
  * A name for the emulated top-level's frame when it has none, so that targets

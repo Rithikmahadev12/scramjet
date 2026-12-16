@@ -13,7 +13,7 @@ export default [
 				res.end(`<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title></head><body><p>xhtml</p>
 <script>//<![CDATA[
-runTest(async () => { assertConsistent("href", location.href.replace(/:\\d+/, ":PORT")); assertConsistent("origin-ish", document.domain); assertConsistent("hasSW", typeof window.$ionjet); }, true);
+runTest(async () => { assertConsistent("href", location.href.replace(/:\\d+/, ":PORT")); assertConsistent("origin-ish", document.domain); assertConsistent("hasSW", typeof window.$yebese); }, true);
 //]]></script></body></html>`);
 			});
 		},

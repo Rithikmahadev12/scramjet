@@ -28,7 +28,7 @@ export class CatchEscapedLinksPlugin extends ManagedPlugin {
 					]),
 				};
 			},
-			{ after: ["ionjet-http-cache"] }
+			{ after: ["yebese-http-cache"] }
 		);
 	}
 }

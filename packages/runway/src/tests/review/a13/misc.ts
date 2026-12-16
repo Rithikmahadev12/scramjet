@@ -2,7 +2,7 @@ import { htmlTest, serverTest } from "../../../testcommon.ts";
 
 // Assorted mirror-layer probes: meta refresh through reflected setters,
 // native (editing) writes behind the layer's back, page-authored
-// ionjet-attr-* names, case/namespace quirks of the *NS members.
+// yebese-attr-* names, case/namespace quirks of the *NS members.
 
 const PNG =
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -128,11 +128,11 @@ runTest(async () => {
 	htmlTest({
 		name: "rv13-misc-authored-internal",
 		html: `<!doctype html><body>
-<div id=pa1 title="real" ionjet-attr-title="fake"></div>
-<img id=pa2 src="/r.png" ionjet-attr-src="/fake.png">
-<a id=pa3 ionjet-attr-href="/fake">x</a>
-<div id=pa4 ionjet-attr-nonce="n1"></div>
-<meta id=pa5 name=x content="real" ionjet-attr-content="fake">
+<div id=pa1 title="real" yebese-attr-title="fake"></div>
+<img id=pa2 src="/r.png" yebese-attr-src="/fake.png">
+<a id=pa3 yebese-attr-href="/fake">x</a>
+<div id=pa4 yebese-attr-nonce="n1"></div>
+<meta id=pa5 name=x content="real" yebese-attr-content="fake">
 <script>${T}
 runTest(async () => {
 	for (const id of ["pa1", "pa2", "pa3", "pa4", "pa5"]) {
@@ -140,14 +140,14 @@ runTest(async () => {
 		assertConsistent(id, [T(() => el.getAttributeNames().join(",")), T(() => el.getAttribute("title")), T(() => el.getAttribute("src")), T(() => el.getAttribute("href")), T(() => el.getAttribute("nonce")), T(() => el.getAttribute("content")), T(() => el.outerHTML)].join(" | "));
 	}
 	const d = document.createElement("div");
-	d.innerHTML = '<div title="real" ionjet-attr-title="fake"></div><a ionjet-attr-href="/fake">x</a>';
+	d.innerHTML = '<div title="real" yebese-attr-title="fake"></div><a yebese-attr-href="/fake">x</a>';
 	assertConsistent("inner", [T(() => d.firstChild.getAttribute("title")), T(() => d.lastChild.getAttribute("href")), T(() => d.lastChild.href), T(() => d.innerHTML)].join(" | "));
 	const e = document.createElement("div");
-	e.setAttribute("ionjet-attr-title", "x");
-	assertConsistent("set-internal", [T(() => e.getAttribute("ionjet-attr-title")), T(() => e.getAttributeNames().join()), T(() => e.hasAttributes()), T(() => e.outerHTML)].join(" | "));
-	e.setAttribute("ionjet-attribute", "y");
+	e.setAttribute("yebese-attr-title", "x");
+	assertConsistent("set-internal", [T(() => e.getAttribute("yebese-attr-title")), T(() => e.getAttributeNames().join()), T(() => e.hasAttributes()), T(() => e.outerHTML)].join(" | "));
+	e.setAttribute("yebese-attribute", "y");
 	e.setAttribute("IONJET-ATTRX", "z");
-	assertConsistent("set-prefix-lookalike", [T(() => e.getAttribute("ionjet-attribute")), T(() => e.getAttribute("ionjet-attrx")), T(() => e.getAttributeNames().join()), T(() => e.outerHTML)].join(" | "));
+	assertConsistent("set-prefix-lookalike", [T(() => e.getAttribute("yebese-attribute")), T(() => e.getAttribute("yebese-attrx")), T(() => e.getAttributeNames().join()), T(() => e.outerHTML)].join(" | "));
 	const f = document.createElement("div");
 	f.dataset.ionjetAttrFoo = "1";
 	assertConsistent("dataset", [T(() => f.getAttributeNames().join()), T(() => f.outerHTML)].join(" | "));

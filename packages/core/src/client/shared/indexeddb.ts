@@ -39,7 +39,7 @@ export default function (client: IonjetClient) {
 		 * every *other* site had ever opened. The origin is the first half of
 		 * that string, so it was both a list of the sites the user had visited
 		 * and a list of what each one stores, plus ionjet's own
-		 * `__ionjet_controller`.
+		 * `__yebese_controller`.
 		 *
 		 * Scoping `open` bought nothing here, the same way scoping a cache name
 		 * bought nothing in `CacheStorage.match`: this member never looks at

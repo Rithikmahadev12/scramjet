@@ -9,7 +9,7 @@ self.addEventListener("activate", (event) => {
 });
 
 addEventListener("fetch", (e) => {
-	if ($ionjetController.shouldRoute(e)) {
-		e.respondWith($ionjetController.route(e));
+	if ($yebeseController.shouldRoute(e)) {
+		e.respondWith($yebeseController.route(e));
 	}
 });

@@ -150,7 +150,7 @@ export default [
 	}),
 
 	// ionjet/core/rewriter
-	// non-computed keys of a destructured objects were wrapped with $ionjet$prop, causing invalid syntax
+	// non-computed keys of a destructured objects were wrapped with $yebese$prop, causing invalid syntax
 	// fixed by https://github.com/HeyPuter/browser.js/commit/7d4be594f2c49a447252e0a520ff0e144bef28b2
 	basicTest({
 		name: "regression-09f823c-rewriter-destructure-invalid-syntax",

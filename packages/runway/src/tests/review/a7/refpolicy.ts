@@ -67,7 +67,7 @@ runTest(async () => {
 	}
 	await new Promise(r => setTimeout(r, 300));
 	const imgs = pol.map((p, i) => document.getElementById('im' + i).naturalWidth);
-	const R = { __marker: typeof $ionjet !== 'undefined' ? '$ionjet' : 'bare', loaded: JSON.stringify((window.__loaded||[]).sort()), err: JSON.stringify(window.__err||[]), imgs: JSON.stringify(imgs), log: JSON.stringify((await (await fetch('/__log')).json()).map(x => x.replace(/localhost:\\d+/g, 'L').replace(/~\\/sj\\/[a-z0-9]+\\/[a-z0-9]+\\/[^ ]*/, '~/sj/RELAY')).sort()) };
+	const R = { __marker: typeof $yebese !== 'undefined' ? '$yebese' : 'bare', loaded: JSON.stringify((window.__loaded||[]).sort()), err: JSON.stringify(window.__err||[]), imgs: JSON.stringify(imgs), log: JSON.stringify((await (await fetch('/__log')).json()).map(x => x.replace(/localhost:\\d+/g, 'L').replace(/~\\/sj\\/[a-z0-9]+\\/[a-z0-9]+\\/[^ ]*/, '~/sj/RELAY')).sort()) };
 	console.log('RV7PROBE ' + JSON.stringify(R));
 	fail('done');
 }, false);

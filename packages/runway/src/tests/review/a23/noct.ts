@@ -2,7 +2,7 @@
 // imgur/giphy ad stacks: syncingbridge.com/userIframe, measureadv.com/userIframe)
 import { serverTest } from "../../../testcommon.ts";
 
-const child = `<html><body><img src="IMG"><script>parent.postMessage({host: location.host, sj: typeof $ionjet}, "*")</script></body></html>`;
+const child = `<html><body><img src="IMG"><script>parent.postMessage({host: location.host, sj: typeof $yebese}, "*")</script></body></html>`;
 
 export default [
 	serverTest({

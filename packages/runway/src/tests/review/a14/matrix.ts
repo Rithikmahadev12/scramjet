@@ -116,7 +116,7 @@ for (const kind of kinds) {
   if (f) f.remove();
   if (kind.startsWith("popup") && win) win.close();
 }
-const inBare = !("$ionjet" in window) && !Object.getOwnPropertySymbols(window).length;
+const inBare = !("$yebese" in window) && !Object.getOwnPropertySymbols(window).length;
 for (const kind of kinds) fail("RV14MATRIX " + kind + " " + JSON.stringify(out[kind]));
 `;
 

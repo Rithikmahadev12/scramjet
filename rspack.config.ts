@@ -38,7 +38,7 @@ function nodeExternals(
 
 /**
  * Generates a thin "external" stub that re-exports the entries of a globally
- * assigned bundle (e.g. `self.$ionjet`). Consumers that import the package
+ * assigned bundle (e.g. `self.$yebese`). Consumers that import the package
  * by its bare name pay zero source size — the stub is just a destructure of
  * the global.
  *
@@ -366,7 +366,7 @@ const createIonjetConfig = (options: IonjetBuildConfig) => {
 const sjpackagemeta = JSON.parse(
 	await readFile(join(ionjetdir, "package.json"), "utf-8"),
 );
-// IIFE build that does NOT bundle the wasm, exposes global $ionjet
+// IIFE build that does NOT bundle the wasm, exposes global $yebese
 const iifeConfig = createIonjetConfig({
 	name: "ionjet-iife",
 	entry: {
@@ -378,7 +378,7 @@ const iifeConfig = createIonjetConfig({
 		iife: true,
 		library: {
 			type: "assign",
-			name: "self.$ionjet",
+			name: "self.$yebese",
 		},
 	},
 	rewriterWasm: "undefined",
@@ -389,7 +389,7 @@ const iifeConfig = createIonjetConfig({
 	},
 });
 
-// IIFE build that BUNDLES the wasm and exposes global $ionjet
+// IIFE build that BUNDLES the wasm and exposes global $yebese
 const iifeBundledConfig = createIonjetConfig({
 	name: "ionjet-iife-bundled",
 	entry: {
@@ -401,7 +401,7 @@ const iifeBundledConfig = createIonjetConfig({
 		iife: true,
 		library: {
 			type: "assign",
-			name: "self.$ionjet",
+			name: "self.$yebese",
 		},
 	},
 	rewriterWasm: JSON.stringify(wasmB64),
@@ -469,7 +469,7 @@ moduleConfig.plugins!.push(
 	new ExternalStubPlugin({
 		bundleFilename: "ionjet.mjs",
 		stubFilename: "ionjet-external.mjs",
-		globalName: "$ionjet",
+		globalName: "$yebese",
 		outputDir: join(ionjetdir, "dist"),
 	}),
 );
@@ -520,7 +520,7 @@ const controllerConfig = createGenericConfig({
 		iife: true,
 		library: {
 			// `self`, not `var`. A top-level `var` creates a NON-CONFIGURABLE
-			// property on the global, so `$ionjetController` could never be
+			// property on the global, so `$yebeseController` could never be
 			// made non-enumerable afterwards and a plain `for (const k in
 			// window)` in the guest handed it straight back -- the one name
 			// that survived every attempt to hide it.
@@ -530,7 +530,7 @@ const controllerConfig = createGenericConfig({
 			// config builds the service worker entry, where `window` does not
 			// exist.
 			type: "self",
-			name: "$ionjetController",
+			name: "$yebeseController",
 		},
 	},
 	target: "web",
@@ -540,7 +540,7 @@ const controllerConfig = createGenericConfig({
 		new ExternalStubPlugin({
 			bundleFilename: "controller.api.js",
 			stubFilename: "controller-external.mjs",
-			globalName: "$ionjetController",
+			globalName: "$yebeseController",
 			outputDir: join(controllerdir, "dist"),
 		}),
 		createTypeChecker(controllerdir),
@@ -567,7 +567,7 @@ const utilsIifeConfig = createGenericConfig({
 		iife: true,
 		library: {
 			type: "assign",
-			name: "self.$ionjetUtils",
+			name: "self.$yebeseUtils",
 		},
 	},
 	target: "web",

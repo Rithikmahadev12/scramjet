@@ -1,7 +1,7 @@
 import { basicTest } from "../../../testcommon.ts";
 
 const P: Record<string, string> = {
-	window_all_names: `return Object.getOwnPropertyNames(window).filter(n=>!/^(__|\\$ionjet|assert|ok$|pass$|fail$|runTest|checkglobal)/.test(n)).sort().join(',');`,
+	window_all_names: `return Object.getOwnPropertyNames(window).filter(n=>!/^(__|\\$yebese|assert|ok$|pass$|fail$|runTest|checkglobal)/.test(n)).sort().join(',');`,
 	ws_subclass_method: `class W extends WebSocket { hello(){ return 'hi'; } } try { const w=new W('ws://localhost:1/x'); const r=[typeof w.hello, w instanceof W, w.constructor===W]; w.close(); return r; } catch(e){ return 'THROW '+e.name+' '+e.message; }`,
 	wss_subclass: `if (!self.WebSocketStream) return 'n/a'; class W extends WebSocketStream {} try { const w=new W('ws://localhost:1/x'); w.opened.catch(()=>{}); w.closed.catch(()=>{}); return w instanceof W; } catch(e){ return 'THROW '+e.name; }`,
 	reflect_construct_ws: `function F(){} F.prototype=Object.create(WebSocket.prototype); const w=Reflect.construct(WebSocket, ['ws://localhost:1/y'], F); const r=Object.getPrototypeOf(w)===F.prototype; w.close(); return r;`,
@@ -57,7 +57,7 @@ export default [
 		const probes = {${Object.entries(P)
 			.map(([k, v]) => JSON.stringify(k) + ": async () => {" + v + "\n}")
 			.join(",\n")}};
-		const out = {__marker: typeof $ionjet !== 'undefined' ? '$ionjet' : 'bare'};
+		const out = {__marker: typeof $yebese !== 'undefined' ? '$yebese' : 'bare'};
 		for (const [k, v] of Object.entries(probes)) {
 			try {
 				const res = await Promise.race([v(), new Promise(r=>setTimeout(()=>r('TIMEOUT'), 3000))]);

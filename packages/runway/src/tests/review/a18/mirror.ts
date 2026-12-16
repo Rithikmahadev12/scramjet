@@ -1,6 +1,6 @@
 import { probeTest } from "./harness.ts";
 
-// The inline-style mirror (`ionjet-attr-style`) is created by the first
+// The inline-style mirror (`yebese-attr-style`) is created by the first
 // CSSOM write on develop. Every later change to the style attribute that does
 // not go through `touched` leaves getAttribute/outerHTML/selectors stale.
 const probes: Record<string, string> = {
