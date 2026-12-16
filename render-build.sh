@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# tools go in $HOME because the system folders are not writable
-export PATH="$HOME/.cargo/bin:$HOME/.npm-global/bin:$PWD/.binaryen/bin:$PATH"
+# render ships a system rustup under /usr/local that is read-only, so keep
+# our own rustup and cargo in $HOME and put them first on the path
+export RUSTUP_HOME="$HOME/.rustup"
+export CARGO_HOME="$HOME/.cargo"
+export PATH="$CARGO_HOME/bin:$HOME/.npm-global/bin:$PWD/.binaryen/bin:$PATH"
 
-command -v rustup >/dev/null || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+[ -x "$CARGO_HOME/bin/rustup" ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain none
 rustup toolchain install nightly --component rust-src --target wasm32-unknown-unknown
 
 command -v wasm-bindgen >/dev/null || cargo install wasm-bindgen-cli --version 0.2.105
