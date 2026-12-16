@@ -270,13 +270,31 @@
 							<option value="drive">My Drive</option>
 							<option value="docs">Untitled document</option>
 							<option value="tab">New Tab</option>
+							<option value="custom">Custom</option>
 						</select>
 					</label>
+					<label id="custom-name" hidden
+						>Custom tab title<input id="cname" placeholder="Classroom"
+					/></label>
+					<label id="custom-icon" hidden
+						>Custom icon URL<input id="cicon" placeholder="https://..."
+					/></label>
 					<label><input id="guard" type="checkbox" /> Ask before closing</label>
 					<label
 						>Decoy address (press ` to jump there)<br /><input id="decoy"
 					/></label>
+					<label
+						>Open cloaked tab on launch
+						<select id="auto">
+							<option value="blank">about:blank</option>
+							<option value="blob">blob:</option>
+							<option value="off">Off</option>
+						</select>
+					</label>
 					<button id="blank">Open in about:blank</button>
+					<button id="blob">Open in blob:</button>
+					<span id="cloak-status" role="status"></span>
+					<small>Add ?nocloak to the address to skip auto-launch once.</small>
 					<button id="signout">Sign out</button>
 				</div>
 			</section>
