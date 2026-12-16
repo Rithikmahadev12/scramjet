@@ -1,7 +1,7 @@
 import { basicTest } from "../../testcommon.ts";
 
 // The rewriter rewrites *every* `.postMessage` member expression to
-// `$scramjet$wrappostmessage(obj).postMessage`, and that helper returns a
+// `$ionjet$wrappostmessage(obj).postMessage`, and that helper returns a
 // throwaway object:
 //
 //   if (!obj || typeof obj.postMessage !== "function") return obj;
@@ -90,7 +90,7 @@ export default [
 	basicTest({
 		// KNOWN FAILURE: wrappostmessage reads obj.postMessage twice - once for
 		// the typeof guard and once for the bind - so a page-level accessor or a
-		// Proxy get trap fires twice.
+		// Relay get trap fires twice.
 		name: "pmwrap-getter-invocation-count",
 		js: `
 			let gets = 0;
@@ -138,7 +138,7 @@ export default [
 	}),
 	basicTest({
 		// KNOWN FAILURE: detaching a method loses its receiver in real JS. The
-		// wrapper pre-binds it, so scramjet keeps working where the web throws -
+		// wrapper pre-binds it, so ionjet keeps working where the web throws -
 		// code that relies on the TypeError (feature detection, `this` guards)
 		// takes a different branch.
 		name: "pmwrap-detached-loses-receiver",

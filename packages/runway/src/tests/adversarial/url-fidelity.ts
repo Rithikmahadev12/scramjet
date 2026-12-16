@@ -1,9 +1,9 @@
 import { serverTest } from "../../testcommon.ts";
 
-// Every URL a page requests is encoded into the proxy's own URL and decoded
+// Every URL a page requests is encoded into the relay's own URL and decoded
 // again on the way out, so the origin has to receive exactly what the page asked
 // for. Double-decoding an encoded slash, dropping an empty query or reordering
-// duplicate parameters are the classic ways a proxy breaks signed URLs, REST
+// duplicate parameters are the classic ways a relay breaks signed URLs, REST
 // routes and pagination.
 //
 // The server echoes its raw request line, so these compare byte for byte.
@@ -62,10 +62,10 @@ export default [
 		`
 	),
 	rawTest(
-		"urlfidelity-proxy-parameter-collision",
+		"urlfidelity-relay-parameter-collision",
 		`
 			${RAW}
-			// query keys that collide with the proxy's own URL parameters
+			// query keys that collide with the relay's own URL parameters
 			assertEqual(await raw("/q?$io=hijack"), "/q?$io=hijack", "a $io parameter is passed through");
 			assertEqual(await raw("/q?$module=module"), "/q?$module=module", "a $module parameter");
 			assertEqual(await raw("/q?a=1&$io=x&b=2"), "/q?a=1&$io=x&b=2", "in the middle of a real query");

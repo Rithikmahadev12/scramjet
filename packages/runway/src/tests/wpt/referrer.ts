@@ -741,10 +741,10 @@ function wptPageTest(entryPath: string): Test {
 		name: testNameForPath(entryPath),
 		port: 0,
 		path: basePath,
-		scramjetOnly: true,
+		ionjetOnly: true,
 		reloadHarness: true,
-		topLevelScramjet: false,
-		warmProxiedNavigation: true,
+		topLevelIonjet: false,
+		warmRelayedNavigation: true,
 		timeoutMs: 15000,
 		async start({ pass, fail }) {
 			const servers = await ensureSharedWptServer();

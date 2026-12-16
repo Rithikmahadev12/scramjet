@@ -1,10 +1,10 @@
 import { serverTest, basicTest } from "../../testcommon.ts";
 import { gzipSync } from "zlib";
 
-// Every request a page makes is re-issued by the proxy, so the whole HTTP
+// Every request a page makes is re-issued by the relay, so the whole HTTP
 // surface has to survive the round trip: methods, bodies of every type, request
 // and response headers, status codes, redirects, ranges, streaming and aborts.
-// This is also where proxy plumbing would be most visible - an injected header
+// This is also where relay plumbing would be most visible - an injected header
 // showing up in Headers or getAllResponseHeaders() is a direct leak.
 
 const httpTest = (name: string, js: string) =>
@@ -199,8 +199,8 @@ export default [
 			assertEqual(j.headers["authorization"], "Bearer tok", "Authorization header");
 			assertEqual(j.headers["accept"], "application/json", "Accept header");
 			assertEqual(j.headers["host"], location.host, "Host header matches the site: " + j.headers["host"]);
-			assert(!Object.keys(j.headers).some((h) => h.includes("scramjet")),
-				"no proxy header reaches the origin: " + JSON.stringify(Object.keys(j.headers)));
+			assert(!Object.keys(j.headers).some((h) => h.includes("ionjet")),
+				"no relay header reaches the origin: " + JSON.stringify(Object.keys(j.headers)));
 		`
 	),
 	httpTest(
@@ -213,7 +213,7 @@ export default [
 			assertEqual(r.headers.get("set-cookie"), null, "set-cookie is a forbidden response header");
 			assertEqual(r.headers.has("x-multi"), true, "has()");
 			const names = [...r.headers.keys()];
-			assert(!names.some((n) => n.includes("scramjet")), "no proxy headers exposed: " + JSON.stringify(names));
+			assert(!names.some((n) => n.includes("ionjet")), "no relay headers exposed: " + JSON.stringify(names));
 			assertEqual(await r.text(), "headers", "body");
 		`
 	),
@@ -238,7 +238,7 @@ export default [
 			assertEqual(r.status, 200, "final status");
 			assertEqual(r.redirected, true, "redirected flag");
 			assertEqual(r.url, location.origin + "/echo", "final URL");
-			assert(!r.url.includes("/~/sj/"), "no proxy URL in the final URL");
+			assert(!r.url.includes("/~/sj/"), "no relay URL in the final URL");
 			assertEqual((await r.json()).path, "/echo", "landed on the target");
 		`
 	),
@@ -394,7 +394,7 @@ export default [
 			assertEqual(xhr.getResponseHeader("set-cookie"), null, "set-cookie is forbidden");
 			const all = xhr.getAllResponseHeaders();
 			assert(all.includes("x-custom: customvalue"), "getAllResponseHeaders: " + JSON.stringify(all));
-			assert(!all.includes("scramjet"), "no proxy headers listed: " + JSON.stringify(all));
+			assert(!all.includes("ionjet"), "no relay headers listed: " + JSON.stringify(all));
 			assert(!all.toLowerCase().includes("set-cookie"), "no set-cookie listed: " + JSON.stringify(all));
 		`
 	),

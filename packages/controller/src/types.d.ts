@@ -10,6 +10,7 @@ export type BodyType =
 export type TransferRequest = {
 	rawUrl: string;
 	rawReferrer: string | null;
+	rawReferrerPolicy?: ReferrerPolicy;
 	destination: RequestDestination;
 	mode: RequestMode;
 	referrer: string;
@@ -105,7 +106,7 @@ export type FrameInitHooks = {
 	pre: {
 		context: {
 			window: Window;
-			client: ScramjetClient;
+			client: IonjetClient;
 			isTopLevel: boolean;
 		};
 		props: {};
@@ -113,7 +114,7 @@ export type FrameInitHooks = {
 	post: {
 		context: {
 			window: Window;
-			client: ScramjetClient;
+			client: IonjetClient;
 			isTopLevel: boolean;
 		};
 		props: {};

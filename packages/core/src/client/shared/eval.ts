@@ -1,22 +1,27 @@
 import { rewriteJs } from "@rewriters/js";
-import { ScramjetClient } from "@client/index";
-import { Object_defineProperty, String } from "@/shared/snapshot";
+import { IonjetClient } from "@client/index";
+import { Object_defineProperty } from "@/shared/snapshot";
+import { isTrustedScript, trustedEvalString } from "@client/trustedtypes";
+import { assertEvalAllowed } from "@client/csp";
 
-export default function (client: ScramjetClient, self: Self) {
-	// used for proxying *direct eval*
-	// eval("...") -> eval($scramjet$rewrite("..."))
+export default function (client: IonjetClient, self: Self) {
+	// used for relaying *direct eval*
+	// eval("...") -> eval($ionjet$rewrite("..."))
 	Object_defineProperty(self, client.config.globals.rewritefn, {
 		value: function (js: any) {
 			// if eval is called on anything other than a string, we should just return it unchanged
 			// the one exception is TrustedScript, which can just be stringified and rewritten
-			if (client.box.instanceof(js, "TrustedScript")) js = String(js);
-			if (typeof js !== "string") return js;
+			if (typeof js !== "string" && !isTrustedScript(client, js)) return js;
+			js = trustedEvalString(client, js);
+			assertEvalAllowed(client);
 
 			const rewritten = rewriteJs(
 				js,
-				"(direct eval proxy)",
+				"(direct eval relay)",
 				client.context,
-				client.meta
+				client.meta,
+				false,
+				client
 			);
 
 			return rewritten;
@@ -26,27 +31,30 @@ export default function (client: ScramjetClient, self: Self) {
 	});
 }
 
-export function createIndirectEval(client: ScramjetClient) {
+export function createIndirectEval(client: IonjetClient) {
 	const indirection = client.global.eval;
-	const proxy = new Proxy(client.global.eval, {
+	const relay = new Proxy(client.global.eval, {
 		apply(_target, _thisArg, args) {
 			let js = args[0];
 			// > If the argument of eval() is not a string, eval() returns the argument unchanged
 			// the one exception is TrustedScript, which can just be stringified and rewritten
-			if (client.box.instanceof(js, "TrustedScript")) js = String(js);
-			if (typeof js !== "string") return js;
+			if (typeof js !== "string" && !isTrustedScript(client, js)) return js;
+			js = trustedEvalString(client, js);
+			assertEvalAllowed(client);
 
 			return indirection(
 				rewriteJs(
 					js,
-					"(indirect eval proxy)",
+					"(indirect eval relay)",
 					client.context,
-					client.meta
+					client.meta,
+					false,
+					client
 				) as string
 			);
 		},
 	});
-	client.box.unproxy.set(proxy, client.global.eval);
+	client.box.unrelay.set(relay, client.global.eval);
 
-	return proxy;
+	return relay;
 }

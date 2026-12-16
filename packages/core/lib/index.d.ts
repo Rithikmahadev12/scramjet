@@ -1,8 +1,8 @@
 /**
  * @fileoverview
- * Scramjet path export for routing functionality
+ * Ionjet path export for routing functionality
  */
 
-declare const scramjetPath: string;
+declare const ionjetPath: string;
 
-export { scramjetPath };
+export { ionjetPath };

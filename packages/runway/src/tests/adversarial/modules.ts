@@ -110,15 +110,15 @@ export default [
 	// ------------------------------------------------------------------
 	modTest(
 		// KNOWN FAILURE: inside a fetched module, import.meta.url is the whole
-		// proxy URL (including the $module and $io query parameters) rather than
+		// relay URL (including the $module and $io query parameters) rather than
 		// the module's own URL. Anything that resolves a sibling asset from it -
-		// workers, wasm, locale JSON - builds its URL from the proxy path, and any
-		// code that parses or logs it sees proxy internals. An *inline* module
+		// workers, wasm, locale JSON - builds its URL from the relay path, and any
+		// code that parses or logs it sees relay internals. An *inline* module
 		// script gets this right; only fetched modules are affected.
 		"modules-import-meta-url",
 		`
 			const m = await import("/mod.js");
-			assert(!m.metaUrl.includes("/~/sj/"), "import.meta.url must not expose the proxy URL: " + m.metaUrl);
+			assert(!m.metaUrl.includes("/~/sj/"), "import.meta.url must not expose the relay URL: " + m.metaUrl);
 			assertEqual(m.metaUrl, location.origin + "/mod.js", "import.meta.url");
 			const s = await import("/modsibling.js");
 			assertEqual(s.sibling, location.origin + "/mod.js", "a sibling URL built from import.meta.url");
@@ -126,7 +126,7 @@ export default [
 	),
 	modTest(
 		// KNOWN FAILURE: <script type="importmap"> is not rewritten, so a bare
-		// specifier resolves against the proxy origin root
+		// specifier resolves against the relay origin root
 		// (http://localhost:4500/mod.js) and the import fails outright. Import maps
 		// are how buildless setups and an increasing number of shipped apps
 		// resolve their dependencies.

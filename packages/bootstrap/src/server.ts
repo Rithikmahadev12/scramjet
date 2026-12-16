@@ -11,11 +11,11 @@ import {
 	LIBCURL_TRANSPORT_PACKAGE_NAME,
 	LIBCURL_TRANSPORT_PINNED_MAJOR_VERSION,
 	REGISTRY_URL,
-	SCRAMJET_CONTROLLER_PACKAGE_NAME,
-	SCRAMJET_CONTROLLER_PINNED_MAJOR_VERSION,
-	SCRAMJET_PACKAGE_NAME,
-	SCRAMJET_UTILS_PACKAGE_NAME,
-	SCRAMJET_UTILS_PINNED_MAJOR_VERSION,
+	IONJET_CONTROLLER_PACKAGE_NAME,
+	IONJET_CONTROLLER_PINNED_MAJOR_VERSION,
+	IONJET_PACKAGE_NAME,
+	IONJET_UTILS_PACKAGE_NAME,
+	IONJET_UTILS_PINNED_MAJOR_VERSION,
 	BootstrapOptions,
 } from "./common";
 
@@ -47,10 +47,10 @@ function routeRequest(
 
 	if (req.url === config.swPath) {
 		res.writeHead(200, { "Content-Type": "application/javascript" });
-		res.end(`importScripts("${config.scramjetControllerSwPath}");
+		res.end(`importScripts("${config.ionjetControllerSwPath}");
 addEventListener("fetch", (e) => {
-	if ($scramjetController.shouldRoute(e)) {
-		e.respondWith($scramjetController.route(e));
+	if ($ionjetController.shouldRoute(e)) {
+		e.respondWith($ionjetController.route(e));
 	}
 });
 `);
@@ -67,20 +67,20 @@ addEventListener("fetch", (e) => {
 	}
 
 	const pathsToFiles = {
-		[config.scramjetControllerApiPath]:
+		[config.ionjetControllerApiPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.api.js",
-		[config.scramjetControllerInjectPath]:
+		[config.ionjetControllerInjectPath]:
 			config.downloadedFilesDir +
 			"controller/package/dist/controller.inject.js",
-		[config.scramjetControllerSwPath]:
+		[config.ionjetControllerSwPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.sw.js",
-		[config.scramjetBundlePath]:
-			config.downloadedFilesDir + "scramjet/package/dist/scramjet.js",
-		[config.scramjetWasmPath]:
-			config.downloadedFilesDir + "scramjet/package/dist/scramjet.wasm",
-		[config.scramjetUtilsBundlePath]:
+		[config.ionjetBundlePath]:
+			config.downloadedFilesDir + "ionjet/package/dist/ionjet.js",
+		[config.ionjetWasmPath]:
+			config.downloadedFilesDir + "ionjet/package/dist/ionjet.wasm",
+		[config.ionjetUtilsBundlePath]:
 			config.downloadedFilesDir +
-			"scramjet-utils/package/dist/scramjet-utils.js",
+			"ionjet-utils/package/dist/ionjet-utils.js",
 
 		[config.libcurlClientPath]:
 			config.downloadedFilesDir + "libcurl-transport/package/dist/index.js",
@@ -160,17 +160,17 @@ async function getDownloadedPackageVersion(
 	}
 }
 
-async function updateScramjet(controllerMeta: any) {
-	const scramjetVersion =
-		controllerMeta.devDependencies["@mercuryworkshop/scramjet"];
+async function updateIonjet(controllerMeta: any) {
+	const ionjetVersion =
+		controllerMeta.devDependencies["@mercuryworkshop/ionjet"];
 
-	console.log(`Fetching scramjet version: ${scramjetVersion}`);
-	const scramjetRes = await fetch(
-		`${REGISTRY_URL}${SCRAMJET_PACKAGE_NAME}/${scramjetVersion}`
+	console.log(`Fetching ionjet version: ${ionjetVersion}`);
+	const ionjetRes = await fetch(
+		`${REGISTRY_URL}${IONJET_PACKAGE_NAME}/${ionjetVersion}`
 	);
-	const scramjetMeta = await scramjetRes.json();
+	const ionjetMeta = await ionjetRes.json();
 
-	await unpack(scramjetMeta.dist.tarball, "scramjet");
+	await unpack(ionjetMeta.dist.tarball, "ionjet");
 	await unpack(controllerMeta.dist.tarball, "controller");
 }
 
@@ -232,7 +232,7 @@ export async function bootstrap(
 		await getDownloadedPackageVersion("controller");
 	if (downloadedControllerVersion) {
 		console.log(
-			`Found downloaded Scramjet Controller version: ${downloadedControllerVersion}`
+			`Found downloaded Ionjet Controller version: ${downloadedControllerVersion}`
 		);
 	}
 
@@ -255,34 +255,34 @@ export async function bootstrap(
 	}
 
 	const controllerMeta = await findLatestVersionOfPackage(
-		SCRAMJET_CONTROLLER_PACKAGE_NAME,
-		SCRAMJET_CONTROLLER_PINNED_MAJOR_VERSION
+		IONJET_CONTROLLER_PACKAGE_NAME,
+		IONJET_CONTROLLER_PINNED_MAJOR_VERSION
 	);
 
 	if (downloadedControllerVersion === controllerMeta.version) {
 		console.log(
-			`Scramjet Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`
+			`Ionjet Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`
 		);
 	} else {
-		await updateScramjet(controllerMeta);
+		await updateIonjet(controllerMeta);
 		console.log(
-			`Downloaded Scramjet Controller version: ${controllerMeta.version}`
+			`Downloaded Ionjet Controller version: ${controllerMeta.version}`
 		);
 	}
 
 	const downloadedUtilsVersion =
-		await getDownloadedPackageVersion("scramjet-utils");
+		await getDownloadedPackageVersion("ionjet-utils");
 	const utilsMeta = await findLatestVersionOfPackage(
-		SCRAMJET_UTILS_PACKAGE_NAME,
-		SCRAMJET_UTILS_PINNED_MAJOR_VERSION
+		IONJET_UTILS_PACKAGE_NAME,
+		IONJET_UTILS_PINNED_MAJOR_VERSION
 	);
 	if (downloadedUtilsVersion === utilsMeta.version) {
 		console.log(
-			`Scramjet Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`
+			`Ionjet Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`
 		);
 	} else {
-		await unpack(utilsMeta.dist.tarball, "scramjet-utils");
-		console.log(`Downloaded Scramjet Utils version: ${utilsMeta.version}`);
+		await unpack(utilsMeta.dist.tarball, "ionjet-utils");
+		console.log(`Downloaded Ionjet Utils version: ${utilsMeta.version}`);
 	}
 
 	return {

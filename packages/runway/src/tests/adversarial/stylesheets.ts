@@ -132,7 +132,7 @@ export default [
 
 	// ------------------------------------------------------------------
 	cssTest(
-		// KNOWN FAILURE: styleSheets[].href is the full proxy URL even though
+		// KNOWN FAILURE: styleSheets[].href is the full relay URL even though
 		// link.href is correct. Font loaders, CSS-in-JS runtimes and "have I
 		// already injected this sheet" checks all read it.
 		"stylesheets-document-stylesheets-href",
@@ -141,7 +141,7 @@ export default [
 			await addSheet();
 			const sheet = [...document.styleSheets].find((s) => (s.href || "").includes("s.css"));
 			assert(sheet, "the sheet is present");
-			assert(!sheet.href.includes("/~/sj/"), "styleSheets[].href must not expose the proxy URL: " + sheet.href);
+			assert(!sheet.href.includes("/~/sj/"), "styleSheets[].href must not expose the relay URL: " + sheet.href);
 			assertEqual(sheet.href, location.origin + "/s.css", "styleSheets[].href");
 			const imported = [...sheet.cssRules].find((r) => r.type === CSSRule.IMPORT_RULE);
 			if (imported) {
@@ -154,7 +154,7 @@ export default [
 	cssTest(
 		// KNOWN FAILURE: a url() written through a constructable stylesheet is
 		// rewritten going in (it loads) but not un-rewritten coming back out, so
-		// the computed value is the proxy URL. This is the path every
+		// the computed value is the relay URL. This is the path every
 		// web-component library takes (Lit's static styles / adoptedStyleSheets).
 		"stylesheets-constructable-url-readback",
 		`
@@ -165,7 +165,7 @@ export default [
 			d.className = "ctorbg";
 			document.body.appendChild(d);
 			const bg = getComputedStyle(d).backgroundImage;
-			assert(!bg.includes("/~/sj/"), "the computed background must not expose the proxy URL: " + bg);
+			assert(!bg.includes("/~/sj/"), "the computed background must not expose the relay URL: " + bg);
 			assertEqual(bg, 'url("' + location.origin + '/cbg.png")', "computed background");
 			assert(!sheet.cssRules[0].cssText.includes("/~/sj/"), "cssText leaks: " + sheet.cssRules[0].cssText);
 		`

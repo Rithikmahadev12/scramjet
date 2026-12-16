@@ -1,6 +1,6 @@
 import { serverTest } from "../../testcommon.ts";
 
-// document.cookie is emulated against the proxy's own jar, so a script write
+// document.cookie is emulated against the relay's own jar, so a script write
 // has to be reflected in two places: back through document.cookie, and in the
 // Cookie header of subsequent requests.
 //

@@ -1,8 +1,12 @@
-import { flagEnabled } from "@/shared";
-import { ScramjetClient } from "@client/index";
-import { Reflect_apply } from "@/shared/snapshot";
+import { IonjetClient } from "@client/index";
+import {
+	Object_getOwnPropertyDescriptor,
+	Reflect_apply,
+	Symbol_iterator,
+	Array_includes,
+} from "@/shared/snapshot";
 
-export const enabled = (client: ScramjetClient) =>
+export const enabled = (client: IonjetClient) =>
 	client.flagEnabled("captureErrors");
 export function argdbg(arg, recurse = []) {
 	switch (typeof arg) {
@@ -11,24 +15,26 @@ export function argdbg(arg, recurse = []) {
 		case "object":
 			if (
 				arg &&
-				arg[Symbol.iterator] &&
-				typeof arg[Symbol.iterator] === "function"
+				arg[Symbol_iterator] &&
+				typeof arg[Symbol_iterator] === "function"
 			)
 				for (const prop in arg) {
 					// make sure it's not a getter
-					const desc = Object.getOwnPropertyDescriptor(arg, prop);
+					const desc = Object_getOwnPropertyDescriptor(arg, prop);
 					if (desc && desc.get) continue;
 
 					const ar = arg[prop];
-					if (recurse.includes(ar)) continue;
-					recurse.push(ar);
+					if (Array_includes(recurse, ar)) continue;
+					recurse[recurse.length] = ar;
 					argdbg(ar, recurse);
 				}
 			break;
 	}
 }
 
-export default function (client: ScramjetClient, self: GlobalThis) {
+export default function (client: IonjetClient, self: GlobalThis) {
+	// taken once, before page code can replace it
+	// eslint-disable-next-line ionjet-core/no-globals
 	const warn = console.warn;
 	self.$scramerr = function scramerr(e) {
 		warn("CAUGHT ERROR", e);
@@ -41,7 +47,7 @@ export default function (client: ScramjetClient, self: GlobalThis) {
 		return t;
 	};
 
-	client.Proxy("Promise.prototype.catch", {
+	client.Relay("Promise.prototype.catch", {
 		apply(ctx) {
 			if (ctx.args[0])
 				ctx.args[0] = new Proxy(ctx.args[0], {

@@ -1,4 +1,6 @@
 import { viteStaticCopy } from "vite-plugin-static-copy";
+import { ionjetPath } from "@mercuryworkshop/ionjet/path";
+import { controllerPath } from "@mercuryworkshop/ionjet-controller/path"
 
 export default {
 	plugins: [
@@ -6,11 +8,11 @@ export default {
 			structured: false,
 			targets: [
 				{
-					src: "node_modules/@mercuryworkshop/scramjet/dist/*",
-					dest: "scramjet",
+					src: ionjetPath + "/*",
+					dest: "ionjet",
 				},
 				{
-					src: "node_modules/@mercuryworkshop/scramjet-controller/dist/*",
+					src: controllerPath + "/*",
 					dest: "controller",
 				},
 			],

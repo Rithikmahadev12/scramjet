@@ -87,7 +87,7 @@ export default [
 		js: `
 			const f = new Function("a", "return a + 1");
 			const s = f.toString();
-			assert(!s.includes("scramjet"), "must not stringify to rewritten source: " + s);
+			assert(!s.includes("ionjet"), "must not stringify to rewritten source: " + s);
 			assert(s.includes("return a + 1"), "the body must round trip: " + s);
 			assert(s.startsWith("function anonymous"), "shape: " + s);
 		`,
@@ -141,7 +141,7 @@ export default [
 	// the .constructor route into the Function family
 	// ------------------------------------------------------------------
 	basicTest({
-		// KNOWN FAILURE: the global Function is replaced by one proxy and
+		// KNOWN FAILURE: the global Function is replaced by one relay and
 		// Function.prototype.constructor by a different one, so the two are no
 		// longer the same object. `x.constructor === Function` is a standard
 		// type test (lodash, jQuery, Angular DI all use some variant).

@@ -6,20 +6,22 @@ import {
 import { deepmerge } from "@fastify/deepmerge";
 import {
 	CookieJar,
-	defaultConfig as scramjetDefaultConfig,
+	defaultConfig as ionjetDefaultConfig,
 	rewriteUrl,
-	ScramjetFetchHandler,
-	ScramjetHeaders,
+	IonjetFetchHandler,
+	IonjetHeaders,
 	setWasm,
+	splitFragment,
 	Tap,
 	type CookieSyncOptions,
 	type FetchHooks,
-	type ScramjetConfig,
-	type ScramjetContext,
-	type ScramjetInterface,
-	type TrackedHistoryState,
+	type IonjetConfig,
+	type IonjetContext,
+	type IonjetFlags,
+	type IonjetInterface,
 	Plugin,
-} from "@mercuryworkshop/scramjet";
+	unrewriteUrl,
+} from "@mercuryworkshop/ionjet";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
 	FrameInitHooks,
@@ -31,14 +33,12 @@ import type {
 	WebSocketMessage,
 	FrameErrorHooks,
 } from "./types";
-import { assertRuntimeScramjetVersion } from "./version";
+import { assertRuntimeIonjetVersion } from "./version";
 
-export { VERSION } from "./version";
-export { assertRuntimeScramjetVersion } from "./version";
-
+export { versionInfo } from "./version";
 export type Config = {
 	prefix: string;
-	scramjetPath: string;
+	ionjetPath: string;
 	injectPath: string;
 	wasmPath: string;
 	virtualWasmPath: string;
@@ -47,10 +47,10 @@ export type Config = {
 
 export const config: Config = {
 	prefix: "/~/sj/",
-	scramjetPath: "/scramjet/scramjet.js",
+	ionjetPath: "/ionjet/ionjet.js",
 	injectPath: "/controller/controller.inject.js",
-	wasmPath: "/scramjet/scramjet.wasm",
-	virtualWasmPath: "scramjet.wasm.js",
+	wasmPath: "/ionjet/ionjet.wasm",
+	virtualWasmPath: "ionjet.wasm.js",
 	codec: {
 		encode: (url: string) => {
 			if (!url) return url;
@@ -65,12 +65,11 @@ export const config: Config = {
 	},
 };
 
-const scramjetConfig: Partial<ScramjetConfig> = {
+const ionjetConfig: Partial<IonjetConfig> = {
 	flags: {
-		...scramjetDefaultConfig.flags,
-		allowFailedIntercepts: true,
+		...ionjetDefaultConfig.flags,
 	},
-	maskedfiles: ["inject.js", "scramjet.wasm.js"],
+	maskedfiles: ["inject.js", "ionjet.wasm.js"],
 };
 
 type PersistedCookieState = {
@@ -91,10 +90,10 @@ export class ManagedPlugin extends Plugin {
 	}
 }
 
-const COOKIE_DB_NAME = "__scramjet_controller";
+const COOKIE_DB_NAME = "__ionjet_controller";
 const COOKIE_STORE_NAME = "state";
 const COOKIE_STATE_KEY = "cookies";
-const BROADCASTCHANNEL_NAME = "__scramjet_controller_channel";
+const BROADCASTCHANNEL_NAME = "__ionjet_controller_channel";
 
 let cookieDbPromise: Promise<IDBDatabase> | null = null;
 
@@ -206,22 +205,26 @@ type ControllerInit = {
 	serviceworker: ServiceWorker;
 	transport: ProxyTransport;
 	config?: Partial<Config>;
-	scramjetConfig?: Partial<ScramjetConfig>;
+	ionjetConfig?: Partial<IonjetConfig>;
 };
 
 type FrameOptions = {
-	plugins: ManagedPlugin[];
+	plugins?: ManagedPlugin[];
+	/**
+	 * Overrides of the controller's flags for this frame, and for everything
+	 * loaded in it: its subframes and workers run with the same flags.
+	 */
+	flags?: Partial<IonjetFlags>;
 };
 
 export class Controller {
 	id: string;
 	config: Config;
-	scramjetConfig: ScramjetConfig;
+	ionjetConfig: IonjetConfig;
 	prefix: string;
 	cookieJar = new CookieJar();
 	frames: Frame[] = [];
 	serviceWorkerController: ServiceWorker;
-	guardServiceWorkerRevive = true;
 
 	private ready: Promise<void>;
 	private readyResolve!: () => void;
@@ -253,7 +256,7 @@ export class Controller {
 		void this.loadSavedCookies();
 	};
 
-	private async loadScramjetWasm() {
+	private async loadIonjetWasm() {
 		if (this.wasmAlreadyFetched) {
 			return;
 		}
@@ -266,16 +269,13 @@ export class Controller {
 	private methods: MethodsDefinition<Controllerbound> = {
 		ready: async () => {
 			this.readyResolve();
-			setTimeout(() => {
-				this.guardServiceWorkerRevive = false;
-			}, 5000);
 		},
 		request: async (data) => {
 			const path = new URL(data.rawUrl).pathname;
 			const frame = this.frames.find((f) => path.startsWith(f.prefix));
 			if (!frame) throw new Error("No frame found for request");
 			try {
-				// doesn't actually *load* every request, but hold up requests until the promise finishes
+				// doesn't actually *load* every request, but hold u requests until the promise finishes
 				await this.loadSavedCookies();
 
 				if (path === frame.prefix + this.config.virtualWasmPath) {
@@ -305,7 +305,7 @@ export class Controller {
 					];
 				}
 
-				const sjheaders = ScramjetHeaders.fromRawHeaders(data.initialHeaders);
+				const sjheaders = IonjetHeaders.fromRawHeaders(data.initialHeaders);
 
 				const fetchresponse = await frame.fetchHandler.handleFetch({
 					initialHeaders: sjheaders,
@@ -314,6 +314,7 @@ export class Controller {
 						: undefined,
 					rawUrl: new URL(data.rawUrl),
 					rawReferrer: data.rawReferrer,
+					rawReferrerPolicy: data.rawReferrerPolicy,
 					rawDestination: data.destination,
 					method: data.method,
 					mode: data.mode,
@@ -449,14 +450,14 @@ export class Controller {
 	};
 
 	constructor(public init: ControllerInit) {
-		assertRuntimeScramjetVersion();
+		assertRuntimeIonjetVersion();
 		this.id = makeId();
 		this.config = deepMerge(config, init.config || {}) as Config;
-		this.scramjetConfig = deepMerge(scramjetConfig, scramjetDefaultConfig);
-		this.scramjetConfig = deepMerge(
-			this.scramjetConfig,
-			init.scramjetConfig || {}
-		) as ScramjetConfig;
+		this.ionjetConfig = deepMerge(ionjetConfig, ionjetDefaultConfig);
+		this.ionjetConfig = deepMerge(
+			this.ionjetConfig,
+			init.ionjetConfig || {}
+		) as IonjetConfig;
 		this.prefix = this.config.prefix + this.id + "/";
 		this.serviceWorkerController = init.serviceworker;
 
@@ -464,7 +465,7 @@ export class Controller {
 			new Promise<void>((resolve) => {
 				this.readyResolve = resolve;
 			}),
-			this.loadScramjetWasm(),
+			this.loadIonjetWasm(),
 			this.loadSavedCookies(true),
 		]).then(() => undefined);
 
@@ -513,11 +514,11 @@ export class Controller {
 				return;
 			}
 
-			if (e.data.$controller$swrevive) {
-				// if we just spawned the service worker, it will send this even though it's not actually dead
-				// TODO: pretty jank, fix at some point
-				if (this.guardServiceWorkerRevive) {
-					return;
+			const revive = e.data?.$controller$swrevive;
+			if (revive && typeof revive === "object") {
+				if (revive.id !== undefined && revive.id !== this.id) return;
+				if (e.source instanceof ServiceWorker) {
+					this.serviceWorkerController = e.source;
 				}
 				this.setupMessagePort();
 			}
@@ -544,6 +545,7 @@ export class Controller {
 			{
 				$controller$init: {
 					prefix: this.prefix,
+					basePrefix: this.config.prefix,
 					id: this.id,
 				},
 			},
@@ -660,15 +662,15 @@ function base64Encode(text: string) {
 
 function yieldGetInjectScripts(
 	config: Config,
-	sjconfig: ScramjetConfig,
+	sjconfig: IonjetConfig,
 	prefix: URL,
 	cookieJar: CookieJar,
 	codecEncode: (input: string) => string,
 	codecDecode: (input: string) => string
 ) {
-	const getInjectScripts: ScramjetInterface["getInjectScripts"] = (
+	const getInjectScripts: IonjetInterface["getInjectScripts"] = (
 		meta,
-		handler,
+		_root,
 		htmlcontext,
 		script
 	) => {
@@ -684,14 +686,14 @@ function yieldGetInjectScripts(
 			);
 		}
 		return [
-			script(config.scramjetPath),
+			script(config.ionjetPath),
 			script(prefix.href + config.virtualWasmPath),
 			script(config.injectPath),
 			script(
 				"data:text/javascript;charset=utf-8;base64," +
 					base64Encode(`
-					document.querySelectorAll("script[scramjet-injected]").forEach(script => script.remove());
-					$scramjetController.load({
+					document.querySelectorAll("script[ionjet-injected]").forEach(script => script.remove());
+					$ionjetController.load({
 						config: ${JSON.stringify(config)},
 						sjconfig: ${JSON.stringify(sjconfig)},
 						prefix: new URL("${prefix.href}"),
@@ -700,7 +702,7 @@ function yieldGetInjectScripts(
 						codecEncode: ${codecEncode.toString()},
 						codecDecode: ${codecDecode.toString()},
 						initHeaders: ${JSON.stringify(htmlcontext.headers ?? [])},
-						history: ${JSON.stringify(htmlcontext.history ?? [])},
+						referrer: ${JSON.stringify(htmlcontext.referrer)},
 					})
 				`)
 			),
@@ -712,22 +714,27 @@ function yieldGetInjectScripts(
 export class Frame {
 	id: string;
 	prefix: string;
-	fetchHandler: ScramjetFetchHandler;
+	/**
+	 * The controller's config with this frame's flags applied. A frame with its
+	 * own flags takes a copy when it is created.
+	 */
+	ionjetConfig: IonjetConfig;
+	fetchHandler: IonjetFetchHandler;
 	hooks: {
 		fetch: FetchHooks;
 		init: FrameInitHooks;
 		error: FrameErrorHooks;
 	};
 
-	get context(): ScramjetContext {
+	get context(): IonjetContext {
 		return {
-			config: this.controller.scramjetConfig,
+			config: this.ionjetConfig,
 			prefix: new URL(this.prefix, location.href),
 			cookieJar: this.controller.cookieJar,
 			interface: {
 				getInjectScripts: yieldGetInjectScripts(
 					this.controller.config,
-					this.controller.scramjetConfig,
+					this.ionjetConfig,
 					new URL(this.prefix, location.href),
 					this.controller.cookieJar,
 					this.controller.config.codec.encode,
@@ -736,18 +743,18 @@ export class Frame {
 				getWorkerInjectScripts: (meta, type, script) => {
 					let str = "";
 
-					str += script(this.controller.config.scramjetPath);
+					str += script(this.controller.config.ionjetPath);
 					str += script(this.prefix + this.controller.config.virtualWasmPath);
 					str += script(
 						"data:text/javascript;charset=utf-8;base64," +
 							base64Encode(`
 					(()=>{
-						const { ScramjetClient, CookieJar, setWasm } = $scramjet;
+						const { IonjetClient, CookieJar, setWasm } = $ionjet;
 
 						setWasm(Uint8Array.from(atob(self.WASM), (c) => c.charCodeAt(0)));
 						delete self.WASM;
 
-						const sjconfig = ${JSON.stringify(this.controller.scramjetConfig)};
+						const sjconfig = ${JSON.stringify(this.ionjetConfig)};
 						const prefix = new URL("${this.prefix}", location.href);
 
 						const context = {
@@ -759,7 +766,7 @@ export class Frame {
 							},
 						};
 
-						const client = new ScramjetClient(globalThis, {
+						const client = new IonjetClient(globalThis, {
 							context,
 							transport: null,
 						});
@@ -785,8 +792,16 @@ export class Frame {
 	) {
 		this.id = makeId();
 		this.prefix = this.controller.prefix + this.id + "/";
+		// without overrides the frame shares the controller's config, so changes
+		// to it still reach the frame
+		this.ionjetConfig = options.flags
+			? {
+					...controller.ionjetConfig,
+					flags: { ...controller.ionjetConfig.flags, ...options.flags },
+				}
+			: controller.ionjetConfig;
 
-		this.fetchHandler = new ScramjetFetchHandler({
+		this.fetchHandler = new IonjetFetchHandler({
 			crossOriginIsolated: self.crossOriginIsolated,
 			context: this.context,
 			transport: controller.transport,
@@ -854,11 +869,48 @@ export class Frame {
 
 	go(url: string) {
 		const encoded = rewriteUrl(url, this.context, {
-			//@ts-expect-error
+			//@ts-expect-error TODO: fix branded types leaking into core api
 			origin: new URL(location.href),
-			//@ts-expect-error
+			//@ts-expect-error TODO: fix branded types leaking into core api
 			base: new URL(location.href),
 		});
-		this.element.src = encoded;
+		this.element.src = this.sameDocument(url) ?? encoded;
+	}
+
+	/**
+	 * The real URL of the frame's document with `url`'s fragment, when `url`
+	 * is a fragment of that same document - or null.
+	 *
+	 * Going to `page#b` from `page#a` is a fragment navigation: it scrolls,
+	 * and fires `hashchange`, without reloading anything. The browser only
+	 * sees one when the frame's new URL equals its document's real URL but for
+	 * the fragment, and a rewritten URL does not - it lacks the query the
+	 * document was loaded with.
+	 */
+	private sameDocument(url: string): string | null {
+		let raw: string | undefined;
+		try {
+			raw = this.element.contentWindow?.location.href;
+		} catch {
+			return null;
+		}
+		if (!raw) return null;
+
+		let target: URL;
+		let current: URL;
+		try {
+			target = new URL(url);
+			current = new URL(unrewriteUrl(raw, this.context));
+		} catch {
+			return null;
+		}
+
+		const [withoutFragment, fragment] = splitFragment(target.href);
+		// without a fragment it loads a new document, which it has to request
+		// afresh
+		if (fragment === null) return null;
+		if (splitFragment(current.href)[0] !== withoutFragment) return null;
+
+		return splitFragment(raw)[0] + (fragment ?? "");
 	}
 }

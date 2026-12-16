@@ -1,8 +1,8 @@
-import type * as ScramjetController from "@mercuryworkshop/scramjet-controller";
+import type * as IonjetController from "@mercuryworkshop/ionjet-controller";
 
 declare global {
-	const $scramjet: typeof import("@mercuryworkshop/scramjet");
-	const $scramjetController: typeof ScramjetController;
+	const $ionjet: typeof import("@mercuryworkshop/ionjet");
+	const $ionjetController: typeof IonjetController;
 }
 
 export {};

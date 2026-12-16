@@ -1,8 +1,7 @@
-import { versionInfo } from "@mercuryworkshop/scramjet";
 import { assertDependencyVersions } from "./version";
 
-export { versionInfo };
-export { ManagedPlugin } from "@mercuryworkshop/scramjet-controller";
+export { versionInfo } from "./version";
+export { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
 export {
 	HttpCachePlugin,
 	CACHE_NAME,

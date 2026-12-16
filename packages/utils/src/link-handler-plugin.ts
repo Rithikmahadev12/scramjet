@@ -1,5 +1,5 @@
-import { ManagedPlugin } from "@mercuryworkshop/scramjet-controller";
-import type { Frame } from "@mercuryworkshop/scramjet-controller";
+import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 import type { AddAlwaysLastEventListener } from "./alwaysLastBubble";
 import { EventHandlerPlugin } from "./event-handler-plugin";
 

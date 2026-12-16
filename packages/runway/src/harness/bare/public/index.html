@@ -1,7 +1,7 @@
 <!doctype html>
 <html>
 	<head>
-		<title>Bare Test Harness (no scramjet)</title>
+		<title>Bare Test Harness (no ionjet)</title>
 	</head>
 	<body>
 		<h1>Bare Test Harness</h1>
@@ -19,7 +19,7 @@
 
 			window.__runwayNavigate = (url) => {
 				statusEl.textContent = `Loading test: ${url}`;
-				// Use direct iframe src - no proxy
+				// Use direct iframe src - no relay
 				testframe.src = url;
 			};
 

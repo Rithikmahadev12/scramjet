@@ -1,11 +1,11 @@
-import { ScramjetHeaders } from "@mercuryworkshop/scramjet";
-import { ManagedPlugin } from "@mercuryworkshop/scramjet-controller";
-import type { Frame } from "@mercuryworkshop/scramjet-controller";
+import { IonjetHeaders } from "@mercuryworkshop/ionjet";
+import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 
 /**
  * Intercepts top-level navigation requests (triggered by clicking "open in new tab" on a link, or window.open)
- * Without this plugin, they would open without the proxy shell, which is usually undesired.
- * give a callback telling it how to redirect back to the proxy shell.
+ * Without this plugin, they would open without the relay shell, which is usually undesired.
+ * give a callback telling it how to redirect back to the relay shell.
  */
 export class CatchEscapedLinksPlugin extends ManagedPlugin {
 	constructor(private toLocation: (url: URL) => string | URL) {
@@ -23,12 +23,12 @@ export class CatchEscapedLinksPlugin extends ManagedPlugin {
 					body: "",
 					status: 302,
 					statusText: "Found",
-					headers: ScramjetHeaders.fromRawHeaders([
+					headers: IonjetHeaders.fromRawHeaders([
 						["Location", String(location)],
 					]),
 				};
 			},
-			{ after: ["scramjet-http-cache"] }
+			{ after: ["ionjet-http-cache"] }
 		);
 	}
 }

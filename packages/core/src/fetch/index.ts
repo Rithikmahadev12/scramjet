@@ -6,16 +6,22 @@ import {
 } from "@mercuryworkshop/proxy-transports";
 
 import { type URLMeta } from "@rewriters/url";
-import { type ScramjetRequestMode } from "./parse";
-import { ScramjetHeaders } from "@/shared/headers";
-import { HtmlRewriterHooks, ScramjetContext } from "@/shared";
+import { IonjetHeaders } from "@/shared/headers";
+import { HtmlRewriterHooks, IonjetContext } from "@/shared";
 import { Tap, TapInstance } from "@/Tap";
 import { doHandleFetch } from "./fetch";
-import { _URL, _Map } from "@/shared/snapshot";
+import { _URL } from "@/shared/snapshot";
 
-export interface ScramjetFetchRequest {
+export interface IonjetFetchRequest {
 	rawUrl: URL;
 	rawReferrer: string | null;
+	/**
+	 * The request's referrer policy as the browser resolved it: the one the
+	 * request asked for (a `referrerpolicy` attribute, `fetch()`'s option, a
+	 * redirect's Referrer-Policy header) or its client's. Documents keep the
+	 * policy their site gave them, so this is the site's.
+	 */
+	rawReferrerPolicy?: ReferrerPolicy;
 	// use parsed.destination instead
 	rawDestination: RequestDestination;
 	mode: RequestMode;
@@ -24,7 +30,7 @@ export interface ScramjetFetchRequest {
 	body: BodyType | null;
 	cache: RequestCache;
 
-	initialHeaders: ScramjetHeaders;
+	initialHeaders: IonjetHeaders;
 
 	rawClientUrl?: URL;
 
@@ -32,10 +38,22 @@ export interface ScramjetFetchRequest {
 	clientId: string;
 }
 
-export interface ScramjetFetchParsed {
+export interface IonjetFetchParsed {
 	url: _URL;
 	clientUrl?: _URL;
+	/**
+	 * The referrer a redirect handed on, already cut down by the policy of
+	 * every hop before this one (null for none). Absent on a first request.
+	 */
 	referrerSourceUrl?: _URL | null;
+	/**
+	 * The referrer policy a navigation started out with, handed on through its
+	 * redirects: Chrome puts the Referer of the last hop through it for
+	 * document.referrer.
+	 */
+	initialReferrerPolicy?: string;
+	/** The Referer header this request is sent with, or null for none. */
+	referrer?: string | null;
 	hadExtraParams: boolean;
 	crossSiteRedirect: boolean;
 
@@ -45,14 +63,16 @@ export interface ScramjetFetchParsed {
 	// origin of the page that initialized the request
 	// specifically for tracking Sec-Fetch-Site, don't use for anything else, it will diverge from clientUrl in some cases
 	fetchInitiatorOrigin?: string;
+	/** The `$ro` the request was stamped with, see `URLMeta.initiatorOrigin`. */
+	fetchReferrerOrigin?: string;
 
 	// was the request made with credentials=include?
 	fetchCredentialsInclude?: boolean;
 
 	// tracks RequestInit.mode if set
-	fetchMode?: ScramjetRequestMode;
+	fetchMode?: RequestMode;
 
-	// was this request made by an iframe? (scramjet's definition of an iframe, not the browser's)
+	// was this request made by an iframe? (ionjet's definition of an iframe, not the browser's)
 	isIframe?: boolean;
 
 	// request.destination, but is overridden by $dest
@@ -61,13 +81,11 @@ export interface ScramjetFetchParsed {
 	meta: URLMeta;
 	isModule: boolean;
 	isFakeDataURL: boolean;
-	referrerPolicy?: string;
-	trackedClient?: ScramjetFetchTrackedClient;
 }
 
-export interface ScramjetFetchResponse {
+export interface IonjetFetchResponse {
 	body: BodyType;
-	headers: ScramjetHeaders;
+	headers: IonjetHeaders;
 	status: number;
 	statusText: string;
 }
@@ -84,7 +102,7 @@ export type CookieSyncOptions = {
 
 export type FetchHandlerInit = {
 	transport: ProxyTransport;
-	context: ScramjetContext;
+	context: IonjetContext;
 	crossOriginIsolated?: boolean;
 
 	sendSetCookie: (
@@ -95,22 +113,10 @@ export type FetchHandlerInit = {
 	fetchBlobUrl(blobUrl: string): Promise<BareResponse>;
 };
 
-export type TrackedHistoryState = {
-	url: string;
-	refererPolicy?: string;
-};
-export class ScramjetFetchTrackedClient {
-	history: TrackedHistoryState[] = [];
-	constructor(public clientId: string) {}
-}
-
-// eslint-disable-next-line scramjet-core/no-globals
-export class ScramjetFetchHandler extends EventTarget {
+export class IonjetFetchHandler extends EventTarget {
 	public client: BareCompatibleClient;
 	public crossOriginIsolated: boolean = false;
-	public context: ScramjetContext;
-
-	public trackedClients = new _Map<string, ScramjetFetchTrackedClient>();
+	public context: IonjetContext;
 
 	public hooks: {
 		rewriter: {
@@ -146,25 +152,25 @@ export class ScramjetFetchHandler extends EventTarget {
 	}
 
 	async handleFetch(
-		request: ScramjetFetchRequest
-	): Promise<ScramjetFetchResponse> {
+		request: IonjetFetchRequest
+	): Promise<IonjetFetchResponse> {
 		return doHandleFetch(this, request);
 	}
 }
 export type FetchHooks = {
 	intercept: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: IonjetFetchRequest;
+			parsed: IonjetFetchParsed;
 		};
 		props: {
-			response?: ScramjetFetchResponse;
+			response?: IonjetFetchResponse;
 		};
 	};
 	request: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: IonjetFetchRequest;
+			parsed: IonjetFetchParsed;
 			client: BareCompatibleClient;
 		};
 		props: {
@@ -175,8 +181,8 @@ export type FetchHooks = {
 	};
 	preresponse: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: IonjetFetchRequest;
+			parsed: IonjetFetchParsed;
 		};
 		props: {
 			response: BareResponse;
@@ -184,11 +190,11 @@ export type FetchHooks = {
 	};
 	response: {
 		context: {
-			request: ScramjetFetchRequest;
-			parsed: ScramjetFetchParsed;
+			request: IonjetFetchRequest;
+			parsed: IonjetFetchParsed;
 		};
 		props: {
-			response: ScramjetFetchResponse;
+			response: IonjetFetchResponse;
 		};
 	};
 };

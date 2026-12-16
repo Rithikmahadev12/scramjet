@@ -1,4 +1,4 @@
-import { ScramjetClient } from "@client/index";
+import { IonjetClient } from "@client/index";
 import { Tap } from "@/Tap";
 import { iswindow } from "@client/entry";
 import {
@@ -6,11 +6,13 @@ import {
 	Object_setPrototypeOf,
 	_URL,
 	Object_defineProperty,
+	Object_getOwnPropertyDescriptor,
+	drain,
 } from "@/shared/snapshot";
 
-export function createLocationProxy(client: ScramjetClient, self: GlobalThis) {
+export function createLocationRelay(client: IonjetClient, self: GlobalThis) {
 	const Location = iswindow ? self.Location : self.WorkerLocation;
-	// location cannot be Proxy()d
+	// location cannot be Relay()d
 	const fakeLocation: any = {};
 	Object_setPrototypeOf(fakeLocation, Location.prototype);
 	fakeLocation.constructor = Location;
@@ -28,13 +30,8 @@ export function createLocationProxy(client: ScramjetClient, self: GlobalThis) {
 		"port",
 		"search",
 	];
-	for (const prop of urlprops) {
-		const native = client.natives.call(
-			"Object.getOwnPropertyDescriptor",
-			null,
-			descriptorSource,
-			prop
-		);
+	for (const prop of drain(urlprops)) {
+		const native = Object_getOwnPropertyDescriptor(descriptorSource, prop);
 		if (!native) continue;
 
 		const desc: Partial<PropertyDescriptor> = {
@@ -58,6 +55,10 @@ export function createLocationProxy(client: ScramjetClient, self: GlobalThis) {
 						return;
 					}
 					if (prop === "hash") {
+						// the real URL's fragment is the site's, as it was written
+						// (see `rewriteUrl`), so the native setter's own steps are
+						// the right ones - including doing nothing at all when the
+						// fragment is unchanged
 						self.location.hash = args[0];
 						Tap.dispatch(
 							client.hooks.lifecycle.navigate,
@@ -96,7 +97,7 @@ export function createLocationProxy(client: ScramjetClient, self: GlobalThis) {
 	if (self.location.assign)
 		fakeLocation.assign = new Proxy(self.location.assign, {
 			apply(target, that, args) {
-				args[0] = client.rewriteUrl(args[0]);
+				args[0] = client.rewriteUrl(args[0], { navigateType: "location" });
 				Reflect_apply(target, self.location, args);
 				Tap.dispatch(
 					client.hooks.lifecycle.navigate,
@@ -118,7 +119,7 @@ export function createLocationProxy(client: ScramjetClient, self: GlobalThis) {
 	if (self.location.replace)
 		fakeLocation.replace = new Proxy(self.location.replace, {
 			apply(target, that, args) {
-				args[0] = client.rewriteUrl(args[0]);
+				args[0] = client.rewriteUrl(args[0], { navigateType: "location" });
 				Reflect_apply(target, self.location, args);
 
 				Tap.dispatch(

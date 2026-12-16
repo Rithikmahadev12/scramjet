@@ -7,11 +7,11 @@ import { basicTest } from "../../testcommon.ts";
 // not.
 //
 // `var location = …` currently becomes
-//   var $scramjet$temploc = …; $scramjet$tryset(location,"=",$scramjet$temploc)
-//     || (location = $scramjet$temploc);
+//   var $ionjet$temploc = …; $ionjet$tryset(location,"=",$ionjet$temploc)
+//     || (location = $ionjet$temploc);
 // so the local binding is renamed out from under the rest of the function and
 // the value is pushed at the *global* `location` instead. Every later read of
-// the page's own variable resolves to the location proxy.
+// the page's own variable resolves to the location relay.
 
 export default [
 	basicTest({
@@ -63,7 +63,7 @@ export default [
 	// var location
 	// ------------------------------------------------------------------
 	basicTest({
-		// KNOWN FAILURE: the declaration is renamed to $scramjet$temploc and the
+		// KNOWN FAILURE: the declaration is renamed to $ionjet$temploc and the
 		// initializer is assigned to the real global location instead.
 		name: "shadowing-var-location",
 		js: `

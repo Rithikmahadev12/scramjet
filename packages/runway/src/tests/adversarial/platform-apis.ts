@@ -2,7 +2,7 @@ import { basicTest, htmlTest } from "../../testcommon.ts";
 
 // Assorted platform APIs that pages lean on constantly: blobs and object URLs,
 // resource timing, error stacks, storage-adjacent APIs, timers and the
-// navigator surface. Anywhere the proxy's own plumbing becomes visible here it
+// navigator surface. Anywhere the relay's own plumbing becomes visible here it
 // ends up in analytics payloads and error reports.
 
 export default [
@@ -112,7 +112,7 @@ export default [
 				setTimeout(() => resolve([]), 3000);
 			});
 			assert(seen.length > 0, "PerformanceObserver saw an entry");
-			for (const n of seen) assert(!n.includes("/~/sj/"), "observed entry leaks the proxy URL: " + n);
+			for (const n of seen) assert(!n.includes("/~/sj/"), "observed entry leaks the relay URL: " + n);
 		`,
 	}),
 	basicTest({
@@ -263,7 +263,7 @@ export default [
 		html: `<!DOCTYPE html><html><body><script type="module">
 			runTest(async () => {
 				assert(!import.meta.url.includes("/~/sj/"),
-					"import.meta.url must not expose the proxy URL: " + import.meta.url);
+					"import.meta.url must not expose the relay URL: " + import.meta.url);
 				assertEqual(import.meta.url, location.href, "import.meta.url");
 				assertEqual(new URL("./rel.js", import.meta.url).href, location.origin + "/rel.js",
 					"resolution against import.meta.url");
@@ -273,18 +273,18 @@ export default [
 
 	// ------------------------------------------------------------------
 	basicTest({
-		// KNOWN FAILURE: the proxy's own scripts show up in the page's resource
+		// KNOWN FAILURE: the relay's own scripts show up in the page's resource
 		// timeline under the harness origin, so RUM and performance-analytics
 		// libraries report requests the site never made.
-		name: "platform-resource-timing-no-proxy-internals",
+		name: "platform-resource-timing-no-relay-internals",
 		js: `
 			const names = performance.getEntriesByType("resource").map((e) => e.name);
 			const leaked = names.filter((n) => n.includes("/~/sj/") || n.includes(":4500"));
-			assertDeepEqual(leaked, [], "no proxy-internal resources in the page's timeline");
+			assertDeepEqual(leaked, [], "no relay-internal resources in the page's timeline");
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: stack frames carry the whole proxy URL, with the site's
+		// KNOWN FAILURE: stack frames carry the whole relay URL, with the site's
 		// real URL percent-encoded inside it. Every error-reporting SDK (Sentry,
 		// Bugsnag, Rollbar) ships this verbatim, and stack-parsing code that
 		// expects the site's own origin misreads the frame.
@@ -292,7 +292,7 @@ export default [
 		js: `
 			let e;
 			try { null.x; } catch (err) { e = err; }
-			assert(!e.stack.includes("/~/sj/"), "a caught error's stack must not expose the proxy URL: " + e.stack);
+			assert(!e.stack.includes("/~/sj/"), "a caught error's stack must not expose the relay URL: " + e.stack);
 			assert(!e.stack.includes(":4500"), "nor the harness origin: " + e.stack);
 		`,
 	}),
@@ -310,7 +310,7 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: databases() reports the namespaced name plus the proxy's
+		// KNOWN FAILURE: databases() reports the namespaced name plus the relay's
 		// own control database.
 		name: "platform-indexeddb-databases",
 		js: `
@@ -325,13 +325,13 @@ export default [
 			const names = (await indexedDB.databases()).map((d) => d.name);
 			assert(names.includes("adversarial-db2"),
 				"databases() must report the page's own name, got " + JSON.stringify(names));
-			assert(!names.some((n) => n.includes("scramjet")),
-				"and must not expose proxy-internal databases: " + JSON.stringify(names));
+			assert(!names.some((n) => n.includes("ionjet")),
+				"and must not expose relay-internal databases: " + JSON.stringify(names));
 		`,
 	}),
 	basicTest({
 		// KNOWN FAILURE: navigator.serviceWorker is absent - most likely
-		// deliberate, since the proxy owns the registration, but it is observable:
+		// deliberate, since the relay owns the registration, but it is observable:
 		// PWAs feature-detect on it and take a different path when it is missing.
 		name: "platform-navigator-serviceworker",
 		js: `

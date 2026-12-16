@@ -2,7 +2,7 @@ import { basicTest } from "../../testcommon.ts";
 
 // URL-bearing element properties are reflected: the attribute keeps the page's
 // literal value while the IDL property resolves against the *real* document
-// URL. Anything that leaks the proxy URL here shows up in analytics payloads,
+// URL. Anything that leaks the relay URL here shows up in analytics payloads,
 // CORS checks, cache keys and `new URL(el.href)` comparisons.
 
 export default [
@@ -16,7 +16,7 @@ export default [
 			assertEqual(img.outerHTML, '<img src="/pic.png">', "outerHTML");
 			img.setAttribute("src", "/other.png");
 			assertEqual(img.src, location.origin + "/other.png", "setAttribute then read the property");
-			assert(!img.src.includes("/~/sj/"), "no proxy URL in img.src");
+			assert(!img.src.includes("/~/sj/"), "no relay URL in img.src");
 			img.src = "https://example.com/abs.png";
 			assertEqual(img.src, "https://example.com/abs.png", "absolute cross-origin src");
 			assertEqual(img.getAttribute("src"), "https://example.com/abs.png", "absolute src attribute");
@@ -83,7 +83,7 @@ export default [
 			img.srcset = "/a.png 1x, /b.png 2x";
 			assertEqual(img.srcset, "/a.png 1x, /b.png 2x", "srcset round trip");
 			assertEqual(img.getAttribute("srcset"), "/a.png 1x, /b.png 2x", "srcset attribute");
-			assert(!img.srcset.includes("/~/sj/"), "no proxy URL in srcset");
+			assert(!img.srcset.includes("/~/sj/"), "no relay URL in srcset");
 		`,
 	}),
 	basicTest({
@@ -122,7 +122,7 @@ export default [
 			assertEqual(r.url, location.origin + "/script.js", "Response.url");
 			assertEqual(r.status, 200, "status");
 			assertEqual(r.redirected, false, "redirected");
-			assert(!r.url.includes("/~/sj/"), "no proxy URL in Response.url");
+			assert(!r.url.includes("/~/sj/"), "no relay URL in Response.url");
 		`,
 	}),
 	basicTest({
@@ -150,8 +150,8 @@ export default [
 
 	// ------------------------------------------------------------------
 	basicTest({
-		// KNOWN FAILURE: HTMLAnchorElement's stringifier is not proxied, so
-		// `String(a)` / `a + ""` / `a.toString()` return the proxy URL even
+		// KNOWN FAILURE: HTMLAnchorElement's stringifier is not relayed, so
+		// `String(a)` / `a + ""` / `a.toString()` return the relay URL even
 		// though `a.href` is correct. Anchor stringification is common in
 		// analytics and link-interception code.
 		name: "elurls-anchor-stringifier",
@@ -166,12 +166,12 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: these reflected URL properties are not proxied at all,
-		// so they resolve the page's relative URL against the *proxy* document
+		// KNOWN FAILURE: these reflected URL properties are not relayed at all,
+		// so they resolve the page's relative URL against the *relay* document
 		// URL. video.poster hands back the whole /~/sj/… URL; the rest come back
-		// on the proxy origin. formAction in particular decides where a real
+		// on the relay origin. formAction in particular decides where a real
 		// form submits.
-		name: "elurls-unproxied-properties",
+		name: "elurls-unrelayed-properties",
 		js: `
 			const cases = [
 				["video", "poster", "/poster.jpg"],
@@ -191,8 +191,8 @@ export default [
 	}),
 	basicTest({
 		// KNOWN FAILURE: writing a URL *component* of an anchor goes through the
-		// unproxied setter. `search` is swallowed entirely and `pathname`/`host`
-		// rewrite href into the raw proxy URL. Stripping tracking parameters with
+		// unrelayed setter. `search` is swallowed entirely and `pathname`/`host`
+		// rewrite href into the raw relay URL. Stripping tracking parameters with
 		// `a.search = …` is a common pattern.
 		name: "elurls-anchor-component-setters",
 		js: `
@@ -209,8 +209,8 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: currentSrc reports the proxy URL. This was fixed in
-		// "fix currentsrc leaking proxy url" (#183, c8f0e3f6), which is not in
+		// KNOWN FAILURE: currentSrc reports the relay URL. This was fixed in
+		// "fix currentsrc leaking relay url" (#183, c8f0e3f6), which is not in
 		// this branch's history - regression test for that fix.
 		name: "elurls-img-currentsrc",
 		js: `
@@ -220,7 +220,7 @@ export default [
 			document.body.appendChild(img);
 			await done;
 			assert(!img.currentSrc.includes("/~/sj/"),
-				"currentSrc must not expose the proxy URL: " + img.currentSrc);
+				"currentSrc must not expose the relay URL: " + img.currentSrc);
 			assert(img.currentSrc === "" || img.currentSrc === location.origin + "/pic.png",
 				"currentSrc: " + img.currentSrc);
 		`,

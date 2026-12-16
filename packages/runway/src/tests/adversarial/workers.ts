@@ -1,6 +1,6 @@
 import { serverTest } from "../../testcommon.ts";
 
-// A worker gets its own scramjet client with iswindow === false, its own
+// A worker gets its own ionjet client with iswindow === false, its own
 // location, and its own URL base for fetch/XHR/importScripts. Sites lean on
 // workers for anything expensive - PDF.js, monaco, wasm runtimes, analytics
 // batching - and bundlers emit module workers by default.
@@ -103,10 +103,10 @@ export default [
 			const d = await ask(w, { hello: "world" });
 			assertEqual(d.kind, "ok", "worker ran: " + JSON.stringify(d));
 			assertDeepEqual(d.got, { hello: "world" }, "the message arrived unwrapped");
-			assertDeepEqual(d.dataKeys, ["hello"], "no proxy wrapper keys in event.data: " + JSON.stringify(d.dataKeys));
+			assertDeepEqual(d.dataKeys, ["hello"], "no relay wrapper keys in event.data: " + JSON.stringify(d.dataKeys));
 			assertEqual(d.href, location.origin + "/w.js", "self.location.href");
 			assertEqual(d.pathname, "/w.js", "self.location.pathname");
-			assert(!d.href.includes("/~/sj/"), "self.location.href must not expose the proxy URL");
+			assert(!d.href.includes("/~/sj/"), "self.location.href must not expose the relay URL");
 			assertEqual(d.isWorkerScope, true, "WorkerGlobalScope exists");
 			assertEqual(d.hasWindow, false, "no window in a worker");
 			assertEqual(d.ua, "string", "navigator.userAgent");
@@ -189,7 +189,7 @@ export default [
 				setTimeout(() => rej(new Error("no error event fired")), 6000);
 			});
 			assert((e.message || "").includes("worker-boom"), "error message: " + e.message);
-			assert(!(e.filename || "").includes("/~/sj/"), "error filename must not expose the proxy URL: " + e.filename);
+			assert(!(e.filename || "").includes("/~/sj/"), "error filename must not expose the relay URL: " + e.filename);
 			assertEqual(e.filename, location.origin + "/wthrow.js", "error filename");
 			w.terminate();
 		`
@@ -211,7 +211,7 @@ export default [
 
 	// ------------------------------------------------------------------
 	workerTest(
-		// KNOWN FAILURE: self.origin inside a worker reports the proxy origin
+		// KNOWN FAILURE: self.origin inside a worker reports the relay origin
 		// rather than the site's. Workers use it for postMessage targetOrigin
 		// checks and for building absolute URLs.
 		"workers-self-origin",
@@ -220,7 +220,7 @@ export default [
 			const w = new Worker("/w.js");
 			const d = await ask(w);
 			assertEqual(d.kind, "ok", "ran");
-			assert(!String(d.origin).includes(":4500"), "self.origin must not expose the proxy origin: " + d.origin);
+			assert(!String(d.origin).includes(":4500"), "self.origin must not expose the relay origin: " + d.origin);
 			assertEqual(d.origin, location.origin, "self.origin");
 			w.terminate();
 		`

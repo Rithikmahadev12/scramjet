@@ -15,15 +15,14 @@ import type {
 } from "./types";
 import {
 	CookieJar,
-	SCRAMJETCLIENT,
-	ScramjetClient,
+	IONJETCLIENT,
+	IonjetClient,
 	setWasm,
 	Tap,
 	type CookieSyncOptions,
-	type ScramjetConfig,
-	type ScramjetContext,
-	type TrackedHistoryState,
-} from "@mercuryworkshop/scramjet";
+	type IonjetConfig,
+	type IonjetContext,
+} from "@mercuryworkshop/ionjet";
 
 const MessagePort_postMessage = MessagePort.prototype.postMessage;
 const postMessage = (
@@ -163,16 +162,16 @@ class RemoteTransport implements ProxyTransport {
 	}
 }
 
-const sw = navigator.serviceWorker.controller;
+const sw = navigator.serviceWorker?.controller;
 
 type Init = {
 	config: Config;
-	sjconfig: ScramjetConfig;
+	sjconfig: IonjetConfig;
 	prefix: URL;
 	cookies: string;
 	yieldGetInjectScripts: (
 		config: Config,
-		sjconfig: ScramjetConfig,
+		sjconfig: IonjetConfig,
 		prefix: URL,
 		cookieJar: CookieJar,
 		codecEncode: (input: string) => string,
@@ -181,14 +180,15 @@ type Init = {
 	codecEncode: (input: string) => string;
 	codecDecode: (input: string) => string;
 	initHeaders: RawHeaders;
-	history: TrackedHistoryState[];
+	/** document.referrer, for a document the relay served. */
+	referrer?: string;
 };
 
 export function load(init: Init) {
-	if (SCRAMJETCLIENT in globalThis) {
-		((globalThis as any)[SCRAMJETCLIENT] as ScramjetClient).syncDocumentInit({
+	if (IONJETCLIENT in globalThis) {
+		((globalThis as any)[IONJETCLIENT] as IonjetClient).syncDocumentInit({
 			initHeaders: init.initHeaders,
-			history: init.history,
+			referrer: init.referrer,
 			cookies: init.cookies,
 		});
 		return;
@@ -196,22 +196,15 @@ export function load(init: Init) {
 	if (!("WASM" in self)) {
 		throw new Error("WASM not found in global scope!");
 	}
-	const wasm = Uint8Array.from(atob(self.WASM), (c) => c.charCodeAt(0));
+	const wasm = Uint8Array.from(atob(self.WASM as string), (c) => c.charCodeAt(0));
 	delete (self as any).WASM;
 	setWasm(wasm);
 
 	new ExecutionContextWrapper(globalThis, init);
 }
 
-function createFrameId() {
-	return `${Array(8)
-		.fill(0)
-		.map(() => Math.floor(Math.random() * 36).toString(36))
-		.join("")}`;
-}
-
 class ExecutionContextWrapper {
-	client!: ScramjetClient;
+	client!: IonjetClient;
 	cookieJar: CookieJar;
 	transport: RemoteTransport;
 	private handleServiceWorkerCookieMessage: (event: MessageEvent) => void;
@@ -285,29 +278,24 @@ class ExecutionContextWrapper {
 			this.handleServiceWorkerCookieMessage
 		);
 
-		this.injectScramjet();
+		this.injectIonjet();
 	}
 
-	injectScramjet() {
+	injectIonjet() {
 		const frame = this.global.frameElement as HTMLIFrameElement | null;
-		if (frame && !frame.name) {
-			window.name = frame.name = createFrameId();
-		}
 		let controllerFrame = frame?.[CONTROLLERFRAME];
 		let isTopLevel = true;
 		if (!controllerFrame) {
 			isTopLevel = false;
 			let currentwin = this.global.window;
 			while (currentwin.parent !== currentwin) {
-				const currentclient = currentwin[SCRAMJETCLIENT];
+				const currentclient = currentwin[IONJETCLIENT];
 				if (!currentclient) {
 					currentwin = currentwin.parent.window;
 					continue;
 				}
-				const currentFrame = currentclient.descriptors.get(
-					"window.frameElement",
-					currentwin
-				);
+				const currentFrame = new currentclient.native.window(currentwin)
+					.frameElement;
 				if (currentFrame && currentFrame[CONTROLLERFRAME]) {
 					controllerFrame = currentFrame[CONTROLLERFRAME];
 					break;
@@ -315,7 +303,7 @@ class ExecutionContextWrapper {
 				currentwin = currentwin.parent.window;
 			}
 		}
-		const context: ScramjetContext = {
+		const context: IonjetContext = {
 			config: this.init.sjconfig,
 			prefix: this.init.prefix,
 			cookieJar: this.cookieJar,
@@ -332,7 +320,7 @@ class ExecutionContextWrapper {
 				codecDecode: this.init.codecDecode,
 			},
 		};
-		this.client = new ScramjetClient(this.global, {
+		this.client = new IonjetClient(this.global, {
 			context,
 			transport: this.transport,
 			sendSetCookie: async (cookies, options) => {
@@ -345,11 +333,14 @@ class ExecutionContextWrapper {
 				const context = new ExecutionContextWrapper(frameself, {
 					...this.init,
 					cookies: this.cookieJar.dump(),
+					// a frame hooked before the relay serves it anything keeps the
+					// browser's referrer, not this document's
+					referrer: undefined,
 				});
 				return context.client;
 			},
 			initHeaders: this.init.initHeaders,
-			history: this.init.history,
+			referrer: this.init.referrer,
 		});
 		const frameInitContext = {
 			window: this.global.window,

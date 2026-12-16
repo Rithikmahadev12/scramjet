@@ -1,6 +1,6 @@
 import { basicTest } from "../../testcommon.ts";
 
-// Storage is namespaced per proxied origin, so the keys a page writes are not
+// Storage is namespaced per relayed origin, so the keys a page writes are not
 // the keys the backing store holds. Every enumeration route has to un-namespace
 // consistently: getItem, length, key(i), Object.keys, for-in and direct
 // property access.
@@ -73,7 +73,7 @@ export default [
 			const seen = [];
 			for (const k in localStorage) seen.push(k);
 			assert(seen.includes(P + "alpha"), "for-in must yield the page's key, got " + JSON.stringify(seen));
-			assert(!seen.some((k) => k.includes("scramjet")),
+			assert(!seen.some((k) => k.includes("ionjet")),
 				"for-in must not leak namespaced keys, got " + JSON.stringify(seen));
 		`
 	),
@@ -218,7 +218,7 @@ export default [
 			assert(ev, "a same-origin child frame must receive the storage event");
 			assertEqual(ev.key, "cf", "event.key");
 			assertEqual(ev.newValue, "cfvalue", "event.newValue");
-			assert(!(ev.url || "").includes("/~/sj/"), "event.url must not expose the proxy URL: " + ev.url);
+			assert(!(ev.url || "").includes("/~/sj/"), "event.url must not expose the relay URL: " + ev.url);
 			localStorage.removeItem("cf");
 		`,
 	}),

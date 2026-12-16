@@ -1,12 +1,12 @@
 export const REGISTRY_URL = "https://registry.npmjs.org/";
-export const SCRAMJET_PACKAGE_NAME = "@mercuryworkshop/scramjet";
+export const IONJET_PACKAGE_NAME = "@mercuryworkshop/ionjet";
 
-export const SCRAMJET_CONTROLLER_PACKAGE_NAME =
-	"@mercuryworkshop/scramjet-controller";
-export const SCRAMJET_CONTROLLER_PINNED_MAJOR_VERSION = "0";
+export const IONJET_CONTROLLER_PACKAGE_NAME =
+	"@mercuryworkshop/ionjet-controller";
+export const IONJET_CONTROLLER_PINNED_MAJOR_VERSION = "0";
 
-export const SCRAMJET_UTILS_PACKAGE_NAME = "@mercuryworkshop/scramjet-utils";
-export const SCRAMJET_UTILS_PINNED_MAJOR_VERSION = "0";
+export const IONJET_UTILS_PACKAGE_NAME = "@mercuryworkshop/ionjet-utils";
+export const IONJET_UTILS_PINNED_MAJOR_VERSION = "0";
 
 export const EPOXY_TRANSPORT_PACKAGE_NAME = "@mercuryworkshop/epoxy-transport";
 export const EPOXY_TRANSPORT_PINNED_MAJOR_VERSION = "3";
@@ -23,23 +23,23 @@ export type BootstrapOptions = {
 
 	wispPath: string;
 
-	scramjetBundlePath: string;
-	scramjetWasmPath: string;
-	scramjetUtilsBundlePath: string;
+	ionjetBundlePath: string;
+	ionjetWasmPath: string;
+	ionjetUtilsBundlePath: string;
 
 	epoxyClientPath: string;
 	libcurlClientPath: string;
 	bareClientPath: string;
-	scramjetControllerApiPath: string;
-	scramjetControllerInjectPath: string;
-	scramjetControllerSwPath: string;
+	ionjetControllerApiPath: string;
+	ionjetControllerInjectPath: string;
+	ionjetControllerSwPath: string;
 
 	bootstrapApiPath: string;
 	bootstrapInitPath: string;
 
-	scramjetVersionPin?: string;
-	scramjetControllerVersionPin?: string;
-	scramjetUtilsVersionPin?: string;
+	ionjetVersionPin?: string;
+	ionjetControllerVersionPin?: string;
+	ionjetUtilsVersionPin?: string;
 	epoxyTransportVersionPin?: string;
 	libcurlTransportVersionPin?: string;
 	bareTransportVersionPin?: string;
@@ -55,10 +55,10 @@ export const defaultConfig: Partial<BootstrapOptions> = {
 	bareClientPath: "/clients/bare-client.js",
 	bootstrapInitPath: "/bootstrap-init.js",
 
-	scramjetControllerApiPath: "/controller/controller.api.js",
-	scramjetControllerInjectPath: "/controller/controller.inject.js",
-	scramjetControllerSwPath: "/controller/controller.sw.js",
-	scramjetBundlePath: "/scram/scramjet.js",
-	scramjetWasmPath: "/scram/scramjet.wasm",
-	scramjetUtilsBundlePath: "/scram/scramjet-utils.js",
+	ionjetControllerApiPath: "/controller/controller.api.js",
+	ionjetControllerInjectPath: "/controller/controller.inject.js",
+	ionjetControllerSwPath: "/controller/controller.sw.js",
+	ionjetBundlePath: "/scram/ionjet.js",
+	ionjetWasmPath: "/scram/ionjet.wasm",
+	ionjetUtilsBundlePath: "/scram/ionjet-utils.js",
 };

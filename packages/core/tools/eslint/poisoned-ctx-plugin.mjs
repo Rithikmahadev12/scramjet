@@ -1,6 +1,6 @@
 /**
  * Flags member access and calls on values from ctx.this / ctx.args / ctx.get()
- * inside Proxy apply/construct-style handlers (first parameter name configurable).
+ * inside Relay apply/construct-style handlers (first parameter name configurable).
  */
 
 function unwrapTS(node) {
@@ -164,7 +164,7 @@ function isSnapshotStringCallCallee(node, snapshotStringNames) {
 	return callee.type === "Identifier" && snapshotStringNames.has(callee.name);
 }
 
-function isRawProxyCallCallee(node) {
+function isRawRelayCallCallee(node) {
 	const callee = unwrapTS(node);
 	if (
 		callee.type !== "MemberExpression" ||
@@ -175,7 +175,7 @@ function isRawProxyCallCallee(node) {
 	}
 	if (
 		callee.property.type !== "Identifier" ||
-		callee.property.name !== "RawProxy"
+		callee.property.name !== "RawRelay"
 	) {
 		return false;
 	}
@@ -265,7 +265,7 @@ function isAllowedPoisonSink(
 		return true;
 	}
 
-	if (parent.type === "CallExpression" && isRawProxyCallCallee(parent.callee)) {
+	if (parent.type === "CallExpression" && isRawRelayCallCallee(parent.callee)) {
 		return true;
 	}
 

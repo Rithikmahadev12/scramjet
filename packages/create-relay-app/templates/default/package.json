@@ -1,0 +1,23 @@
+{
+	"name": "relay-app-template",
+	"version": "1.0.0",
+	"description": "",
+	"main": "server.js",
+	"type": "module",
+	"scripts": {
+		"dev": "node server.js",
+		"start": "node server.js"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "AGPL-3.0-only",
+	"dependencies": {
+		"@mercuryworkshop/relay-bootstrap": "*",
+		"express": "^4.21.2"
+	},
+	"devDependencies": {
+		"@mercuryworkshop/ionjet-utils": "*",
+		"@mercuryworkshop/ionjet-controller": "*",
+		"@mercuryworkshop/ionjet": "*"
+	}
+}

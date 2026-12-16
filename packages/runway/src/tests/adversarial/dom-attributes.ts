@@ -16,7 +16,7 @@ export default [
 			assertEqual(img.outerHTML, '<img src="/a.png" class="c">', "outerHTML");
 			assertEqual(img.getAttribute("src"), "/a.png", "getAttribute");
 			assert(img.hasAttribute("src"), "hasAttribute");
-			assert(!img.hasAttribute("scramjet-attr-src"), "no internal attribute is reachable by name");
+			assert(!img.hasAttribute("ionjet-attr-src"), "no internal attribute is reachable by name");
 			img.removeAttribute("src");
 			assertEqual(img.getAttribute("src"), null, "removeAttribute");
 			assertDeepEqual(img.getAttributeNames(), ["class"], "names after removal");
@@ -106,7 +106,7 @@ export default [
 	basicTest({
 		// KNOWN FAILURE: getAttributeNames(), outerHTML and hasAttribute all
 		// filter the internal bookkeeping attribute, but the `attributes`
-		// NamedNodeMap does not - iterating it exposes scramjet-attr-src.
+		// NamedNodeMap does not - iterating it exposes ionjet-attr-src.
 		// Attribute mirroring (web components, `[...el.attributes]` copy loops)
 		// carries it straight into the page's own markup.
 		name: "domattr-attributes-namednodemap",
@@ -143,9 +143,8 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: the DOM holds the rewritten value, so a selector written
-		// against the author's value never matches. `querySelector('link[href="…"]')`
-		// and `[src="…"]` lookups are everywhere in loader and dedup code.
+		// Selectors must test the author's value, including when the live DOM
+		// holds a relay URL under the same attribute name.
 		name: "domattr-selector-literal-value",
 		js: `
 			document.body.innerHTML = '<a href="/l1">a</a><img src="/i1.png">';
@@ -155,10 +154,41 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: the integrity IDL attribute reads back empty even though
-		// the content attribute is kept. Worth noting the deeper problem it hints
-		// at: the attribute survives into the DOM while the script body is
-		// rewritten, so a real subresource-integrity hash can no longer match.
+		name: "domattr-selector-mirrored-paths",
+		js: `
+			const host = document.createElement("section");
+			host.id = "selector-mirror-test";
+			host.innerHTML = '<a class="route" href="#/">Home</a><a href="/other">Other</a><img src="/image.png">';
+			document.body.append(host);
+			const route = host.querySelector("a.route");
+			const other = host.querySelectorAll("a")[1];
+			assertEqual(document.querySelector('a[href="#/"]'), route, "document exact match");
+			assertEqual(host.querySelector('a[href="#/"]'), route, "element exact match");
+			assertEqual(host.querySelector('a[h\\\\72 ef="#/"]'), route, "escaped attribute name");
+			assertEqual(host.querySelector('a[HREF="#/"]'), route, "HTML attribute-name casing");
+			assertEqual(host.querySelector('a:not([href="#/"])'), other, "negated match");
+			assertEqual(host.querySelector('a[href^="/oth"]'), other, "prefix match");
+			assertEqual(document.querySelector('#selector-mirror-test:has(> a[href="#/"])'), host, "nested selector");
+			assertEqual(host.querySelectorAll('a[href]').length, 2, "querySelectorAll presence");
+			assertEqual(route.matches('[href="#/"]'), true, "matches");
+			assertEqual(route.closest('a[href="#/"]'), route, "closest");
+			assertEqual(host.querySelector('[ionjet-attr-href]'), null, "internal mirror hidden");
+			const fragment = document.createDocumentFragment();
+			const fragLink = document.createElement("a");
+			fragLink.href = "#/";
+			fragment.append(fragLink);
+			assertEqual(fragment.querySelector('a[href="#/"]'), fragLink, "fragment selector");
+			const shadow = host.attachShadow({mode: "open"});
+			shadow.innerHTML = '<a href="#/">Shadow</a>';
+			assertEqual(shadow.querySelector('a[href="#/"]')?.textContent, "Shadow", "shadow selector");
+			const iframe = document.createElement("iframe");
+			iframe.setAttribute("sandbox", "allow-scripts");
+			assertEqual(iframe.matches('[sandbox="allow-scripts"]'), true, "stripped attribute value");
+		`,
+	}),
+	basicTest({
+		// the live attribute is blanked, so the body the relay rewrote still
+		// loads; the page reads its own digest back. See `tests/integrity.ts`
 		name: "domattr-integrity-property",
 		js: `
 			const s = document.createElement("script");
@@ -172,7 +202,7 @@ export default [
 	}),
 	basicTest({
 		// KNOWN FAILURE: markup parsed into a shadow root is not rewritten, so
-		// relative URLs resolve against the proxy origin and the resources 404.
+		// relative URLs resolve against the relay origin and the resources 404.
 		// The same markup parsed into the light DOM is fine.
 		name: "domattr-shadow-innerhtml-urls",
 		js: `

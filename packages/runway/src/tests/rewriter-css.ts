@@ -2,13 +2,13 @@ import {
 	rewriteCss,
 	rewriteUrl,
 	unrewriteCss,
-} from "@mercuryworkshop/scramjet/bundled";
+} from "@mercuryworkshop/ionjet/bundled";
 import { directTest, type Test } from "../testcommon.ts";
 
 function createRewriteContext() {
 	const context = {
 		config: {},
-		prefix: new URL("https://proxy.test/service/"),
+		prefix: new URL("https://relay.test/service/"),
 		interface: {
 			codecEncode: encodeURIComponent,
 			codecDecode: decodeURIComponent,
@@ -280,7 +280,7 @@ export default [
 		},
 	}),
 	directTest({
-		name: "rewriter-css-about-url-left-unproxied",
+		name: "rewriter-css-about-url-left-unrelayed",
 		fn: ({ assertEqual }) => {
 			const { context, meta } = createRewriteContext();
 			const input = "f{behavior:url(about:blank)}";

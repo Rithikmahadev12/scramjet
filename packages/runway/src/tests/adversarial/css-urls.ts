@@ -22,7 +22,7 @@ export default [
 			const d = document.createElement("div");
 			d.innerHTML = '<div style="background-image: url(/bg.png)"></div>';
 			assertEqual(d.innerHTML, '<div style="background-image: url(/bg.png)"></div>', "innerHTML round trip");
-			assert(!d.innerHTML.includes("/~/sj/"), "no proxy URL in innerHTML");
+			assert(!d.innerHTML.includes("/~/sj/"), "no relay URL in innerHTML");
 		`,
 	}),
 	basicTest({
@@ -32,12 +32,12 @@ export default [
 			st.textContent = ".a { background-image: url(/x.png); }";
 			document.head.appendChild(st);
 			assert(!st.sheet.cssRules[0].cssText.includes("/~/sj/"),
-				"cssRules[0].cssText leaks the proxy URL: " + st.sheet.cssRules[0].cssText);
+				"cssRules[0].cssText leaks the relay URL: " + st.sheet.cssRules[0].cssText);
 			st.sheet.insertRule(".b { background-image: url(/y.png); }", 1);
 			assertEqual(st.sheet.cssRules.length, 2, "insertRule");
 			assert(!st.sheet.cssRules[1].cssText.includes("/~/sj/"),
 				"inserted rule cssText leaks: " + st.sheet.cssRules[1].cssText);
-			assert(!st.textContent.includes("/~/sj/"), "textContent leaks the proxy URL: " + st.textContent);
+			assert(!st.textContent.includes("/~/sj/"), "textContent leaks the relay URL: " + st.textContent);
 		`,
 	}),
 	basicTest({
@@ -59,16 +59,16 @@ export default [
 
 	// ------------------------------------------------------------------
 	basicTest({
-		// KNOWN FAILURE: a CSSOM write stores the fully-rewritten proxy URL in the
+		// KNOWN FAILURE: a CSSOM write stores the fully-rewritten relay URL in the
 		// style attribute, so serializing the element exposes it. Anything that
 		// reads outerHTML/innerHTML after setting a background image from script
 		// - templating, snapshot diffing, "copy element" tooling - carries the
-		// proxy URL with it.
+		// relay URL with it.
 		name: "cssurls-cssom-write-serialization",
 		js: `
 			const d = document.createElement("div");
 			d.style.backgroundImage = "url(/bg.png)";
-			assert(!d.outerHTML.includes("/~/sj/"), "outerHTML must not expose the proxy URL: " + d.outerHTML);
+			assert(!d.outerHTML.includes("/~/sj/"), "outerHTML must not expose the relay URL: " + d.outerHTML);
 			assertEqual(d.getAttribute("style"), 'background-image: url("/bg.png");', "style attribute");
 			const c = document.createElement("div");
 			c.style.cssText = "background-image: url(/bg.png)";
@@ -76,7 +76,7 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: getComputedStyle hands back the proxy URL. Lazy-loaders
+		// KNOWN FAILURE: getComputedStyle hands back the relay URL. Lazy-loaders
 		// and image-preloaders read the computed background to decide what to
 		// fetch, and anything comparing it against a known URL fails.
 		name: "cssurls-computed-style",
@@ -85,7 +85,7 @@ export default [
 			d.style.backgroundImage = "url(/bg.png)";
 			document.body.appendChild(d);
 			const c = getComputedStyle(d).backgroundImage;
-			assert(!c.includes("/~/sj/"), "computed style leaks the proxy URL: " + c);
+			assert(!c.includes("/~/sj/"), "computed style leaks the relay URL: " + c);
 			assertEqual(c, 'url("' + location.origin + '/bg.png")', "computed style resolves to the real URL");
 		`,
 	}),

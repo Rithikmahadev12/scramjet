@@ -2,7 +2,7 @@ import { serverTest } from "../../testcommon.ts";
 
 // WebAssembly is unusually strict about what the network layer hands it:
 // instantiateStreaming/compileStreaming refuse anything that isn't served as
-// application/wasm, and the bytes have to arrive untouched. A proxy that
+// application/wasm, and the bytes have to arrive untouched. A relay that
 // rewrites bodies or normalises content types breaks every wasm-backed library
 // (ffmpeg.wasm, sql.js, PDF and image codecs, game engines).
 //
@@ -77,7 +77,7 @@ export default [
 		`
 			const r = await fetch("/mod.wasm");
 			assertEqual(r.headers.get("content-type"), "application/wasm",
-				"the wasm content-type survives the proxy - streaming compilation depends on it");
+				"the wasm content-type survives the relay - streaming compilation depends on it");
 			assertEqual((await r.arrayBuffer()).byteLength, 36, "byte length");
 		`
 	),

@@ -6,7 +6,7 @@ packages:
   - packages/utils
   - packages/demo
   - packages/bootstrap
-  - packages/create-proxy-app
+  - packages/create-relay-app
 
 overrides:
   htmlparser2: 12.0.0
@@ -14,9 +14,14 @@ overrides:
 catalog:
   "@mercuryworkshop/wisp-js": 0.4.1
   "@mercuryworkshop/proxy-transports": 1.0.2
-  "@mercuryworkshop/libcurl-transport": 2.0.5
-  "@mercuryworkshop/epoxy-transport": 3.0.1
+  "@mercuryworkshop/libcurl-transport": 2.0.6
+  "@mercuryworkshop/epoxy-transport": 3.0.2
   htmlparser2: 12.0.0
 
 patchedDependencies:
   htmlparser2@12.0.0: patches/htmlparser2@12.0.0.patch
+
+allowBuilds:
+  bufferutil: true
+  core-js: true
+  esbuild: true

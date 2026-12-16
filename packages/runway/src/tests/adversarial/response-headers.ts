@@ -1,9 +1,9 @@
 import { serverTest } from "../../testcommon.ts";
 
-// Response headers the proxy has to actively handle rather than pass through:
-// multiple Set-Cookie headers (folding them into one is a classic proxy bug),
+// Response headers the relay has to actively handle rather than pass through:
+// multiple Set-Cookie headers (folding them into one is a classic relay bug),
 // conditional revalidation, and the framing headers that would otherwise stop a
-// proxied page from rendering inside a frame at all.
+// relayed page from rendering inside a frame at all.
 //
 // Nothing here diverges - this is regression cover for behaviour whole sites
 // depend on.
@@ -95,14 +95,14 @@ export default [
 		},
 	}),
 	serverTest({
-		// A site that refuses to be framed still has to render inside the proxy's
+		// A site that refuses to be framed still has to render inside the relay's
 		// frame, so these headers must be neutralised; if that regresses, every
 		// site setting them goes blank. Applied to a subframe because serverTest
-		// owns the "/" response. scramjetOnly: unproxied, the frame is genuinely
+		// owns the "/" response. ionjetOnly: unrelayed, the frame is genuinely
 		// blocked, which is the point.
 		name: "respheaders-framing-headers-neutralised",
 		autoPass: true,
-		scramjetOnly: true,
+		ionjetOnly: true,
 		js: `
 			const f = document.createElement("iframe");
 			f.src = "/framed.html";
@@ -129,11 +129,11 @@ export default [
 		},
 	}),
 	serverTest({
-		// A strict CSP must not stop the proxy's rewritten code from running, and
+		// A strict CSP must not stop the relay's rewritten code from running, and
 		// the site's own subresources must still load under it.
 		name: "respheaders-strict-csp",
 		autoPass: true,
-		scramjetOnly: true,
+		ionjetOnly: true,
 		js: `
 			const f = document.createElement("iframe");
 			f.src = "/csp.html";

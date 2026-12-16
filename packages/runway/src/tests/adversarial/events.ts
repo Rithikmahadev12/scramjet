@@ -1,6 +1,6 @@
 import { basicTest } from "../../testcommon.ts";
 
-// addEventListener is proxied so that handlers can be unwrapped and event
+// addEventListener is relayed so that handlers can be unwrapped and event
 // objects fixed up. The listener registry has to keep the spec's identity
 // rules: a (type, callback, capture) triple that is already registered is
 // ignored, and removeEventListener has to match on the page's own function.

@@ -108,9 +108,8 @@ async function main() {
 	}
 
 	// Start the harness server
-	const { startHarness, PORT: HARNESS_PORT } = await import(
-		"./harness/scramjet/index.ts"
-	);
+	const { startHarness, PORT: HARNESS_PORT } =
+		await import("./harness/ionjet/index.ts");
 	await startHarness();
 	const harnessUrl = `http://localhost:${HARNESS_PORT}`;
 	console.log(`\n📡 Harness running at ${harnessUrl}`);
@@ -212,12 +211,12 @@ async function main() {
 			}
 		);
 
-		if (firstTest.topLevelScramjet) {
-			const proxiedUrl = await page.evaluate((url) => {
-				if (typeof (window as any).__runwayGetProxiedUrl === "function") {
-					return (window as any).__runwayGetProxiedUrl(url);
+		if (firstTest.topLevelIonjet) {
+			const relayedUrl = await page.evaluate((url) => {
+				if (typeof (window as any).__runwayGetRelayedUrl === "function") {
+					return (window as any).__runwayGetRelayedUrl(url);
 				}
-				throw new Error("__runwayGetProxiedUrl is unavailable");
+				throw new Error("__runwayGetRelayedUrl is unavailable");
 			}, testUrl);
 
 			await page.evaluate(async (url) => {
@@ -234,10 +233,10 @@ async function main() {
 				} finally {
 					clearTimeout(timeoutId);
 				}
-			}, proxiedUrl);
+			}, relayedUrl);
 
-			console.log(`🌐 Opening top-level Scramjet page: ${proxiedUrl}`);
-			await page.goto(proxiedUrl, { waitUntil: "commit" });
+			console.log(`🌐 Opening top-level Ionjet page: ${relayedUrl}`);
+			await page.goto(relayedUrl, { waitUntil: "commit" });
 		} else {
 			await page.evaluate((url) => {
 				(window as any).__runwayNavigate(url);

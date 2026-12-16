@@ -7,12 +7,12 @@ import {
 import {
 	CatchEscapedLinksPlugin,
 	UrlWatcherPlugin,
-} from "@mercuryworkshop/scramjet-utils";
-import { versionInfo } from "@mercuryworkshop/scramjet";
+} from "@mercuryworkshop/ionjet-utils";
+import { versionInfo } from "@mercuryworkshop/ionjet";
 import { cachePlugin, controller } from "..";
-import { demoSettingsStore } from "../store";
+import { demoSettingsStore, normalizeHomeUrl } from "../store";
 import homepage from "./homepage.html?raw";
-import type { Frame } from "@mercuryworkshop/scramjet-controller";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 
 export const browserState = createState({
 	url: demoSettingsStore.homeUrl,
@@ -21,9 +21,14 @@ export const browserState = createState({
 
 export const Omnibox: Component = function (cx) {
 	const navigate = () => {
-		if (!browserState.url.startsWith("http")) {
-			browserState.url = `https://${browserState.url}`;
-		}
+	  let url: string;
+    try {
+        url = normalizeHomeUrl(browserState.url);
+    } catch (e) {
+        console.error("navigate failed:", e);
+        return;
+    }
+    browserState.url = url;
 		demoSettingsStore.homeUrl = browserState.url;
 		browserState.frame?.go(browserState.url);
 	};
@@ -165,15 +170,15 @@ const BrowserView: Component<
 		});
 		let realHomepage = homepage;
 		realHomepage = realHomepage.replaceAll(
-			"{{SCRAMJET_VERSION}}",
+			"{{IONJET_VERSION}}",
 			String(versionInfo.version)
 		);
 		realHomepage = realHomepage.replaceAll(
-			"{{SCRAMJET_BUILD}}",
+			"{{IONJET_BUILD}}",
 			String(versionInfo.build)
 		);
 		realHomepage = realHomepage.replaceAll(
-			"{{SCRAMJET_DATE_PRETTY}}",
+			"{{IONJET_DATE_PRETTY}}",
 			new Date(versionInfo.date).toLocaleString(undefined, {
 				dateStyle: "short",
 				timeStyle: "short",

@@ -1,4 +1,4 @@
-// HTTP cache plugin for ScramjetFetchHandler.
+// HTTP cache plugin for IonjetFetchHandler.
 //
 // Service-worker `fetch` ignores the browser's HTTP cache, so without this
 // every navigation re-runs the full network fetch even for unchanged
@@ -15,7 +15,7 @@
 //     `rewriteResponseHeaders` correctly on each hit, because that runs
 //     on the cache-derived response just like a fresh one.
 //   - We don't skip the rewriter on hit; we only skip the network. That's
-//     where the win actually is for service-worker proxying.
+//     where the win actually is for service-worker relaying.
 //
 // Implementation aims for RFC 9111 (HTTP caching) compliance for a
 // PRIVATE cache (browser-local, single-user):
@@ -44,14 +44,16 @@
 // come later.
 
 import {
-	BareResponse,
-	type ScramjetFetchRequest,
-	type ScramjetHeaders,
-} from "@mercuryworkshop/scramjet";
-import { ManagedPlugin } from "@mercuryworkshop/scramjet-controller";
-import type { Frame } from "@mercuryworkshop/scramjet-controller";
+  BareResponse
+} from "@mercuryworkshop/proxy-transports";
+import {
+	type IonjetFetchRequest,
+	type IonjetHeaders,
+} from "@mercuryworkshop/ionjet";
+import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 
-export const CACHE_NAME = "scramjet-http-cache-v2";
+export const CACHE_NAME = "ionjet-http-cache-v2";
 
 /** Header recording when this entry entered the cache (ms since epoch). */
 const STORED_AT_HEADER = "x-sj-cached-at";
@@ -165,7 +167,7 @@ function isCacheableMethod(method: string): boolean {
 /**
  * Whether a response (status + Cache-Control + Vary) is allowed to be stored.
  * RFC 9110 §15.1 + RFC 9111 §3. `headers` is the upstream's raw response
- * headers, not yet through scramjet's response-header rewriter.
+ * headers, not yet through ionjet's response-header rewriter.
  */
 function responseIsStorable(
 	status: number,
@@ -188,7 +190,7 @@ function responseIsStorable(
 /** Build a synthetic cache-key Request keyed by the *underlying* URL. */
 function buildCacheKeyRequest(
 	parsedUrl: string,
-	headers: ScramjetHeaders
+	headers: IonjetHeaders
 ): Request {
 	const native = new Headers();
 	for (const [k, v] of headers.toRawHeaders()) {
@@ -295,7 +297,7 @@ export interface HttpCachePluginOptions {
 }
 
 /**
- * RFC-9111-ish HTTP cache for ScramjetFetchHandler.
+ * RFC-9111-ish HTTP cache for IonjetFetchHandler.
  *
  * One instance can be installed onto multiple Frames -- the WeakMap of
  * "did this request come from cache?" book-keeping is per-instance, not
@@ -308,10 +310,10 @@ export class HttpCachePlugin extends ManagedPlugin {
 	// Marks requests whose `earlyResponse` we sourced from the cache, so the
 	// preresponse hook below knows not to re-store them. WeakMap keys are
 	// the request objects so entries clean themselves up automatically.
-	private cameFromCache = new WeakMap<ScramjetFetchRequest, true>();
+	private cameFromCache = new WeakMap<IonjetFetchRequest, true>();
 
 	constructor(options: HttpCachePluginOptions = {}) {
-		super("scramjet-http-cache", []);
+		super("ionjet-http-cache", []);
 		this.cacheName = options.cacheName ?? CACHE_NAME;
 	}
 
@@ -452,7 +454,7 @@ export class HttpCachePlugin extends ManagedPlugin {
 			} catch (err) {
 				// Cache.put can fail on opaque or oddly-headered responses;
 				// don't let a cache write failure break the actual fetch.
-				console.warn("[scramjet-http-cache] cache.put failed:", err);
+				console.warn("[ionjet-http-cache] cache.put failed:", err);
 			}
 		});
 	}
@@ -468,7 +470,7 @@ export class HttpCachePlugin extends ManagedPlugin {
 			this.cachePromise = null;
 			return await caches.delete(this.cacheName);
 		} catch (err) {
-			console.error("[scramjet-http-cache] bust failed:", err);
+			console.error("[ionjet-http-cache] bust failed:", err);
 			return false;
 		}
 	}

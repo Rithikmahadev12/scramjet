@@ -1,14 +1,14 @@
 import { serverTest } from "../../testcommon.ts";
 
-// Two different sites viewed through the same proxy share one *real* browser
+// Two different sites viewed through the same relay share one *real* browser
 // origin, so the browser's own same-origin policy no longer separates them.
-// Keeping them apart becomes the proxy's job, and it is only partly done:
+// Keeping them apart becomes the relay's job, and it is only partly done:
 // request-time cookie scoping is enforced, but a frame belonging to another
-// proxied site is fully readable from script - its DOM, its cookie jar and its
+// relayed site is fully readable from script - its DOM, its cookie jar and its
 // location all read out.
 //
 // That is architectural rather than a small bug: real separation needs a
-// distinct browser origin per proxied site. It is worth pinning down anyway,
+// distinct browser origin per relayed site. It is worth pinning down anyway,
 // because it is the difference between "a site renders wrong" and "one site can
 // read another site's session".
 //

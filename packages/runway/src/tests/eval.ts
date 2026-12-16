@@ -1,14 +1,14 @@
 import { basicTest, htmlTest } from "../testcommon.ts";
 
 // Coverage for packages/core/src/client/shared/eval.ts (the direct-eval
-// rewritefn and the indirect-eval proxy) plus the rewriter's `eval` call-site
+// rewritefn and the indirect-eval relay) plus the rewriter's `eval` call-site
 // handling in rewriter/js/src/visitor.rs.
 //
 // Two failure modes matter here:
 //   1. escapes  - eval'd code that wasn't rewritten, so it can see the real
 //                 `top`/`parent`/`location`/`eval`. Covered with checkglobal().
 //   2. divergences - eval behaving differently than it does on the open web.
-//                 Anything without checkglobal() runs in both the scramjet and
+//                 Anything without checkglobal() runs in both the ionjet and
 //                 the bare harness and must agree.
 
 export default [
@@ -70,7 +70,7 @@ export default [
 	}),
 
 	// ------------------------------------------------------------------
-	// the indirect eval proxy as a function object
+	// the indirect eval relay as a function object
 	//
 	// createIndirectEval() is memoized per client, so every route to `eval`
 	// has to hand back the *same* object and it has to keep looking like the
@@ -88,7 +88,7 @@ export default [
 		name: "eval-indirect-identity-all-views",
 		js: `
 			// every one of these resolves through a different rewrite path
-			// (wrapfn, the $scramjet__eval accessor, wrappropertyfn, and a
+			// (wrapfn, the $ionjet__eval accessor, wrappropertyfn, and a
 			// rewrite performed inside eval itself) and they must converge.
 			const views = new Set([
 				eval,
@@ -154,9 +154,9 @@ export default [
 		`,
 	}),
 	basicTest({
-		// V8 renders Function.prototype.toString of a *proxied* function
+		// V8 renders Function.prototype.toString of a *relayed* function
 		// without the target's name, so the indirect eval has to be registered
-		// in box.unproxy for the toString trap in shared/sourcemaps.ts to swap
+		// in box.unrelay for the toString trap in shared/sourcemaps.ts to swap
 		// it back out. Regression test for that registration.
 		name: "eval-indirect-tostring-preserves-name",
 		js: `
@@ -173,7 +173,7 @@ export default [
 	//
 	// > If the argument of eval() is not a string, eval() returns the argument
 	// > unchanged
-	// Both the rewritefn and the proxy's apply trap have to bail out early
+	// Both the rewritefn and the relay's apply trap have to bail out early
 	// without coercing, and they must not disturb the completion value.
 	// ------------------------------------------------------------------
 	basicTest({
@@ -279,7 +279,7 @@ export default [
 	basicTest({
 		// KNOWN FAILURE: the injected rewritefn call is placed at
 		// `callee.span.end + 1`, so any whitespace between `eval` and `(`
-		// leaves it outside the argument list: `eval $scramjet$rewrite(("x"))`.
+		// leaves it outside the argument list: `eval $ionjet$rewrite(("x"))`.
 		name: "eval-callee-whitespace",
 		js: `
 			assertEqual(eval ("1+1"), 2, "space between callee and argument list");
@@ -290,7 +290,7 @@ export default [
 	}),
 	basicTest({
 		// KNOWN FAILURE: same offset arithmetic, except here the rewritefn
-		// lands *inside* the comment: `eval/$scramjet$rewrite(*c*/("x"))`.
+		// lands *inside* the comment: `eval/$ionjet$rewrite(*c*/("x"))`.
 		name: "eval-callee-comment",
 		js: `
 			assertEqual(eval/* hi */("1+1"), 2, "comment between callee and argument list");
@@ -333,7 +333,7 @@ export default [
 		name: "eval-indirect-forms-rewritten",
 		js: `
 			// every way of reaching eval without a direct call still has to
-			// route through the indirect eval proxy
+			// route through the indirect eval relay
 			window.eval("checkglobal(top)");
 			globalThis.eval("checkglobal(top)");
 			self.eval("checkglobal(top)");
@@ -388,7 +388,7 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: Reflect.get bypasses the $scramjet__eval accessor and
+		// KNOWN FAILURE: Reflect.get bypasses the $ionjet__eval accessor and
 		// hands out the realm's real eval, whose output is never rewritten.
 		name: "eval-reflect-get-leak",
 		js: `
@@ -692,7 +692,7 @@ export default [
 			// rewritten source
 			const f = eval("(function evalFn() { return typeof top; })");
 			const s = f.toString();
-			assert(!s.includes("scramjet"), "eval'd function source must not leak rewriter internals: " + s);
+			assert(!s.includes("ionjet"), "eval'd function source must not leak rewriter internals: " + s);
 			assert(s.includes("typeof top"), "eval'd function source must round-trip: " + s);
 		`,
 	}),
@@ -723,7 +723,7 @@ export default [
 	//
 	// `eval` is one of the rewriter's UNSAFE_GLOBALS, so *every* `.eval`
 	// property access in the program is redirected through the
-	// $scramjet__eval accessor on Object.prototype - including accesses on
+	// $ionjet__eval accessor on Object.prototype - including accesses on
 	// objects that have nothing to do with the global eval.
 	// ------------------------------------------------------------------
 	basicTest({
@@ -747,7 +747,7 @@ export default [
 	}),
 	basicTest({
 		// KNOWN FAILURE: `delete o.eval` is rewritten to
-		// `delete o.$scramjet__eval`, which deletes nothing and reports success.
+		// `delete o.$ionjet__eval`, which deletes nothing and reports success.
 		name: "eval-delete-property",
 		js: `
 			const o = { eval: 1 };
@@ -757,7 +757,7 @@ export default [
 	}),
 	basicTest({
 		// KNOWN FAILURE: a direct call is rewritten to
-		// `eval($scramjet$rewrite(...))` without checking whether `eval` still
+		// `eval($ionjet$rewrite(...))` without checking whether `eval` still
 		// refers to the global, so a shadowing binding receives rewritten
 		// source instead of what the program passed.
 		name: "eval-shadowed-binding",
@@ -772,7 +772,7 @@ export default [
 	basicTest({
 		// KNOWN FAILURE: wrapfn compares the incoming value against
 		// `self.eval`, which is whatever the page last assigned, so an
-		// overwritten window.eval still reads back as the indirect eval proxy.
+		// overwritten window.eval still reads back as the indirect eval relay.
 		name: "eval-overwritten-global",
 		js: `
 			const orig = window.eval;

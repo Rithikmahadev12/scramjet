@@ -1,56 +1,59 @@
-// NOTE: this is the entrypoint for scramjet.bundle.js
-// as such it exports everything in scramjet
-// the entry point for scramjet.all.js (what most sites wil use) is entry.ts
+// NOTE: this is the entrypoint for ionjet.bundle.js
+// as such it exports everything in ionjet
+// the entry point for ionjet.all.js (what most sites wil use) is entry.ts
 
 import "./global.d";
-import { atob } from "@/shared/snapshot";
+import { atob, _Uint8Array } from "@/shared/snapshot";
 import { setWasm } from "@rewriters/wasm";
-import { ScramjetVersionInfo, ScramjetConfig } from "./types";
+import { pstAvailable } from "@/shared/incumbency";
+import { IonjetVersionInfo, IonjetConfig } from "./types";
 
 declare const VERSION: string;
 declare const COMMITHASH: string;
 declare const BUILDDATE: string;
-export const versionInfo: ScramjetVersionInfo = {
+export const versionInfo: IonjetVersionInfo = {
 	version: VERSION,
 	build: COMMITHASH,
 	date: BUILDDATE,
 };
 
-export const defaultConfig: ScramjetConfig = {
+export const defaultConfig: IonjetConfig = {
 	globals: {
-		wrapfn: "$scramjet$wrap",
-		wrappropertybase: "$scramjet__",
-		wrappropertyfn: "$scramjet$prop",
-		cleanrestfn: "$scramjet$clean",
-		importfn: "$scramjet$import",
-		rewritefn: "$scramjet$rewrite",
-		metafn: "$scramjet$meta",
-		wrappostmessagefn: "$scramjet$wrappostmessage",
-		pushsourcemapfn: "$scramjet$pushsourcemap",
-		trysetfn: "$scramjet$tryset",
-		templocid: "$scramjet$temploc",
-		tempunusedid: "$scramjet$tempunused",
+		wrapfn: "$ionjet$wrap",
+		wrappropertybase: "$ionjet__",
+		wrappropertyfn: "$ionjet$prop",
+		callfn: "$ionjet$call",
+		cleanrestfn: "$ionjet$clean",
+		importfn: "$ionjet$import",
+		rewritefn: "$ionjet$rewrite",
+		metafn: "$ionjet$meta",
+		pushsourcemapfn: "$ionjet$pushsourcemap",
+		registerrealmfn: "$ionjet$registerrealm",
+		standinfn: "$ionjet$standin",
+		trysetfn: "$ionjet$tryset",
+		templocid: "$ionjet$temploc",
+		tempreceiverid: "$ionjet$tempreceiver",
+		tempcalleeid: "$ionjet$tempcallee",
+		tempunusedid: "$ionjet$tempunused",
 	},
 	flags: {
 		syncxhr: false,
 		disableComputedWrap: false,
 		rewriterLogs: false,
 		captureErrors: false,
-		cleanErrors: false,
-		scramitize: false,
+		cleanErrors: true,
 		sourcemaps: true,
 		destructureRewrites: true,
 		allowInvalidJs: true,
 		debugTrampolines: false,
-		allowFailedIntercepts: false,
 		encapsulateWorkers: true,
 		debugSourceURL: false,
+		incumbency: pstAvailable ? "pst" : "lazystamp",
 	},
-	siteFlags: {},
 	maskedfiles: [],
 };
 
-export const defaultConfigDev: ScramjetConfig = {
+export const defaultConfigDev: IonjetConfig = {
 	...defaultConfig,
 	flags: {
 		...defaultConfig.flags,
@@ -66,7 +69,7 @@ export const defaultConfigDev: ScramjetConfig = {
 declare const REWRITERWASM: string | undefined;
 // bundled build will have the wasm binary inlined as a base64 string
 if (REWRITERWASM) {
-	setWasm(Uint8Array.from(atob(REWRITERWASM), (c) => c.charCodeAt(0)));
+	setWasm(_Uint8Array.from(atob(REWRITERWASM), (c) => c.charCodeAt(0)));
 }
 
 export * from "./symbols";
@@ -74,5 +77,4 @@ export * from "./types";
 export * from "./Tap";
 export * from "./shared";
 export * from "./fetch";
-export { BareResponse } from "@mercuryworkshop/proxy-transports";
 export * from "./client";

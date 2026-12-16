@@ -1,4 +1,4 @@
-import { flagEnabled, ScramjetContext } from "@/shared";
+import { flagEnabled, IonjetContext } from "@/shared";
 import { rewriteJs } from "@rewriters/js";
 import { URLMeta } from "@rewriters/url";
 import { TextDecoder_decode } from "@/shared/snapshot";
@@ -7,7 +7,7 @@ import { base64Encode } from "@/shared/util";
 export function rewriteWorkers(
 	js: string | Uint8Array,
 	url: string,
-	context: ScramjetContext,
+	context: IonjetContext,
 	meta: URLMeta,
 	isModule: boolean
 ) {
@@ -26,7 +26,7 @@ export function rewriteWorkers(
 		rewritten = TextDecoder_decode(rewritten);
 	}
 
-	if (flagEnabled("encapsulateWorkers", context, meta.origin)) {
+	if (flagEnabled("encapsulateWorkers", context)) {
 		// TODO: check if there's already a sourceURL/sourcemap before appending another?
 		rewritten += `//# sourceURL=${url}`;
 		str += script(b64(rewritten as string));

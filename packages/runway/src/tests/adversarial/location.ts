@@ -1,8 +1,8 @@
 import { basicTest } from "../../testcommon.ts";
 
-// The location proxy is the single most-read API on the web: every router,
+// The location relay is the single most-read API on the web: every router,
 // analytics tag and CDN loader decomposes it. It has to look like a real
-// Location and it must never hand back a proxy URL.
+// Location and it must never hand back a relay URL.
 //
 // The harness loads the page with a `#runway_token=…` fragment, so these tests
 // avoid asserting an absolute href and check internal consistency instead.
@@ -37,7 +37,7 @@ export default [
 				location.origin + location.pathname + location.search + location.hash,
 				"href is the concatenation of its parts"
 			);
-			assert(!location.href.includes("/~/sj/"), "href must not expose the proxy URL");
+			assert(!location.href.includes("/~/sj/"), "href must not expose the relay URL");
 			assert(!location.href.includes(":4500"), "href must not expose the harness origin");
 		`,
 	}),
@@ -79,7 +79,7 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: ancestorOrigins is missing from the proxy entirely.
+		// KNOWN FAILURE: ancestorOrigins is missing from the relay entirely.
 		name: "location-ancestororigins",
 		js: `
 			assert("ancestorOrigins" in location, "ancestorOrigins must exist");
@@ -88,7 +88,7 @@ export default [
 		`,
 	}),
 	basicTest({
-		// KNOWN FAILURE: the proxy carries an own `constructor` property that a
+		// KNOWN FAILURE: the relay carries an own `constructor` property that a
 		// real Location does not - a one-line fingerprint.
 		name: "location-own-property-names",
 		js: `
@@ -172,7 +172,7 @@ export default [
 			});
 			assertEqual(ev.oldURL, before, "hashchange oldURL");
 			assertEqual(ev.newURL, location.href, "hashchange newURL");
-			assert(!ev.newURL.includes("/~/sj/"), "hashchange URLs must not expose the proxy URL");
+			assert(!ev.newURL.includes("/~/sj/"), "hashchange URLs must not expose the relay URL");
 			location.hash = "";
 		`,
 	}),
