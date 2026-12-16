@@ -16,6 +16,10 @@ command -v wasm-snip >/dev/null || cargo install --git https://github.com/r58Pla
 mkdir -p .binaryen
 curl -sSfL https://github.com/WebAssembly/binaryen/releases/download/version_123/binaryen-version_123-x86_64-linux.tar.gz | tar xz -C .binaryen --strip-components=1
 
+# bufferutil is an optional native speedup for ws and render has no node-gyp,
+# so skip building it (ws falls back to plain js on its own)
+sed -i 's/^\(\s*\)bufferutil: true/\1bufferutil: false/' pnpm-workspace.yaml
+
 npm install -g pnpm@12.17.0 --prefix "$HOME/.npm-global"
 pnpm install --frozen-lockfile
 RELEASE=1 ./cv build --yes
