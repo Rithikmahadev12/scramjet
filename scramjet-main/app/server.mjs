@@ -110,12 +110,17 @@ const server = http.createServer(async (req, res) => {
 	if (!file) return res.writeHead(404).end("not found");
 	try {
 		let body = await readFile(here(file));
+		if (path.endsWith(".wh")) {
+			const buf = Buffer.from(body);
+			for (let i = 0; i < buf.length; i++) buf[i] ^= 0x5a;
+			body = buf;
+		}
 		const headers = {};
 		if (path === "/" || path === "/szkxj/rihrjr.js")
 			headers["cache-control"] = "no-store";
 		if (path === "/szkxj/rihrjr.js")
 			body = body.toString().replace("/nvntb/ycxczn/ws", wispPath);
-		const type = path.endsWith(".wasm")
+		const type = path.endsWith(".wh")
 			? "application/wasm"
 			: path.endsWith(".js")
 				? "text/javascript"

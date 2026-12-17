@@ -262,7 +262,9 @@ export class Controller {
 		}
 
 		const resp = await fetch(this.config.wasmPath);
-		setWasm(await resp.arrayBuffer());
+		const raw = new Uint8Array(await resp.arrayBuffer());
+		for (let i = 0; i < raw.length; i++) raw[i] ^= 0x5a;
+		setWasm(raw);
 		this.wasmAlreadyFetched = true;
 	}
 
@@ -281,9 +283,10 @@ export class Controller {
 				if (path === frame.prefix + this.config.virtualWasmPath) {
 					if (!this.wasmPayload) {
 						const resp = await fetch(this.config.wasmPath);
-						const buf = await resp.arrayBuffer();
+						const buf = new Uint8Array(await resp.arrayBuffer());
+						for (let i = 0; i < buf.length; i++) buf[i] ^= 0x5a;
 						const b64 = btoa(
-							new Uint8Array(buf)
+							buf
 								.reduce(
 									(data, byte) => (data.push(String.fromCharCode(byte)), data),
 									[] as any,

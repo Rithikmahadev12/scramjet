@@ -19,22 +19,25 @@ const store = {
 const codec = {
 	encode: (url) => {
 		if (!url) return url;
-		const key = "astolfo";
+		const key = "\x61\x73\x74\x6f\x6c\x66\x6f";
 		const s = encodeURIComponent(url);
 		let out = "";
 		for (let i = 0; i < s.length; i++)
 			out += String.fromCharCode(
 				s.charCodeAt(i) ^ key.charCodeAt(i % key.length),
 			);
-		return btoa(out).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+		return btoa(out)
+			.replace(/\+/g, "\x2d")
+			.replace(/\//g, "\x5f")
+			.replace(/=+$/, "");
 	},
 	decode: (path) => {
 		if (!path) return path;
-		const key = "astolfo";
-		const cut = path.indexOf("/");
+		const key = "\x61\x73\x74\x6f\x6c\x66\x6f";
+		const cut = path.indexOf("\x2f");
 		const head = cut < 0 ? path : path.slice(0, cut);
 		const tail = cut < 0 ? "" : path.slice(cut);
-		const raw = atob(head.replace(/-/g, "+").replace(/_/g, "/"));
+		const raw = atob(head.replace(/-/g, "\x2b").replace(/_/g, "\x2f"));
 		let out = "";
 		for (let i = 0; i < raw.length; i++)
 			out += String.fromCharCode(
@@ -51,83 +54,96 @@ function el(tag, cls, text) {
 }
 const ICONS = {
 	globe:
-		'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+		"\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x31\x32\x22\x20\x72\x3d\x22\x31\x30\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x20\x31\x32\x68\x32\x30\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x32\x61\x31\x35\x2e\x33\x20\x31\x35\x2e\x33\x20\x30\x20\x30\x20\x31\x20\x34\x20\x31\x30\x20\x31\x35\x2e\x33\x20\x31\x35\x2e\x33\x20\x30\x20\x30\x20\x31\x2d\x34\x20\x31\x30\x20\x31\x35\x2e\x33\x20\x31\x35\x2e\x33\x20\x30\x20\x30\x20\x31\x2d\x34\x2d\x31\x30\x20\x31\x35\x2e\x33\x20\x31\x35\x2e\x33\x20\x30\x20\x30\x20\x31\x20\x34\x2d\x31\x30\x7a\x22\x2f\x3e",
 	folder:
-		'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
-	game: '<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="3"/>',
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x32\x20\x31\x39\x61\x32\x20\x32\x20\x30\x20\x30\x20\x31\x2d\x32\x20\x32\x48\x34\x61\x32\x20\x32\x20\x30\x20\x30\x20\x31\x2d\x32\x2d\x32\x56\x35\x61\x32\x20\x32\x20\x30\x20\x30\x20\x31\x20\x32\x2d\x32\x68\x35\x6c\x32\x20\x33\x68\x39\x61\x32\x20\x32\x20\x30\x20\x30\x20\x31\x20\x32\x20\x32\x7a\x22\x2f\x3e",
+	game: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x36\x20\x31\x32\x68\x34\x4d\x38\x20\x31\x30\x76\x34\x4d\x31\x35\x20\x31\x33\x68\x2e\x30\x31\x4d\x31\x38\x20\x31\x31\x68\x2e\x30\x31\x22\x2f\x3e\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x32\x22\x20\x79\x3d\x22\x36\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x32\x30\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x32\x22\x20\x72\x78\x3d\x22\x33\x22\x2f\x3e",
 	spark:
-		'<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7z"/>',
-	chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-	gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
-	plus: '<path d="M12 5v14M5 12h14"/>',
-	back: '<path d="M15 18l-6-6 6-6"/>',
-	fwd: '<path d="M9 18l6-6-6-6"/>',
-	reload: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
-	panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
-	star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
-	fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x33\x6c\x31\x2e\x39\x20\x35\x2e\x38\x4c\x32\x30\x20\x31\x30\x6c\x2d\x36\x2e\x31\x20\x31\x2e\x32\x4c\x31\x32\x20\x31\x37\x6c\x2d\x31\x2e\x39\x2d\x35\x2e\x38\x4c\x34\x20\x31\x30\x6c\x36\x2e\x31\x2d\x31\x2e\x32\x7a\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x39\x20\x31\x35\x6c\x2e\x37\x20\x32\x2e\x33\x4c\x32\x32\x20\x31\x38\x6c\x2d\x32\x2e\x33\x2e\x37\x4c\x31\x39\x20\x32\x31\x6c\x2d\x2e\x37\x2d\x32\x2e\x33\x4c\x31\x36\x20\x31\x38\x6c\x32\x2e\x33\x2d\x2e\x37\x7a\x22\x2f\x3e",
+	chat: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x31\x20\x31\x35\x61\x32\x20\x32\x20\x30\x20\x30\x20\x31\x2d\x32\x20\x32\x48\x37\x6c\x2d\x34\x20\x34\x56\x35\x61\x32\x20\x32\x20\x30\x20\x30\x20\x31\x20\x32\x2d\x32\x68\x31\x34\x61\x32\x20\x32\x20\x30\x20\x30\x20\x31\x20\x32\x20\x32\x7a\x22\x2f\x3e",
+	gear: "\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x31\x32\x22\x20\x72\x3d\x22\x33\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x32\x76\x33\x4d\x31\x32\x20\x31\x39\x76\x33\x4d\x34\x2e\x32\x20\x34\x2e\x32\x6c\x32\x2e\x31\x20\x32\x2e\x31\x4d\x31\x37\x2e\x37\x20\x31\x37\x2e\x37\x6c\x32\x2e\x31\x20\x32\x2e\x31\x4d\x32\x20\x31\x32\x68\x33\x4d\x31\x39\x20\x31\x32\x68\x33\x4d\x34\x2e\x32\x20\x31\x39\x2e\x38\x6c\x32\x2e\x31\x2d\x32\x2e\x31\x4d\x31\x37\x2e\x37\x20\x36\x2e\x33\x6c\x32\x2e\x31\x2d\x32\x2e\x31\x22\x2f\x3e",
+	plus: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x35\x76\x31\x34\x4d\x35\x20\x31\x32\x68\x31\x34\x22\x2f\x3e",
+	back: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x35\x20\x31\x38\x6c\x2d\x36\x2d\x36\x20\x36\x2d\x36\x22\x2f\x3e",
+	fwd: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x39\x20\x31\x38\x6c\x36\x2d\x36\x2d\x36\x2d\x36\x22\x2f\x3e",
+	reload:
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x31\x20\x31\x32\x61\x39\x20\x39\x20\x30\x20\x31\x20\x31\x2d\x33\x2d\x36\x2e\x37\x4c\x32\x31\x20\x38\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x31\x20\x33\x76\x35\x68\x2d\x35\x22\x2f\x3e",
+	panel:
+		"\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x31\x38\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x36\x22\x20\x72\x78\x3d\x22\x32\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x39\x20\x34\x76\x31\x36\x22\x2f\x3e",
+	star: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x33\x6c\x32\x2e\x38\x20\x35\x2e\x37\x20\x36\x2e\x32\x2e\x39\x2d\x34\x2e\x35\x20\x34\x2e\x34\x20\x31\x20\x36\x2e\x32\x4c\x31\x32\x20\x31\x37\x2e\x33\x20\x36\x2e\x35\x20\x32\x30\x2e\x32\x6c\x31\x2d\x36\x2e\x32\x4c\x33\x20\x39\x2e\x36\x6c\x36\x2e\x32\x2d\x2e\x39\x7a\x22\x2f\x3e",
+	fullscreen:
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x34\x20\x39\x56\x34\x68\x35\x4d\x32\x30\x20\x39\x56\x34\x68\x2d\x35\x4d\x34\x20\x31\x35\x76\x35\x68\x35\x4d\x32\x30\x20\x31\x35\x76\x35\x68\x2d\x35\x22\x2f\x3e",
 	popout:
-		'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x34\x20\x34\x68\x36\x76\x36\x4d\x32\x30\x20\x34\x6c\x2d\x39\x20\x39\x4d\x31\x38\x20\x31\x34\x76\x35\x61\x31\x20\x31\x20\x30\x20\x30\x20\x31\x2d\x31\x20\x31\x48\x35\x61\x31\x20\x31\x20\x30\x20\x30\x20\x31\x2d\x31\x2d\x31\x56\x37\x61\x31\x20\x31\x20\x30\x20\x30\x20\x31\x20\x31\x2d\x31\x68\x35\x22\x2f\x3e",
 	brush:
-		'<path d="M18 3l3 3-9.5 9.5-4-1-1-4z"/><path d="M6.5 14.5C5 16 5.5 19 3 21c3 .5 6-.5 7-3"/>',
-	arrow: '<path d="M7 17L17 7M8 7h9v9"/>',
-	doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-	search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
-	wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
-	vol: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
-	bat: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/>',
-	bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21a2 2 0 0 0 4 0"/>',
-	eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x38\x20\x33\x6c\x33\x20\x33\x2d\x39\x2e\x35\x20\x39\x2e\x35\x2d\x34\x2d\x31\x2d\x31\x2d\x34\x7a\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x36\x2e\x35\x20\x31\x34\x2e\x35\x43\x35\x20\x31\x36\x20\x35\x2e\x35\x20\x31\x39\x20\x33\x20\x32\x31\x63\x33\x20\x2e\x35\x20\x36\x2d\x2e\x35\x20\x37\x2d\x33\x22\x2f\x3e",
+	arrow:
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x37\x20\x31\x37\x4c\x31\x37\x20\x37\x4d\x38\x20\x37\x68\x39\x76\x39\x22\x2f\x3e",
+	doc: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x34\x20\x33\x48\x37\x61\x32\x20\x32\x20\x30\x20\x30\x20\x30\x2d\x32\x20\x32\x76\x31\x34\x61\x32\x20\x32\x20\x30\x20\x30\x20\x30\x20\x32\x20\x32\x68\x31\x30\x61\x32\x20\x32\x20\x30\x20\x30\x20\x30\x20\x32\x2d\x32\x56\x38\x7a\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x34\x20\x33\x76\x35\x68\x35\x4d\x39\x20\x31\x33\x68\x36\x4d\x39\x20\x31\x37\x68\x36\x22\x2f\x3e",
+	search:
+		"\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x31\x22\x20\x63\x79\x3d\x22\x31\x31\x22\x20\x72\x3d\x22\x37\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x31\x20\x32\x31\x6c\x2d\x34\x2e\x33\x2d\x34\x2e\x33\x22\x2f\x3e",
+	wifi: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x20\x39\x61\x31\x35\x20\x31\x35\x20\x30\x20\x30\x20\x31\x20\x32\x30\x20\x30\x4d\x35\x20\x31\x32\x2e\x35\x61\x31\x30\x20\x31\x30\x20\x30\x20\x30\x20\x31\x20\x31\x34\x20\x30\x4d\x38\x2e\x35\x20\x31\x36\x61\x35\x20\x35\x20\x30\x20\x30\x20\x31\x20\x37\x20\x30\x22\x2f\x3e\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x31\x39\x22\x20\x72\x3d\x22\x31\x22\x2f\x3e",
+	vol: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x31\x20\x35\x4c\x36\x20\x39\x48\x33\x76\x36\x68\x33\x6c\x35\x20\x34\x7a\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x35\x2e\x35\x20\x38\x2e\x35\x61\x35\x20\x35\x20\x30\x20\x30\x20\x31\x20\x30\x20\x37\x22\x2f\x3e",
+	bat: "\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x32\x22\x20\x79\x3d\x22\x37\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x31\x38\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x30\x22\x20\x72\x78\x3d\x22\x32\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x32\x20\x31\x31\x76\x32\x22\x2f\x3e",
+	bell: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x38\x20\x38\x61\x36\x20\x36\x20\x30\x20\x30\x20\x30\x2d\x31\x32\x20\x30\x63\x30\x20\x37\x2d\x33\x20\x39\x2d\x33\x20\x39\x68\x31\x38\x73\x2d\x33\x2d\x32\x2d\x33\x2d\x39\x4d\x31\x30\x20\x32\x31\x61\x32\x20\x32\x20\x30\x20\x30\x20\x30\x20\x34\x20\x30\x22\x2f\x3e",
+	eye: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x20\x31\x32\x73\x34\x2d\x37\x20\x31\x30\x2d\x37\x20\x31\x30\x20\x37\x20\x31\x30\x20\x37\x2d\x34\x20\x37\x2d\x31\x30\x20\x37\x53\x32\x20\x31\x32\x20\x32\x20\x31\x32\x7a\x22\x2f\x3e\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x31\x32\x22\x20\x72\x3d\x22\x33\x22\x2f\x3e",
 	layout:
-		'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
-	sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-	moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
-	drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-	grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+		"\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x31\x38\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x36\x22\x20\x72\x78\x3d\x22\x32\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x33\x20\x39\x68\x31\x38\x4d\x39\x20\x39\x76\x31\x31\x22\x2f\x3e",
+	sun: "\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x31\x32\x22\x20\x72\x3d\x22\x34\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x32\x76\x32\x4d\x31\x32\x20\x32\x30\x76\x32\x4d\x34\x2e\x39\x20\x34\x2e\x39\x6c\x31\x2e\x34\x20\x31\x2e\x34\x4d\x31\x37\x2e\x37\x20\x31\x37\x2e\x37\x6c\x31\x2e\x34\x20\x31\x2e\x34\x4d\x32\x20\x31\x32\x68\x32\x4d\x32\x30\x20\x31\x32\x68\x32\x4d\x34\x2e\x39\x20\x31\x39\x2e\x31\x6c\x31\x2e\x34\x2d\x31\x2e\x34\x4d\x31\x37\x2e\x37\x20\x36\x2e\x33\x6c\x31\x2e\x34\x2d\x31\x2e\x34\x22\x2f\x3e",
+	moon: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x31\x20\x31\x33\x41\x39\x20\x39\x20\x30\x20\x31\x20\x31\x20\x31\x31\x20\x33\x61\x37\x20\x37\x20\x30\x20\x30\x20\x30\x20\x31\x30\x20\x31\x30\x7a\x22\x2f\x3e",
+	drop: "\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x33\x73\x36\x20\x36\x2e\x35\x20\x36\x20\x31\x31\x61\x36\x20\x36\x20\x30\x20\x30\x20\x31\x2d\x31\x32\x20\x30\x63\x30\x2d\x34\x2e\x35\x20\x36\x2d\x31\x31\x20\x36\x2d\x31\x31\x7a\x22\x2f\x3e",
+	grid: "\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x33\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x37\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x37\x22\x20\x72\x78\x3d\x22\x31\x2e\x35\x22\x2f\x3e\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x31\x34\x22\x20\x79\x3d\x22\x33\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x37\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x37\x22\x20\x72\x78\x3d\x22\x31\x2e\x35\x22\x2f\x3e\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x31\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x37\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x37\x22\x20\x72\x78\x3d\x22\x31\x2e\x35\x22\x2f\x3e\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x31\x34\x22\x20\x79\x3d\x22\x31\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x37\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x37\x22\x20\x72\x78\x3d\x22\x31\x2e\x35\x22\x2f\x3e",
 	window:
-		'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
+		"\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x31\x38\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x36\x22\x20\x72\x78\x3d\x22\x32\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x33\x20\x39\x68\x31\x38\x22\x2f\x3e",
 	palette:
-		'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/><circle cx="14.5" cy="15" r="1.6"/>',
+		"\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x31\x32\x22\x20\x72\x3d\x22\x39\x22\x2f\x3e\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x38\x22\x20\x63\x79\x3d\x22\x31\x30\x22\x20\x72\x3d\x22\x31\x22\x2f\x3e\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x37\x2e\x35\x22\x20\x72\x3d\x22\x31\x22\x2f\x3e\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x36\x22\x20\x63\x79\x3d\x22\x31\x30\x22\x20\x72\x3d\x22\x31\x22\x2f\x3e\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x34\x2e\x35\x22\x20\x63\x79\x3d\x22\x31\x35\x22\x20\x72\x3d\x22\x31\x2e\x36\x22\x2f\x3e",
 	image:
-		'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',
-	clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-	pointer: '<path d="M5 3l14 7-6 2-2 6z"/>',
-	user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+		"\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x31\x38\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x36\x22\x20\x72\x78\x3d\x22\x32\x22\x2f\x3e\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x39\x22\x20\x63\x79\x3d\x22\x31\x30\x22\x20\x72\x3d\x22\x31\x2e\x36\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x32\x31\x20\x31\x36\x6c\x2d\x35\x2d\x35\x2d\x38\x20\x39\x22\x2f\x3e",
+	clock:
+		"\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x31\x32\x22\x20\x72\x3d\x22\x39\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x37\x76\x35\x6c\x33\x20\x32\x22\x2f\x3e",
+	pointer:
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x35\x20\x33\x6c\x31\x34\x20\x37\x2d\x36\x20\x32\x2d\x32\x20\x36\x7a\x22\x2f\x3e",
+	user: "\x3c\x63\x69\x72\x63\x6c\x65\x20\x63\x78\x3d\x22\x31\x32\x22\x20\x63\x79\x3d\x22\x38\x22\x20\x72\x3d\x22\x34\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x34\x20\x32\x31\x63\x30\x2d\x34\x20\x34\x2d\x37\x20\x38\x2d\x37\x73\x38\x20\x33\x20\x38\x20\x37\x22\x2f\x3e",
 	monitor:
-		'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-	shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+		"\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x31\x38\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x32\x22\x20\x72\x78\x3d\x22\x32\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x38\x20\x32\x30\x68\x38\x4d\x31\x32\x20\x31\x36\x76\x34\x22\x2f\x3e",
+	shield:
+		"\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x31\x32\x20\x33\x6c\x38\x20\x33\x76\x36\x63\x30\x20\x35\x2d\x33\x2e\x35\x20\x38\x2d\x38\x20\x39\x2d\x34\x2e\x35\x2d\x31\x2d\x38\x2d\x34\x2d\x38\x2d\x39\x56\x36\x7a\x22\x2f\x3e",
 	retro:
-		'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M12 15h5"/>',
+		"\x3c\x72\x65\x63\x74\x20\x78\x3d\x22\x33\x22\x20\x79\x3d\x22\x34\x22\x20\x77\x69\x64\x74\x68\x3d\x22\x31\x38\x22\x20\x68\x65\x69\x67\x68\x74\x3d\x22\x31\x36\x22\x20\x72\x78\x3d\x22\x31\x22\x2f\x3e\x3c\x70\x61\x74\x68\x20\x64\x3d\x22\x4d\x37\x20\x39\x6c\x33\x20\x33\x2d\x33\x20\x33\x4d\x31\x32\x20\x31\x35\x68\x35\x22\x2f\x3e",
 };
 const ic = (n) =>
 	`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ""}</svg>`;
 function fillIcons(root = document) {
-	for (const e of root.querySelectorAll("[data-ic]:not([data-done])")) {
+	for (const e of root.querySelectorAll(
+		"\x5b\x64\x61\x74\x61\x2d\x69\x63\x5d\x3a\x6e\x6f\x74\x28\x5b\x64\x61\x74\x61\x2d\x64\x6f\x6e\x65\x5d\x29",
+	)) {
 		e.innerHTML = ic(e.dataset.ic);
-		e.dataset.done = "1";
+		e.dataset.done = "\x31";
 	}
 }
 fillIcons();
 function iconEl(name) {
-	const i = el("i");
+	const i = el("\x69");
 	i.dataset.ic = name;
 	fillIcons(i.parentNode ?? i);
 	i.innerHTML = ic(name);
-	i.dataset.done = "1";
+	i.dataset.done = "\x31";
 	return i;
 }
 function applySprite() {
-	for (const n of document.querySelectorAll("[data-sprite]")) {
+	for (const n of document.querySelectorAll(
+		"\x5b\x64\x61\x74\x61\x2d\x73\x70\x72\x69\x74\x65\x5d",
+	)) {
 		if (state.sprite) {
 			let img = n.firstElementChild;
-			if (!img || img.tagName !== "IMG") {
+			if (!img || img.tagName !== "\x49\x4d\x47") {
 				n.textContent = "";
-				img = el("img");
+				img = el("\x69\x6d\x67");
 				img.alt = "";
 				img.onerror = () => (n.textContent = "");
 				n.append(img);
 			}
-			if (img.getAttribute("src") !== state.sprite) img.src = state.sprite;
+			if (img.getAttribute("\x73\x72\x63") !== state.sprite)
+				img.src = state.sprite;
 		} else n.textContent = "";
 	}
 }
@@ -135,100 +151,101 @@ const photo = (id, w) =>
 	`https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=${w}`;
 const walls = [
 	[
-		"aurora",
-		"Aurora",
-		"photo-1531366936337-7c912a4589a7",
-		"linear-gradient(160deg,#04141f,#0e5c4e 55%,#6d4fc2)",
+		"\x61\x75\x72\x6f\x72\x61",
+		"\x41\x75\x72\x6f\x72\x61",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x33\x31\x33\x36\x36\x39\x33\x36\x33\x33\x37\x2d\x37\x63\x39\x31\x32\x61\x34\x35\x38\x39\x61\x37",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x36\x30\x64\x65\x67\x2c\x23\x30\x34\x31\x34\x31\x66\x2c\x23\x30\x65\x35\x63\x34\x65\x20\x35\x35\x25\x2c\x23\x36\x64\x34\x66\x63\x32\x29",
 	],
 	[
-		"peaks",
-		"High peaks",
-		"photo-1506905925346-21bda4d32df4",
-		"linear-gradient(160deg,#0b1a33,#2b5b8c 60%,#9cc4e4)",
+		"\x70\x65\x61\x6b\x73",
+		"\x48\x69\x67\x68\x20\x70\x65\x61\x6b\x73",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x30\x36\x39\x30\x35\x39\x32\x35\x33\x34\x36\x2d\x32\x31\x62\x64\x61\x34\x64\x33\x32\x64\x66\x34",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x36\x30\x64\x65\x67\x2c\x23\x30\x62\x31\x61\x33\x33\x2c\x23\x32\x62\x35\x62\x38\x63\x20\x36\x30\x25\x2c\x23\x39\x63\x63\x34\x65\x34\x29",
 	],
 	[
-		"stars",
-		"Starry peaks",
-		"photo-1519681393784-d120267933ba",
-		"linear-gradient(180deg,#050a1c,#1b2a5c 70%,#3b4f8f)",
+		"\x73\x74\x61\x72\x73",
+		"\x53\x74\x61\x72\x72\x79\x20\x70\x65\x61\x6b\x73",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x31\x39\x36\x38\x31\x33\x39\x33\x37\x38\x34\x2d\x64\x31\x32\x30\x32\x36\x37\x39\x33\x33\x62\x61",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x30\x35\x30\x61\x31\x63\x2c\x23\x31\x62\x32\x61\x35\x63\x20\x37\x30\x25\x2c\x23\x33\x62\x34\x66\x38\x66\x29",
 	],
 	[
-		"forest",
-		"Misty forest",
-		"photo-1470071459604-3b5ec3a7fe05",
-		"linear-gradient(180deg,#14221c,#2f4d3f 60%,#7ea08f)",
+		"\x66\x6f\x72\x65\x73\x74",
+		"\x4d\x69\x73\x74\x79\x20\x66\x6f\x72\x65\x73\x74",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x34\x37\x30\x30\x37\x31\x34\x35\x39\x36\x30\x34\x2d\x33\x62\x35\x65\x63\x33\x61\x37\x66\x65\x30\x35",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x31\x34\x32\x32\x31\x63\x2c\x23\x32\x66\x34\x64\x33\x66\x20\x36\x30\x25\x2c\x23\x37\x65\x61\x30\x38\x66\x29",
 	],
 	[
-		"orbit",
-		"Earth from orbit",
-		"photo-1446776811953-b23d57bd21aa",
-		"linear-gradient(180deg,#000,#0a2a5e 70%,#2c6fb5)",
+		"\x6f\x72\x62\x69\x74",
+		"\x45\x61\x72\x74\x68\x20\x66\x72\x6f\x6d\x20\x6f\x72\x62\x69\x74",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x34\x34\x36\x37\x37\x36\x38\x31\x31\x39\x35\x33\x2d\x62\x32\x33\x64\x35\x37\x62\x64\x32\x31\x61\x61",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x30\x30\x30\x2c\x23\x30\x61\x32\x61\x35\x65\x20\x37\x30\x25\x2c\x23\x32\x63\x36\x66\x62\x35\x29",
 	],
 	[
-		"galaxy",
-		"Galaxy",
-		"photo-1534796636912-3b95b3ab5986",
-		"linear-gradient(160deg,#0a0618,#3a1c71 60%,#d76d77)",
+		"\x67\x61\x6c\x61\x78\x79",
+		"\x47\x61\x6c\x61\x78\x79",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x33\x34\x37\x39\x36\x36\x33\x36\x39\x31\x32\x2d\x33\x62\x39\x35\x62\x33\x61\x62\x35\x39\x38\x36",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x36\x30\x64\x65\x67\x2c\x23\x30\x61\x30\x36\x31\x38\x2c\x23\x33\x61\x31\x63\x37\x31\x20\x36\x30\x25\x2c\x23\x64\x37\x36\x64\x37\x37\x29",
 	],
 	[
-		"sunset",
-		"Ocean sunset",
-		"photo-1475924156734-496f6cac6ec1",
-		"linear-gradient(180deg,#2b1055,#c2527a 60%,#f5a65b)",
+		"\x73\x75\x6e\x73\x65\x74",
+		"\x4f\x63\x65\x61\x6e\x20\x73\x75\x6e\x73\x65\x74",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x34\x37\x35\x39\x32\x34\x31\x35\x36\x37\x33\x34\x2d\x34\x39\x36\x66\x36\x63\x61\x63\x36\x65\x63\x31",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x32\x62\x31\x30\x35\x35\x2c\x23\x63\x32\x35\x32\x37\x61\x20\x36\x30\x25\x2c\x23\x66\x35\x61\x36\x35\x62\x29",
 	],
 	[
-		"wave",
-		"Deep wave",
-		"photo-1518837695005-2083093ee35b",
-		"linear-gradient(180deg,#04252e,#0b6f7a 65%,#8ad5d0)",
+		"\x77\x61\x76\x65",
+		"\x44\x65\x65\x70\x20\x77\x61\x76\x65",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x31\x38\x38\x33\x37\x36\x39\x35\x30\x30\x35\x2d\x32\x30\x38\x33\x30\x39\x33\x65\x65\x33\x35\x62",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x30\x34\x32\x35\x32\x65\x2c\x23\x30\x62\x36\x66\x37\x61\x20\x36\x35\x25\x2c\x23\x38\x61\x64\x35\x64\x30\x29",
 	],
 	[
-		"milky",
-		"Milky way",
-		"photo-1507400492013-162706c8c05e",
-		"linear-gradient(180deg,#020512,#13224a 70%,#2d3a6d)",
+		"\x6d\x69\x6c\x6b\x79",
+		"\x4d\x69\x6c\x6b\x79\x20\x77\x61\x79",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x30\x37\x34\x30\x30\x34\x39\x32\x30\x31\x33\x2d\x31\x36\x32\x37\x30\x36\x63\x38\x63\x30\x35\x65",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x30\x32\x30\x35\x31\x32\x2c\x23\x31\x33\x32\x32\x34\x61\x20\x37\x30\x25\x2c\x23\x32\x64\x33\x61\x36\x64\x29",
 	],
 	[
-		"valley",
-		"Lake valley",
-		"photo-1501785888041-af3ef285b470",
-		"linear-gradient(180deg,#16314a,#3d7a8c 60%,#c9d8b6)",
+		"\x76\x61\x6c\x6c\x65\x79",
+		"\x4c\x61\x6b\x65\x20\x76\x61\x6c\x6c\x65\x79",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x30\x31\x37\x38\x35\x38\x38\x38\x30\x34\x31\x2d\x61\x66\x33\x65\x66\x32\x38\x35\x62\x34\x37\x30",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x31\x36\x33\x31\x34\x61\x2c\x23\x33\x64\x37\x61\x38\x63\x20\x36\x30\x25\x2c\x23\x63\x39\x64\x38\x62\x36\x29",
 	],
 	[
-		"alpine",
-		"Alpine lake",
-		"photo-1493246507139-91e8fad9978e",
-		"linear-gradient(180deg,#0d2a3f,#2d6f93 60%,#b9d8e8)",
+		"\x61\x6c\x70\x69\x6e\x65",
+		"\x41\x6c\x70\x69\x6e\x65\x20\x6c\x61\x6b\x65",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x34\x39\x33\x32\x34\x36\x35\x30\x37\x31\x33\x39\x2d\x39\x31\x65\x38\x66\x61\x64\x39\x39\x37\x38\x65",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x30\x64\x32\x61\x33\x66\x2c\x23\x32\x64\x36\x66\x39\x33\x20\x36\x30\x25\x2c\x23\x62\x39\x64\x38\x65\x38\x29",
 	],
 	[
-		"city",
-		"City night",
-		"photo-1519501025264-65ba15a82390",
-		"linear-gradient(180deg,#07061a,#2a1850 65%,#e0457b)",
+		"\x63\x69\x74\x79",
+		"\x43\x69\x74\x79\x20\x6e\x69\x67\x68\x74",
+		"\x70\x68\x6f\x74\x6f\x2d\x31\x35\x31\x39\x35\x30\x31\x30\x32\x35\x32\x36\x34\x2d\x36\x35\x62\x61\x31\x35\x61\x38\x32\x33\x39\x30",
+		"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x38\x30\x64\x65\x67\x2c\x23\x30\x37\x30\x36\x31\x61\x2c\x23\x32\x61\x31\x38\x35\x30\x20\x36\x35\x25\x2c\x23\x65\x30\x34\x35\x37\x62\x29",
 	],
 ];
-const GRAD_INK = "linear-gradient(160deg,#05070d,#141b33)";
+const GRAD_INK =
+	"\x6c\x69\x6e\x65\x61\x72\x2d\x67\x72\x61\x64\x69\x65\x6e\x74\x28\x31\x36\x30\x64\x65\x67\x2c\x23\x30\x35\x30\x37\x30\x64\x2c\x23\x31\x34\x31\x62\x33\x33\x29";
 function wallInfo(w, width = 2200, urlOverride) {
-	if (w === "url")
+	if (w === "\x75\x72\x6c")
 		return {
 			src: urlOverride ?? state.wallurl,
 			fb: GRAD_INK,
-			name: "Your link",
-			credit: "your image",
+			name: "\x59\x6f\x75\x72\x20\x6c\x69\x6e\x6b",
+			credit: "\x79\x6f\x75\x72\x20\x69\x6d\x61\x67\x65",
 		};
-	if (w === "file")
+	if (w === "\x66\x69\x6c\x65")
 		return {
-			src: store.get("wallfile", ""),
+			src: store.get("\x77\x61\x6c\x6c\x66\x69\x6c\x65", ""),
 			fb: GRAD_INK,
-			name: "Your upload",
-			credit: "your image",
+			name: "\x59\x6f\x75\x72\x20\x75\x70\x6c\x6f\x61\x64",
+			credit: "\x79\x6f\x75\x72\x20\x69\x6d\x61\x67\x65",
 		};
 	const h = walls.find((x) => x[0] === w) || walls[0];
 	return {
 		src: photo(h[2], width),
 		fb: h[3],
 		name: h[1],
-		credit: "photo · unsplash",
+		credit: "\x70\x68\x6f\x74\x6f\x20\xb7\x20\x75\x6e\x73\x70\x6c\x61\x73\x68",
 	};
 }
 function paintWall(node, src, fb, cb) {
@@ -245,21 +262,21 @@ function paintWall(node, src, fb, cb) {
 }
 const DEFAULTS = {
 	name: "",
-	shell: "classic",
-	wall: "aurora",
+	shell: "\x63\x6c\x61\x73\x73\x69\x63",
+	wall: "\x61\x75\x72\x6f\x72\x61",
 	wallurl: "",
-	accent: "#7aa7ff",
-	mode: "dark",
-	look: "glass",
-	clock: "24",
-	icons: "md",
-	cursor: "default",
-	badge: "SAY HI",
+	accent: "\x23\x37\x61\x61\x37\x66\x66",
+	mode: "\x64\x61\x72\x6b",
+	look: "\x67\x6c\x61\x73\x73",
+	clock: "\x32\x34",
+	icons: "\x6d\x64",
+	cursor: "\x64\x65\x66\x61\x75\x6c\x74",
+	badge: "\x53\x41\x59\x20\x48\x49",
 	sprite: "",
 };
 let state = { ...DEFAULTS };
 try {
-	Object.assign(state, JSON.parse(store.get("jv", "{}")));
+	Object.assign(state, JSON.parse(store.get("\x6a\x76", "\x7b\x7d")));
 } catch {}
 const undoStack = [];
 function set(patch, opts = {}) {
@@ -268,133 +285,135 @@ function set(patch, opts = {}) {
 		if (undoStack.length > 40) undoStack.shift();
 	}
 	Object.assign(state, patch);
-	store.set("jv", JSON.stringify(state));
+	store.set("\x6a\x76", JSON.stringify(state));
 	applyState();
 }
 function undo() {
 	const prev = undoStack.pop();
 	if (!prev) return;
 	state = prev;
-	store.set("jv", JSON.stringify(state));
+	store.set("\x6a\x76", JSON.stringify(state));
 	applyState();
 }
 const THEME_KEYS = [
-	"shell",
-	"wall",
-	"wallurl",
-	"accent",
-	"mode",
-	"look",
-	"clock",
-	"icons",
-	"cursor",
+	"\x73\x68\x65\x6c\x6c",
+	"\x77\x61\x6c\x6c",
+	"\x77\x61\x6c\x6c\x75\x72\x6c",
+	"\x61\x63\x63\x65\x6e\x74",
+	"\x6d\x6f\x64\x65",
+	"\x6c\x6f\x6f\x6b",
+	"\x63\x6c\x6f\x63\x6b",
+	"\x69\x63\x6f\x6e\x73",
+	"\x63\x75\x72\x73\x6f\x72",
 ];
 const themes = [
 	{
-		name: "Aurora Glass",
-		desc: "Tiled windows under green aurora, frosted panels.",
+		name: "\x41\x75\x72\x6f\x72\x61\x20\x47\x6c\x61\x73\x73",
+		desc: "\x54\x69\x6c\x65\x64\x20\x77\x69\x6e\x64\x6f\x77\x73\x20\x75\x6e\x64\x65\x72\x20\x67\x72\x65\x65\x6e\x20\x61\x75\x72\x6f\x72\x61\x2c\x20\x66\x72\x6f\x73\x74\x65\x64\x20\x70\x61\x6e\x65\x6c\x73\x2e",
 		patch: {
-			shell: "fluid",
-			wall: "aurora",
-			accent: "#34d399",
-			mode: "dark",
-			look: "glass",
+			shell: "\x66\x6c\x75\x69\x64",
+			wall: "\x61\x75\x72\x6f\x72\x61",
+			accent: "\x23\x33\x34\x64\x33\x39\x39",
+			mode: "\x64\x61\x72\x6b",
+			look: "\x67\x6c\x61\x73\x73",
 		},
 	},
 	{
-		name: "Frosted Peaks",
-		desc: "Classic floating windows over cold blue mountains.",
+		name: "\x46\x72\x6f\x73\x74\x65\x64\x20\x50\x65\x61\x6b\x73",
+		desc: "\x43\x6c\x61\x73\x73\x69\x63\x20\x66\x6c\x6f\x61\x74\x69\x6e\x67\x20\x77\x69\x6e\x64\x6f\x77\x73\x20\x6f\x76\x65\x72\x20\x63\x6f\x6c\x64\x20\x62\x6c\x75\x65\x20\x6d\x6f\x75\x6e\x74\x61\x69\x6e\x73\x2e",
 		patch: {
-			shell: "classic",
-			wall: "peaks",
-			accent: "#7aa7ff",
-			mode: "dark",
-			look: "glass",
+			shell: "\x63\x6c\x61\x73\x73\x69\x63",
+			wall: "\x70\x65\x61\x6b\x73",
+			accent: "\x23\x37\x61\x61\x37\x66\x66",
+			mode: "\x64\x61\x72\x6b",
+			look: "\x67\x6c\x61\x73\x73",
 		},
 	},
 	{
-		name: "Midnight Orbit",
-		desc: "Tiled layout, earth from orbit, a quiet blue accent.",
+		name: "\x4d\x69\x64\x6e\x69\x67\x68\x74\x20\x4f\x72\x62\x69\x74",
+		desc: "\x54\x69\x6c\x65\x64\x20\x6c\x61\x79\x6f\x75\x74\x2c\x20\x65\x61\x72\x74\x68\x20\x66\x72\x6f\x6d\x20\x6f\x72\x62\x69\x74\x2c\x20\x61\x20\x71\x75\x69\x65\x74\x20\x62\x6c\x75\x65\x20\x61\x63\x63\x65\x6e\x74\x2e",
 		patch: {
-			shell: "fluid",
-			wall: "orbit",
-			accent: "#60a5fa",
-			mode: "dark",
-			look: "glass",
+			shell: "\x66\x6c\x75\x69\x64",
+			wall: "\x6f\x72\x62\x69\x74",
+			accent: "\x23\x36\x30\x61\x35\x66\x61",
+			mode: "\x64\x61\x72\x6b",
+			look: "\x67\x6c\x61\x73\x73",
 		},
 	},
 	{
-		name: "Rose Dusk",
-		desc: "Warm sunset, rose accent, soft floating glass.",
+		name: "\x52\x6f\x73\x65\x20\x44\x75\x73\x6b",
+		desc: "\x57\x61\x72\x6d\x20\x73\x75\x6e\x73\x65\x74\x2c\x20\x72\x6f\x73\x65\x20\x61\x63\x63\x65\x6e\x74\x2c\x20\x73\x6f\x66\x74\x20\x66\x6c\x6f\x61\x74\x69\x6e\x67\x20\x67\x6c\x61\x73\x73\x2e",
 		patch: {
-			shell: "classic",
-			wall: "sunset",
-			accent: "#f472b6",
-			mode: "dark",
-			look: "glass",
+			shell: "\x63\x6c\x61\x73\x73\x69\x63",
+			wall: "\x73\x75\x6e\x73\x65\x74",
+			accent: "\x23\x66\x34\x37\x32\x62\x36",
+			mode: "\x64\x61\x72\x6b",
+			look: "\x67\x6c\x61\x73\x73",
 		},
 	},
 	{
-		name: "Neon Alley",
-		desc: "Tiled panels with a purple city night behind them.",
+		name: "\x4e\x65\x6f\x6e\x20\x41\x6c\x6c\x65\x79",
+		desc: "\x54\x69\x6c\x65\x64\x20\x70\x61\x6e\x65\x6c\x73\x20\x77\x69\x74\x68\x20\x61\x20\x70\x75\x72\x70\x6c\x65\x20\x63\x69\x74\x79\x20\x6e\x69\x67\x68\x74\x20\x62\x65\x68\x69\x6e\x64\x20\x74\x68\x65\x6d\x2e",
 		patch: {
-			shell: "fluid",
-			wall: "city",
-			accent: "#c084fc",
-			mode: "dark",
-			look: "glass",
+			shell: "\x66\x6c\x75\x69\x64",
+			wall: "\x63\x69\x74\x79",
+			accent: "\x23\x63\x30\x38\x34\x66\x63",
+			mode: "\x64\x61\x72\x6b",
+			look: "\x67\x6c\x61\x73\x73",
 		},
 	},
 	{
-		name: "Paper Light",
-		desc: "Bright and solid. A lake valley in daylight.",
+		name: "\x50\x61\x70\x65\x72\x20\x4c\x69\x67\x68\x74",
+		desc: "\x42\x72\x69\x67\x68\x74\x20\x61\x6e\x64\x20\x73\x6f\x6c\x69\x64\x2e\x20\x41\x20\x6c\x61\x6b\x65\x20\x76\x61\x6c\x6c\x65\x79\x20\x69\x6e\x20\x64\x61\x79\x6c\x69\x67\x68\x74\x2e",
 		patch: {
-			shell: "classic",
-			wall: "valley",
-			accent: "#2563eb",
-			mode: "light",
-			look: "solid",
+			shell: "\x63\x6c\x61\x73\x73\x69\x63",
+			wall: "\x76\x61\x6c\x6c\x65\x79",
+			accent: "\x23\x32\x35\x36\x33\x65\x62",
+			mode: "\x6c\x69\x67\x68\x74",
+			look: "\x73\x6f\x6c\x69\x64",
 		},
 	},
 	{
-		name: "Deep Sea",
-		desc: "Teal wave, mint accent, floating windows.",
+		name: "\x44\x65\x65\x70\x20\x53\x65\x61",
+		desc: "\x54\x65\x61\x6c\x20\x77\x61\x76\x65\x2c\x20\x6d\x69\x6e\x74\x20\x61\x63\x63\x65\x6e\x74\x2c\x20\x66\x6c\x6f\x61\x74\x69\x6e\x67\x20\x77\x69\x6e\x64\x6f\x77\x73\x2e",
 		patch: {
-			shell: "classic",
-			wall: "wave",
-			accent: "#34d399",
-			mode: "dark",
-			look: "glass",
+			shell: "\x63\x6c\x61\x73\x73\x69\x63",
+			wall: "\x77\x61\x76\x65",
+			accent: "\x23\x33\x34\x64\x33\x39\x39",
+			mode: "\x64\x61\x72\x6b",
+			look: "\x67\x6c\x61\x73\x73",
 		},
 	},
 	{
-		name: "Green Terminal",
-		desc: "Browser only, in a hard-edged retro skin.",
+		name: "\x47\x72\x65\x65\x6e\x20\x54\x65\x72\x6d\x69\x6e\x61\x6c",
+		desc: "\x42\x72\x6f\x77\x73\x65\x72\x20\x6f\x6e\x6c\x79\x2c\x20\x69\x6e\x20\x61\x20\x68\x61\x72\x64\x2d\x65\x64\x67\x65\x64\x20\x72\x65\x74\x72\x6f\x20\x73\x6b\x69\x6e\x2e",
 		patch: {
-			shell: "retro",
-			wall: "stars",
-			accent: "#34d399",
-			mode: "dark",
-			look: "solid",
+			shell: "\x72\x65\x74\x72\x6f",
+			wall: "\x73\x74\x61\x72\x73",
+			accent: "\x23\x33\x34\x64\x33\x39\x39",
+			mode: "\x64\x61\x72\x6b",
+			look: "\x73\x6f\x6c\x69\x64",
 		},
 	},
 ];
 const SHELL_NAMES = {
-	fluid: "FLUID",
-	classic: "CLASSIC",
-	basic: "BASIC",
-	retro: "RETRO",
+	fluid: "\x46\x4c\x55\x49\x44",
+	classic: "\x43\x4c\x41\x53\x53\x49\x43",
+	basic: "\x42\x41\x53\x49\x43",
+	retro: "\x52\x45\x54\x52\x4f",
 };
 const tagFor = (p) =>
 	({
-		fluid: "FLUID · TILED",
-		classic: "CLASSIC",
-		basic: "BASIC",
-		retro: "RETRO",
-	})[p.shell] || "CLASSIC";
+		fluid: "\x46\x4c\x55\x49\x44\x20\xb7\x20\x54\x49\x4c\x45\x44",
+		classic: "\x43\x4c\x41\x53\x53\x49\x43",
+		basic: "\x42\x41\x53\x49\x43",
+		retro: "\x52\x45\x54\x52\x4f",
+	})[p.shell] || "\x43\x4c\x41\x53\x53\x49\x43";
 function savedThemes() {
 	try {
-		return JSON.parse(store.get("jv-saved", "[]"));
+		return JSON.parse(
+			store.get("\x6a\x76\x2d\x73\x61\x76\x65\x64", "\x5b\x5d"),
+		);
 	} catch {
 		return [];
 	}
@@ -404,71 +423,88 @@ const pick = (obj, keys) =>
 	Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
 const themeMatches = (p) => Object.keys(p).every((k) => state[k] === p[k]);
 const visits = (() => {
-	const n = (parseInt(store.get("visits", "0"), 10) || 0) + 1;
-	store.set("visits", String(n));
+	const n =
+		(parseInt(store.get("\x76\x69\x73\x69\x74\x73", "\x30"), 10) || 0) + 1;
+	store.set("\x76\x69\x73\x69\x74\x73", String(n));
 	return n;
 })();
-const pad2 = (n) => String(n).padStart(2, "0");
+const pad2 = (n) => String(n).padStart(2, "\x30");
 function tick() {
 	const d = new Date();
-	const h24 = state.clock === "24";
+	const h24 = state.clock === "\x32\x34";
 	let big = d
 		.toLocaleTimeString([], {
-			hour: "2-digit",
-			minute: "2-digit",
+			hour: "\x32\x2d\x64\x69\x67\x69\x74",
+			minute: "\x32\x2d\x64\x69\x67\x69\x74",
 			hour12: !h24,
 		})
 		.replace(/\s?[AP]M$/i, "");
 	if (!h24) big = big.replace(/^0/, "");
-	for (const n of document.querySelectorAll(".time")) n.textContent = big;
+	for (const n of document.querySelectorAll("\x2e\x74\x69\x6d\x65"))
+		n.textContent = big;
 	const iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-	const wd = d.toLocaleDateString("en", { weekday: "short" }).toUpperCase();
+	const wd = d
+		.toLocaleDateString("\x65\x6e", { weekday: "\x73\x68\x6f\x72\x74" })
+		.toUpperCase();
 	for (const [a, b] of [
-		["lnum", "lday"],
-		["dnum", "dday"],
+		["\x6c\x6e\x75\x6d", "\x6c\x64\x61\x79"],
+		["\x64\x6e\x75\x6d", "\x64\x64\x61\x79"],
 	]) {
 		$(a).textContent = iso;
 		$(b).textContent = wd;
 	}
-	for (const n of document.querySelectorAll(".pvd")) n.textContent = iso;
-	for (const n of document.querySelectorAll(".pvw")) n.textContent = wd;
-	$("ntdate").textContent =
+	for (const n of document.querySelectorAll("\x2e\x70\x76\x64"))
+		n.textContent = iso;
+	for (const n of document.querySelectorAll("\x2e\x70\x76\x77"))
+		n.textContent = wd;
+	$("\x6e\x74\x64\x61\x74\x65").textContent =
 		`${wd} ${d.getDate()} ${d.toLocaleDateString("en", { month: "short" }).toUpperCase()}`;
-	$("tray-time").textContent = d.toLocaleTimeString([], {
-		hour: "numeric",
-		minute: "2-digit",
-		hour12: !h24,
-	});
-	$("tray-date").textContent = d.toLocaleDateString();
+	$("\x74\x72\x61\x79\x2d\x74\x69\x6d\x65").textContent = d.toLocaleTimeString(
+		[],
+		{
+			hour: "\x6e\x75\x6d\x65\x72\x69\x63",
+			minute: "\x32\x2d\x64\x69\x67\x69\x74",
+			hour12: !h24,
+		},
+	);
+	$("\x74\x72\x61\x79\x2d\x64\x61\x74\x65").textContent =
+		d.toLocaleDateString();
 }
 setInterval(tick, 1e3);
 const quotes = [
-	"you showed up. that counts.",
-	"small steps still move you forward.",
-	"quiet days build loud things.",
-	"wander anywhere, return whenever.",
-	"one tab at a time.",
+	"\x79\x6f\x75\x20\x73\x68\x6f\x77\x65\x64\x20\x75\x70\x2e\x20\x74\x68\x61\x74\x20\x63\x6f\x75\x6e\x74\x73\x2e",
+	"\x73\x6d\x61\x6c\x6c\x20\x73\x74\x65\x70\x73\x20\x73\x74\x69\x6c\x6c\x20\x6d\x6f\x76\x65\x20\x79\x6f\x75\x20\x66\x6f\x72\x77\x61\x72\x64\x2e",
+	"\x71\x75\x69\x65\x74\x20\x64\x61\x79\x73\x20\x62\x75\x69\x6c\x64\x20\x6c\x6f\x75\x64\x20\x74\x68\x69\x6e\x67\x73\x2e",
+	"\x77\x61\x6e\x64\x65\x72\x20\x61\x6e\x79\x77\x68\x65\x72\x65\x2c\x20\x72\x65\x74\x75\x72\x6e\x20\x77\x68\x65\x6e\x65\x76\x65\x72\x2e",
+	"\x6f\x6e\x65\x20\x74\x61\x62\x20\x61\x74\x20\x61\x20\x74\x69\x6d\x65\x2e",
 ];
-$("quote").textContent = `“${quotes[new Date().getDate() % quotes.length]}”`;
-$("tagline").innerHTML = "";
+$("\x71\x75\x6f\x74\x65").textContent =
+	`“${quotes[new Date().getDate() % quotes.length]}”`;
+$("\x74\x61\x67\x6c\x69\x6e\x65").innerHTML = "";
 {
-	const b = el("b", null, `VISIT ${pad2(visits)}`);
-	$("tagline").append(b, document.createTextNode(" · Free. Take your time."));
+	const b = el("\x62", null, `VISIT ${pad2(visits)}`);
+	$("\x74\x61\x67\x6c\x69\x6e\x65").append(
+		b,
+		document.createTextNode(
+			"\x20\xb7\x20\x46\x72\x65\x65\x2e\x20\x54\x61\x6b\x65\x20\x79\x6f\x75\x72\x20\x74\x69\x6d\x65\x2e",
+		),
+	);
 }
-$("ntvisit").textContent = `VISIT ${pad2(visits)}`;
+$("\x6e\x74\x76\x69\x73\x69\x74").textContent = `VISIT ${pad2(visits)}`;
 navigator.getBattery?.().then((b) => {
 	const upd = () => {
-		$("bat").hidden = false;
-		$("batpct").textContent = Math.round(b.level * 100) + "%";
+		$("\x62\x61\x74").hidden = false;
+		$("\x62\x61\x74\x70\x63\x74").textContent =
+			Math.round(b.level * 100) + "\x25";
 	};
 	upd();
-	b.addEventListener("levelchange", upd);
+	b.addEventListener("\x6c\x65\x76\x65\x6c\x63\x68\x61\x6e\x67\x65", upd);
 });
 function toast(msg) {
-	const t = $("toast");
+	const t = $("\x74\x6f\x61\x73\x74");
 	t.textContent = msg;
 	t.hidden = false;
-	t.style.animation = "none";
+	t.style.animation = "\x6e\x6f\x6e\x65";
 	void t.offsetWidth;
 	t.style.animation = "";
 	clearTimeout(toast.t);
@@ -477,60 +513,100 @@ function toast(msg) {
 let curWallCss = GRAD_INK;
 let lastTiled = false;
 function pvHTML() {
-	return '<div class="pvbar"><i></i><i></i><i></i><b>YOUR JARVIS · LIVE</b><em class="pvtag"></em></div><div class="pvscreen"><div class="pvclock time"></div><div class="pvdate"><span class="pvd"></span><span class="black pvw"></span></div><div class="pvsprite" data-sprite></div><div class="pvnotif"><b>Make it yours</b>Pick a wallpaper, a colour and a layout.</div><div class="pvwin a"></div><div class="pvwin b"></div><div class="pvdock"><i></i><i></i><i></i><i></i><i></i></div></div>';
+	return "\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x62\x61\x72\x22\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x62\x3e\x59\x4f\x55\x52\x20\x4a\x41\x52\x56\x49\x53\x20\xb7\x20\x4c\x49\x56\x45\x3c\x2f\x62\x3e\x3c\x65\x6d\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x74\x61\x67\x22\x3e\x3c\x2f\x65\x6d\x3e\x3c\x2f\x64\x69\x76\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x73\x63\x72\x65\x65\x6e\x22\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x63\x6c\x6f\x63\x6b\x20\x74\x69\x6d\x65\x22\x3e\x3c\x2f\x64\x69\x76\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x64\x61\x74\x65\x22\x3e\x3c\x73\x70\x61\x6e\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x64\x22\x3e\x3c\x2f\x73\x70\x61\x6e\x3e\x3c\x73\x70\x61\x6e\x20\x63\x6c\x61\x73\x73\x3d\x22\x62\x6c\x61\x63\x6b\x20\x70\x76\x77\x22\x3e\x3c\x2f\x73\x70\x61\x6e\x3e\x3c\x2f\x64\x69\x76\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x73\x70\x72\x69\x74\x65\x22\x20\x64\x61\x74\x61\x2d\x73\x70\x72\x69\x74\x65\x3e\x3c\x2f\x64\x69\x76\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x6e\x6f\x74\x69\x66\x22\x3e\x3c\x62\x3e\x4d\x61\x6b\x65\x20\x69\x74\x20\x79\x6f\x75\x72\x73\x3c\x2f\x62\x3e\x50\x69\x63\x6b\x20\x61\x20\x77\x61\x6c\x6c\x70\x61\x70\x65\x72\x2c\x20\x61\x20\x63\x6f\x6c\x6f\x75\x72\x20\x61\x6e\x64\x20\x61\x20\x6c\x61\x79\x6f\x75\x74\x2e\x3c\x2f\x64\x69\x76\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x77\x69\x6e\x20\x61\x22\x3e\x3c\x2f\x64\x69\x76\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x77\x69\x6e\x20\x62\x22\x3e\x3c\x2f\x64\x69\x76\x3e\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x70\x76\x64\x6f\x63\x6b\x22\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x69\x3e\x3c\x2f\x69\x3e\x3c\x2f\x64\x69\x76\x3e\x3c\x2f\x64\x69\x76\x3e";
 }
-for (const pv of document.querySelectorAll("[data-pv]"))
+for (const pv of document.querySelectorAll(
+	"\x5b\x64\x61\x74\x61\x2d\x70\x76\x5d",
+))
 	pv.innerHTML = pvHTML();
-const accentSizes = { sm: "20px", md: "24px", lg: "30px" };
+const accentSizes = {
+	sm: "\x32\x30\x70\x78",
+	md: "\x32\x34\x70\x78",
+	lg: "\x33\x30\x70\x78",
+};
 function applyState() {
 	const b = document.body;
-	const basic = state.shell === "basic" || state.shell === "retro";
-	b.classList.toggle("light", state.mode === "light");
-	b.classList.toggle("look-solid", state.look === "solid");
-	b.classList.toggle("basic", basic);
-	b.classList.toggle("retro", state.shell === "retro");
-	b.classList.toggle("tiled", state.shell === "fluid");
+	const basic =
+		state.shell === "\x62\x61\x73\x69\x63" ||
+		state.shell === "\x72\x65\x74\x72\x6f";
+	b.classList.toggle(
+		"\x6c\x69\x67\x68\x74",
+		state.mode === "\x6c\x69\x67\x68\x74",
+	);
+	b.classList.toggle(
+		"\x6c\x6f\x6f\x6b\x2d\x73\x6f\x6c\x69\x64",
+		state.look === "\x73\x6f\x6c\x69\x64",
+	);
+	b.classList.toggle("\x62\x61\x73\x69\x63", basic);
+	b.classList.toggle(
+		"\x72\x65\x74\x72\x6f",
+		state.shell === "\x72\x65\x74\x72\x6f",
+	);
+	b.classList.toggle(
+		"\x74\x69\x6c\x65\x64",
+		state.shell === "\x66\x6c\x75\x69\x64",
+	);
 	const root = document.documentElement.style;
-	root.setProperty("--accent", state.accent);
-	root.setProperty("--ic", accentSizes[state.icons] || "24px");
-	b.style.cursor = state.cursor === "default" ? "" : state.cursor;
+	root.setProperty("\x2d\x2d\x61\x63\x63\x65\x6e\x74", state.accent);
+	root.setProperty(
+		"\x2d\x2d\x69\x63",
+		accentSizes[state.icons] || "\x32\x34\x70\x78",
+	);
+	b.style.cursor =
+		state.cursor === "\x64\x65\x66\x61\x75\x6c\x74" ? "" : state.cursor;
 	const w = wallInfo(state.wall);
-	paintWall($("wall"), w.src, w.fb, (v) => {
+	paintWall($("\x77\x61\x6c\x6c"), w.src, w.fb, (v) => {
 		curWallCss = v;
-		root.setProperty("--wallimg", v);
-		for (const s of document.querySelectorAll(".pvscreen"))
+		root.setProperty("\x2d\x2d\x77\x61\x6c\x6c\x69\x6d\x67", v);
+		for (const s of document.querySelectorAll(
+			"\x2e\x70\x76\x73\x63\x72\x65\x65\x6e",
+		))
 			s.style.backgroundImage = v;
 	});
-	$("nowshow").innerHTML = "";
-	$("nowshow").append(
-		document.createTextNode("NOW SHOWING "),
-		el("em", null, w.name),
-		document.createTextNode(" " + w.credit),
+	$("\x6e\x6f\x77\x73\x68\x6f\x77").innerHTML = "";
+	$("\x6e\x6f\x77\x73\x68\x6f\x77").append(
+		document.createTextNode("\x4e\x4f\x57\x20\x53\x48\x4f\x57\x49\x4e\x47\x20"),
+		el("\x65\x6d", null, w.name),
+		document.createTextNode("\x20" + w.credit),
 	);
-	$("modepill").textContent = `${SHELL_NAMES[state.shell] || "CLASSIC"} MODE`;
-	$("badge").textContent = state.badge || "SAY HI";
-	for (const pv of document.querySelectorAll("[data-pv]")) {
-		pv.classList.toggle("tiled", state.shell === "fluid");
-		pv.classList.toggle("sample", samplePv);
-		pv.classList.toggle("pvlight", state.mode === "light");
-		pv.querySelector(".pvtag").textContent =
+	$("\x6d\x6f\x64\x65\x70\x69\x6c\x6c").textContent =
+		`${SHELL_NAMES[state.shell] || "CLASSIC"} MODE`;
+	$("\x62\x61\x64\x67\x65").textContent =
+		state.badge || "\x53\x41\x59\x20\x48\x49";
+	for (const pv of document.querySelectorAll(
+		"\x5b\x64\x61\x74\x61\x2d\x70\x76\x5d",
+	)) {
+		pv.classList.toggle(
+			"\x74\x69\x6c\x65\x64",
+			state.shell === "\x66\x6c\x75\x69\x64",
+		);
+		pv.classList.toggle("\x73\x61\x6d\x70\x6c\x65", samplePv);
+		pv.classList.toggle(
+			"\x70\x76\x6c\x69\x67\x68\x74",
+			state.mode === "\x6c\x69\x67\x68\x74",
+		);
+		pv.querySelector("\x2e\x70\x76\x74\x61\x67").textContent =
 			`${state.look === "solid" ? "Solid" : "Glass"} · ${state.mode === "light" ? "Light" : "Dark"}`;
-		pv.querySelector(".pvscreen").style.backgroundImage = curWallCss;
+		pv.querySelector(
+			"\x2e\x70\x76\x73\x63\x72\x65\x65\x6e",
+		).style.backgroundImage = curWallCss;
 	}
-	$("pvmode").lastElementChild.textContent =
-		state.mode === "light" ? "Dark" : "Light";
-	$("pvmode").firstElementChild.innerHTML = ic(
-		state.mode === "light" ? "moon" : "sun",
+	$("\x70\x76\x6d\x6f\x64\x65").lastElementChild.textContent =
+		state.mode === "\x6c\x69\x67\x68\x74"
+			? "\x44\x61\x72\x6b"
+			: "\x4c\x69\x67\x68\x74";
+	$("\x70\x76\x6d\x6f\x64\x65").firstElementChild.innerHTML = ic(
+		state.mode === "\x6c\x69\x67\x68\x74" ? "\x6d\x6f\x6f\x6e" : "\x73\x75\x6e",
 	);
 	applySprite();
-	$("spritebox").hidden = !state.sprite;
+	$("\x73\x70\x72\x69\x74\x65\x62\x6f\x78").hidden = !state.sprite;
 	tick();
-	if (lastTiled && state.shell !== "fluid")
-		for (const x of document.querySelectorAll(".window"))
+	if (lastTiled && state.shell !== "\x66\x6c\x75\x69\x64")
+		for (const x of document.querySelectorAll("\x2e\x77\x69\x6e\x64\x6f\x77"))
 			delete x.dataset.placed;
-	lastTiled = state.shell === "fluid";
-	if (!$("desk").hidden) {
-		if (basic) showWin("browser");
+	lastTiled = state.shell === "\x66\x6c\x75\x69\x64";
+	if (!$("\x64\x65\x73\x6b").hidden) {
+		if (basic) showWin("\x62\x72\x6f\x77\x73\x65\x72");
 		tile();
 	}
 	renderAllCz();
@@ -539,255 +615,344 @@ function applyState() {
 let samplePv = false;
 const czList = [];
 const CZ_PANES = [
-	["themes", "Themes", "spark"],
-	["tiling", "Tiling", "layout"],
-	["look", "Look", "drop"],
-	["icons", "Icons", "grid"],
-	["colour", "Colour", "palette"],
-	["walls", "Walls", "image"],
-	["clock", "Clock", "clock"],
-	["cursor", "Cursor", "pointer"],
+	[
+		"\x74\x68\x65\x6d\x65\x73",
+		"\x54\x68\x65\x6d\x65\x73",
+		"\x73\x70\x61\x72\x6b",
+	],
+	[
+		"\x74\x69\x6c\x69\x6e\x67",
+		"\x54\x69\x6c\x69\x6e\x67",
+		"\x6c\x61\x79\x6f\x75\x74",
+	],
+	["\x6c\x6f\x6f\x6b", "\x4c\x6f\x6f\x6b", "\x64\x72\x6f\x70"],
+	["\x69\x63\x6f\x6e\x73", "\x49\x63\x6f\x6e\x73", "\x67\x72\x69\x64"],
+	[
+		"\x63\x6f\x6c\x6f\x75\x72",
+		"\x43\x6f\x6c\x6f\x75\x72",
+		"\x70\x61\x6c\x65\x74\x74\x65",
+	],
+	["\x77\x61\x6c\x6c\x73", "\x57\x61\x6c\x6c\x73", "\x69\x6d\x61\x67\x65"],
+	["\x63\x6c\x6f\x63\x6b", "\x43\x6c\x6f\x63\x6b", "\x63\x6c\x6f\x63\x6b"],
+	[
+		"\x63\x75\x72\x73\x6f\x72",
+		"\x43\x75\x72\x73\x6f\x72",
+		"\x70\x6f\x69\x6e\x74\x65\x72",
+	],
 ];
 const CZ_EXTRA = [
-	["cloak", "Cloak", "shield"],
-	["account", "Account", "user"],
+	["\x63\x6c\x6f\x61\x6b", "\x43\x6c\x6f\x61\x6b", "\x73\x68\x69\x65\x6c\x64"],
+	[
+		"\x61\x63\x63\x6f\x75\x6e\x74",
+		"\x41\x63\x63\x6f\x75\x6e\x74",
+		"\x75\x73\x65\x72",
+	],
 ];
 const SHELLS = [
 	[
-		"fluid",
-		"Fluid desktop",
-		"Auto-tiling windows, frosted panels and live themes.",
-		"drop",
+		"\x66\x6c\x75\x69\x64",
+		"\x46\x6c\x75\x69\x64\x20\x64\x65\x73\x6b\x74\x6f\x70",
+		"\x41\x75\x74\x6f\x2d\x74\x69\x6c\x69\x6e\x67\x20\x77\x69\x6e\x64\x6f\x77\x73\x2c\x20\x66\x72\x6f\x73\x74\x65\x64\x20\x70\x61\x6e\x65\x6c\x73\x20\x61\x6e\x64\x20\x6c\x69\x76\x65\x20\x74\x68\x65\x6d\x65\x73\x2e",
+		"\x64\x72\x6f\x70",
 		true,
 	],
 	[
-		"classic",
-		"Classic desktop",
-		"Traditional floating windows, taskbar and widgets.",
-		"monitor",
+		"\x63\x6c\x61\x73\x73\x69\x63",
+		"\x43\x6c\x61\x73\x73\x69\x63\x20\x64\x65\x73\x6b\x74\x6f\x70",
+		"\x54\x72\x61\x64\x69\x74\x69\x6f\x6e\x61\x6c\x20\x66\x6c\x6f\x61\x74\x69\x6e\x67\x20\x77\x69\x6e\x64\x6f\x77\x73\x2c\x20\x74\x61\x73\x6b\x62\x61\x72\x20\x61\x6e\x64\x20\x77\x69\x64\x67\x65\x74\x73\x2e",
+		"\x6d\x6f\x6e\x69\x74\x6f\x72",
 	],
-	["basic", "Basic", "Just the browser, clean and quick.", "globe"],
-	["retro", "Basic, retro", "Just the browser, with a retro look.", "retro"],
+	[
+		"\x62\x61\x73\x69\x63",
+		"\x42\x61\x73\x69\x63",
+		"\x4a\x75\x73\x74\x20\x74\x68\x65\x20\x62\x72\x6f\x77\x73\x65\x72\x2c\x20\x63\x6c\x65\x61\x6e\x20\x61\x6e\x64\x20\x71\x75\x69\x63\x6b\x2e",
+		"\x67\x6c\x6f\x62\x65",
+	],
+	[
+		"\x72\x65\x74\x72\x6f",
+		"\x42\x61\x73\x69\x63\x2c\x20\x72\x65\x74\x72\x6f",
+		"\x4a\x75\x73\x74\x20\x74\x68\x65\x20\x62\x72\x6f\x77\x73\x65\x72\x2c\x20\x77\x69\x74\x68\x20\x61\x20\x72\x65\x74\x72\x6f\x20\x6c\x6f\x6f\x6b\x2e",
+		"\x72\x65\x74\x72\x6f",
+	],
 ];
 const ACCENTS = [
-	"#7aa7ff",
-	"#60a5fa",
-	"#c084fc",
-	"#f472b6",
-	"#f87171",
-	"#fbbf24",
-	"#34d399",
-	"#2dd4bf",
+	"\x23\x37\x61\x61\x37\x66\x66",
+	"\x23\x36\x30\x61\x35\x66\x61",
+	"\x23\x63\x30\x38\x34\x66\x63",
+	"\x23\x66\x34\x37\x32\x62\x36",
+	"\x23\x66\x38\x37\x31\x37\x31",
+	"\x23\x66\x62\x62\x66\x32\x34",
+	"\x23\x33\x34\x64\x33\x39\x39",
+	"\x23\x32\x64\x64\x34\x62\x66",
 ];
 function btn(label, cls, fn) {
-	const b = el("button", cls, label);
-	b.type = "button";
+	const b = el("\x62\x75\x74\x74\x6f\x6e", cls, label);
+	b.type = "\x62\x75\x74\x74\x6f\x6e";
 	b.onclick = fn;
 	return b;
 }
 function group(title, node) {
-	const g = el("div");
-	g.style.display = "grid";
-	g.style.gap = "10px";
-	g.append(el("h3", null, title), node);
+	const g = el("\x64\x69\x76");
+	g.style.display = "\x67\x72\x69\x64";
+	g.style.gap = "\x31\x30\x70\x78";
+	g.append(el("\x68\x33", null, title), node);
 	return g;
 }
 function opts(items, current, onPick) {
-	const w = el("div", "opts");
+	const w = el("\x64\x69\x76", "\x6f\x70\x74\x73");
 	for (const [v, label] of items) {
 		const b = btn(label, "", () => onPick(v));
-		b.setAttribute("aria-pressed", String(v === current));
+		b.setAttribute(
+			"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+			String(v === current),
+		);
 		w.append(b);
 	}
 	return w;
 }
-const extraNodes = { cloak: $("x-cloak"), account: $("x-account") };
+const extraNodes = {
+	cloak: $("\x78\x2d\x63\x6c\x6f\x61\x6b"),
+	account: $("\x78\x2d\x61\x63\x63\x6f\x75\x6e\x74"),
+};
 function createCz(host, { setup: setup }) {
-	let cur = "themes";
+	let cur = "\x74\x68\x65\x6d\x65\x73";
 	const panes = setup ? CZ_PANES : [...CZ_PANES, ...CZ_EXTRA];
 	host.textContent = "";
-	const root = el("div", "cz");
-	const nav = el("nav", "cznav");
-	const main = el("div", "czmain");
-	const head = el("div", "czhead");
-	const body = el("div", "czbody");
-	const foot = el("div", "czfoot");
+	const root = el("\x64\x69\x76", "\x63\x7a");
+	const nav = el("\x6e\x61\x76", "\x63\x7a\x6e\x61\x76");
+	const main = el("\x64\x69\x76", "\x63\x7a\x6d\x61\x69\x6e");
+	const head = el("\x64\x69\x76", "\x63\x7a\x68\x65\x61\x64");
+	const body = el("\x64\x69\x76", "\x63\x7a\x62\x6f\x64\x79");
+	const foot = el("\x64\x69\x76", "\x63\x7a\x66\x6f\x6f\x74");
 	main.append(head, body, foot);
 	root.append(nav, main);
 	host.append(root);
 	function buildPane(id) {
-		const p = el("div", "czpane");
-		if (id === "themes") {
-			p.classList.add("wide");
+		const p = el("\x64\x69\x76", "\x63\x7a\x70\x61\x6e\x65");
+		if (id === "\x74\x68\x65\x6d\x65\x73") {
+			p.classList.add("\x77\x69\x64\x65");
 			p.append(
 				el(
-					"p",
-					"lead",
-					"One click changes everything at once: layout, wallpaper, colour and clock. Don't like it? Hit Undo.",
+					"\x70",
+					"\x6c\x65\x61\x64",
+					"\x4f\x6e\x65\x20\x63\x6c\x69\x63\x6b\x20\x63\x68\x61\x6e\x67\x65\x73\x20\x65\x76\x65\x72\x79\x74\x68\x69\x6e\x67\x20\x61\x74\x20\x6f\x6e\x63\x65\x3a\x20\x6c\x61\x79\x6f\x75\x74\x2c\x20\x77\x61\x6c\x6c\x70\x61\x70\x65\x72\x2c\x20\x63\x6f\x6c\x6f\x75\x72\x20\x61\x6e\x64\x20\x63\x6c\x6f\x63\x6b\x2e\x20\x44\x6f\x6e\x27\x74\x20\x6c\x69\x6b\x65\x20\x69\x74\x3f\x20\x48\x69\x74\x20\x55\x6e\x64\x6f\x2e",
 				),
 			);
-			const r = el("div", "rowb");
+			const r = el("\x64\x69\x76", "\x72\x6f\x77\x62");
 			r.append(
-				btn("Surprise me", "chipbtn accent", () => {
-					const pool = allThemes().filter((t) => !themeMatches(t.patch));
-					const t = pool[Math.floor(Math.random() * pool.length)];
-					if (t) set(t.patch);
-				}),
-				btn("+ Save my setup", "chipbtn", () => {
-					const name = (prompt("Name this setup") || "").trim();
-					if (!name) return;
-					const list = savedThemes();
-					list.push({
-						name: name,
-						desc: "Your saved setup.",
-						patch: pick(state, THEME_KEYS),
-					});
-					store.set("jv-saved", JSON.stringify(list));
-					renderAllCz();
-				}),
+				btn(
+					"\x53\x75\x72\x70\x72\x69\x73\x65\x20\x6d\x65",
+					"\x63\x68\x69\x70\x62\x74\x6e\x20\x61\x63\x63\x65\x6e\x74",
+					() => {
+						const pool = allThemes().filter((t) => !themeMatches(t.patch));
+						const t = pool[Math.floor(Math.random() * pool.length)];
+						if (t) set(t.patch);
+					},
+				),
+				btn(
+					"\x2b\x20\x53\x61\x76\x65\x20\x6d\x79\x20\x73\x65\x74\x75\x70",
+					"\x63\x68\x69\x70\x62\x74\x6e",
+					() => {
+						const name = (
+							prompt(
+								"\x4e\x61\x6d\x65\x20\x74\x68\x69\x73\x20\x73\x65\x74\x75\x70",
+							) || ""
+						).trim();
+						if (!name) return;
+						const list = savedThemes();
+						list.push({
+							name: name,
+							desc: "\x59\x6f\x75\x72\x20\x73\x61\x76\x65\x64\x20\x73\x65\x74\x75\x70\x2e",
+							patch: pick(state, THEME_KEYS),
+						});
+						store.set("\x6a\x76\x2d\x73\x61\x76\x65\x64", JSON.stringify(list));
+						renderAllCz();
+					},
+				),
 			);
-			const u = btn("Undo", "chipbtn", undo);
+			const u = btn("\x55\x6e\x64\x6f", "\x63\x68\x69\x70\x62\x74\x6e", undo);
 			u.disabled = !undoStack.length;
 			r.append(u);
 			p.append(r);
 			const list = allThemes();
-			const hd = el("div", "themehead");
+			const hd = el("\x64\x69\x76", "\x74\x68\x65\x6d\x65\x68\x65\x61\x64");
 			hd.append(
-				el("b", null, "Made for Jarvis"),
-				el("span", null, `${list.length} setups`),
+				el(
+					"\x62",
+					null,
+					"\x4d\x61\x64\x65\x20\x66\x6f\x72\x20\x4a\x61\x72\x76\x69\x73",
+				),
+				el("\x73\x70\x61\x6e", null, `${list.length} setups`),
 			);
 			p.append(hd);
-			const grid = el("div", "themegrid");
+			const grid = el("\x64\x69\x76", "\x74\x68\x65\x6d\x65\x67\x72\x69\x64");
 			for (const t of list) {
-				const c = el("button", "themecard");
-				c.type = "button";
-				c.setAttribute("aria-pressed", String(themeMatches(t.patch)));
-				const img = el("div", "tcimg");
+				const c = el(
+					"\x62\x75\x74\x74\x6f\x6e",
+					"\x74\x68\x65\x6d\x65\x63\x61\x72\x64",
+				);
+				c.type = "\x62\x75\x74\x74\x6f\x6e";
+				c.setAttribute(
+					"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+					String(themeMatches(t.patch)),
+				);
+				const img = el("\x64\x69\x76", "\x74\x63\x69\x6d\x67");
 				const wi = wallInfo(t.patch.wall || state.wall, 460, t.patch.wallurl);
 				paintWall(img, wi.src, wi.fb);
-				img.append(el("span", "tag", tagFor(t.patch)));
-				const dot = el("span", "dotc");
+				img.append(el("\x73\x70\x61\x6e", "\x74\x61\x67", tagFor(t.patch)));
+				const dot = el("\x73\x70\x61\x6e", "\x64\x6f\x74\x63");
 				dot.style.background = t.patch.accent || state.accent;
 				img.append(dot);
-				c.append(img, el("h4", null, t.name), el("p", null, t.desc));
+				c.append(img, el("\x68\x34", null, t.name), el("\x70", null, t.desc));
 				c.onclick = () => set(t.patch);
 				grid.append(c);
 			}
 			p.append(grid);
-		} else if (id === "tiling") {
-			p.classList.add("wide");
+		} else if (id === "\x74\x69\x6c\x69\x6e\x67") {
+			p.classList.add("\x77\x69\x64\x65");
 			p.append(
 				el(
-					"p",
-					"lead",
-					"Choose how windows behave. Fluid tiles them for you, classic lets you drag them around.",
+					"\x70",
+					"\x6c\x65\x61\x64",
+					"\x43\x68\x6f\x6f\x73\x65\x20\x68\x6f\x77\x20\x77\x69\x6e\x64\x6f\x77\x73\x20\x62\x65\x68\x61\x76\x65\x2e\x20\x46\x6c\x75\x69\x64\x20\x74\x69\x6c\x65\x73\x20\x74\x68\x65\x6d\x20\x66\x6f\x72\x20\x79\x6f\x75\x2c\x20\x63\x6c\x61\x73\x73\x69\x63\x20\x6c\x65\x74\x73\x20\x79\x6f\x75\x20\x64\x72\x61\x67\x20\x74\x68\x65\x6d\x20\x61\x72\x6f\x75\x6e\x64\x2e",
 				),
 			);
-			const g = el("div", "shells");
+			const g = el("\x64\x69\x76", "\x73\x68\x65\x6c\x6c\x73");
 			for (const [v, name, desc, ico, isNew] of SHELLS) {
-				const c = el("button", "shellcard");
-				c.type = "button";
-				c.setAttribute("aria-pressed", String(state.shell === v));
-				const i = el("span", "ico");
+				const c = el(
+					"\x62\x75\x74\x74\x6f\x6e",
+					"\x73\x68\x65\x6c\x6c\x63\x61\x72\x64",
+				);
+				c.type = "\x62\x75\x74\x74\x6f\x6e";
+				c.setAttribute(
+					"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+					String(state.shell === v),
+				);
+				const i = el("\x73\x70\x61\x6e", "\x69\x63\x6f");
 				i.innerHTML = `<i data-ic="${ico}"></i>`;
 				fillIcons(i);
-				c.append(i, el("b", null, name), el("span", null, desc));
-				if (isNew) c.append(el("span", "new", "NEW"));
+				c.append(i, el("\x62", null, name), el("\x73\x70\x61\x6e", null, desc));
+				if (isNew)
+					c.append(el("\x73\x70\x61\x6e", "\x6e\x65\x77", "\x4e\x45\x57"));
 				c.onclick = () => set({ shell: v });
 				g.append(c);
 			}
 			p.append(g);
-		} else if (id === "look") {
+		} else if (id === "\x6c\x6f\x6f\x6b") {
 			p.append(
 				group(
-					"Surface",
+					"\x53\x75\x72\x66\x61\x63\x65",
 					opts(
 						[
-							["glass", "Frosted glass"],
-							["solid", "Solid"],
+							[
+								"\x67\x6c\x61\x73\x73",
+								"\x46\x72\x6f\x73\x74\x65\x64\x20\x67\x6c\x61\x73\x73",
+							],
+							["\x73\x6f\x6c\x69\x64", "\x53\x6f\x6c\x69\x64"],
 						],
 						state.look,
 						(v) => set({ look: v }),
 					),
 				),
 				group(
-					"Mode",
+					"\x4d\x6f\x64\x65",
 					opts(
 						[
-							["dark", "Dark"],
-							["light", "Light"],
+							["\x64\x61\x72\x6b", "\x44\x61\x72\x6b"],
+							["\x6c\x69\x67\x68\x74", "\x4c\x69\x67\x68\x74"],
 						],
 						state.mode,
 						(v) => set({ mode: v }),
 					),
 				),
 			);
-		} else if (id === "icons") {
+		} else if (id === "\x69\x63\x6f\x6e\x73") {
 			p.append(
 				group(
-					"Dock icon size",
+					"\x44\x6f\x63\x6b\x20\x69\x63\x6f\x6e\x20\x73\x69\x7a\x65",
 					opts(
 						[
-							["sm", "Small"],
-							["md", "Medium"],
-							["lg", "Large"],
+							["\x73\x6d", "\x53\x6d\x61\x6c\x6c"],
+							["\x6d\x64", "\x4d\x65\x64\x69\x75\x6d"],
+							["\x6c\x67", "\x4c\x61\x72\x67\x65"],
 						],
 						state.icons,
 						(v) => set({ icons: v }),
 					),
 				),
 			);
-		} else if (id === "colour") {
-			const sw = el("div", "swatches");
+		} else if (id === "\x63\x6f\x6c\x6f\x75\x72") {
+			const sw = el("\x64\x69\x76", "\x73\x77\x61\x74\x63\x68\x65\x73");
 			for (const c of ACCENTS) {
-				const b = el("button", "sw");
-				b.type = "button";
+				const b = el("\x62\x75\x74\x74\x6f\x6e", "\x73\x77");
+				b.type = "\x62\x75\x74\x74\x6f\x6e";
 				b.style.background = c;
-				b.setAttribute("aria-label", c);
-				b.setAttribute("aria-pressed", String(state.accent === c));
+				b.setAttribute("\x61\x72\x69\x61\x2d\x6c\x61\x62\x65\x6c", c);
+				b.setAttribute(
+					"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+					String(state.accent === c),
+				);
 				b.onclick = () => set({ accent: c });
 				sw.append(b);
 			}
-			const col = el("input");
-			col.type = "color";
-			col.style.width = "64px";
-			col.style.height = "44px";
+			const col = el("\x69\x6e\x70\x75\x74");
+			col.type = "\x63\x6f\x6c\x6f\x72";
+			col.style.width = "\x36\x34\x70\x78";
+			col.style.height = "\x34\x34\x70\x78";
 			col.value = /^#[0-9a-f]{6}$/i.test(state.accent)
 				? state.accent
-				: "#7aa7ff";
+				: "\x23\x37\x61\x61\x37\x66\x66";
 			col.onchange = () => set({ accent: col.value });
 			sw.append(col);
-			p.append(group("Accent colour", sw));
-		} else if (id === "walls") {
-			p.classList.add("wide");
-			const g = el("div", "wallgrid");
+			p.append(
+				group("\x41\x63\x63\x65\x6e\x74\x20\x63\x6f\x6c\x6f\x75\x72", sw),
+			);
+		} else if (id === "\x77\x61\x6c\x6c\x73") {
+			p.classList.add("\x77\x69\x64\x65");
+			const g = el("\x64\x69\x76", "\x77\x61\x6c\x6c\x67\x72\x69\x64");
 			for (const [id2, name, ph, fb] of walls) {
-				const b = el("button", "thumb");
-				b.type = "button";
+				const b = el("\x62\x75\x74\x74\x6f\x6e", "\x74\x68\x75\x6d\x62");
+				b.type = "\x62\x75\x74\x74\x6f\x6e";
 				b.title = name;
-				b.append(el("span", null, name));
+				b.append(el("\x73\x70\x61\x6e", null, name));
 				paintWall(b, photo(ph, 420), fb);
-				b.setAttribute("aria-pressed", String(state.wall === id2));
+				b.setAttribute(
+					"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+					String(state.wall === id2),
+				);
 				b.onclick = () => set({ wall: id2 });
 				g.append(b);
 			}
 			p.append(g);
-			const note = el("div", "note");
-			const row = el("div", "row");
-			const url = el("input");
-			url.placeholder = "Paste an image link";
-			url.setAttribute("aria-label", "Image link");
-			url.value = state.wall === "url" ? state.wallurl : "";
-			const use = btn("Use link", "chipbtn", () => {
-				const v = url.value.trim();
-				if (!/^https?:\/\//.test(v))
-					return (note.textContent = "that needs to start with http(s)://");
-				set({ wall: "url", wallurl: v });
-			});
-			const lab = el("label", "filebtn chipbtn", "Upload");
-			const file = el("input");
-			file.type = "file";
-			file.accept = "image/*";
+			const note = el("\x64\x69\x76", "\x6e\x6f\x74\x65");
+			const row = el("\x64\x69\x76", "\x72\x6f\x77");
+			const url = el("\x69\x6e\x70\x75\x74");
+			url.placeholder =
+				"\x50\x61\x73\x74\x65\x20\x61\x6e\x20\x69\x6d\x61\x67\x65\x20\x6c\x69\x6e\x6b";
+			url.setAttribute(
+				"\x61\x72\x69\x61\x2d\x6c\x61\x62\x65\x6c",
+				"\x49\x6d\x61\x67\x65\x20\x6c\x69\x6e\x6b",
+			);
+			url.value = state.wall === "\x75\x72\x6c" ? state.wallurl : "";
+			const use = btn(
+				"\x55\x73\x65\x20\x6c\x69\x6e\x6b",
+				"\x63\x68\x69\x70\x62\x74\x6e",
+				() => {
+					const v = url.value.trim();
+					if (!/^https?:\/\//.test(v))
+						return (note.textContent =
+							"\x74\x68\x61\x74\x20\x6e\x65\x65\x64\x73\x20\x74\x6f\x20\x73\x74\x61\x72\x74\x20\x77\x69\x74\x68\x20\x68\x74\x74\x70\x28\x73\x29\x3a\x2f\x2f");
+					set({ wall: "\x75\x72\x6c", wallurl: v });
+				},
+			);
+			const lab = el(
+				"\x6c\x61\x62\x65\x6c",
+				"\x66\x69\x6c\x65\x62\x74\x6e\x20\x63\x68\x69\x70\x62\x74\x6e",
+				"\x55\x70\x6c\x6f\x61\x64",
+			);
+			const file = el("\x69\x6e\x70\x75\x74");
+			file.type = "\x66\x69\x6c\x65";
+			file.accept = "\x69\x6d\x61\x67\x65\x2f\x2a";
 			file.hidden = true;
 			file.onchange = () => {
 				const f = file.files[0];
@@ -796,69 +961,91 @@ function createCz(host, { setup: setup }) {
 				const u = URL.createObjectURL(f);
 				img.onload = () => {
 					const k = Math.min(1, 2e3 / Math.max(img.width, img.height));
-					const c = document.createElement("canvas");
+					const c = document.createElement("\x63\x61\x6e\x76\x61\x73");
 					c.width = Math.round(img.width * k);
 					c.height = Math.round(img.height * k);
-					c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+					c.getContext("\x32\x64").drawImage(img, 0, 0, c.width, c.height);
 					URL.revokeObjectURL(u);
-					if (!store.set("wallfile", c.toDataURL("image/jpeg", 0.85)))
-						return (note.textContent = "that image is too big to save");
-					set({ wall: "file" });
+					if (
+						!store.set(
+							"\x77\x61\x6c\x6c\x66\x69\x6c\x65",
+							c.toDataURL("\x69\x6d\x61\x67\x65\x2f\x6a\x70\x65\x67", 0.85),
+						)
+					)
+						return (note.textContent =
+							"\x74\x68\x61\x74\x20\x69\x6d\x61\x67\x65\x20\x69\x73\x20\x74\x6f\x6f\x20\x62\x69\x67\x20\x74\x6f\x20\x73\x61\x76\x65");
+					set({ wall: "\x66\x69\x6c\x65" });
 				};
-				img.onerror = () => (note.textContent = "could not read that image");
+				img.onerror = () =>
+					(note.textContent =
+						"\x63\x6f\x75\x6c\x64\x20\x6e\x6f\x74\x20\x72\x65\x61\x64\x20\x74\x68\x61\x74\x20\x69\x6d\x61\x67\x65");
 				img.src = u;
 			};
 			lab.append(file);
 			row.append(url, use, lab);
 			p.append(row, note);
-			const sp = el("input");
+			const sp = el("\x69\x6e\x70\x75\x74");
 			sp.placeholder =
-				"Image link for your character (png with a clear background works best)";
+				"\x49\x6d\x61\x67\x65\x20\x6c\x69\x6e\x6b\x20\x66\x6f\x72\x20\x79\x6f\x75\x72\x20\x63\x68\x61\x72\x61\x63\x74\x65\x72\x20\x28\x70\x6e\x67\x20\x77\x69\x74\x68\x20\x61\x20\x63\x6c\x65\x61\x72\x20\x62\x61\x63\x6b\x67\x72\x6f\x75\x6e\x64\x20\x77\x6f\x72\x6b\x73\x20\x62\x65\x73\x74\x29";
 			sp.value = state.sprite;
 			sp.onchange = () => set({ sprite: sp.value.trim() });
-			const bd = el("input");
+			const bd = el("\x69\x6e\x70\x75\x74");
 			bd.maxLength = 18;
 			bd.value = state.badge;
-			bd.onchange = () => set({ badge: bd.value.trim() || "SAY HI" });
-			p.append(group("Character image", sp), group("Badge text", bd));
-		} else if (id === "clock") {
+			bd.onchange = () =>
+				set({ badge: bd.value.trim() || "\x53\x41\x59\x20\x48\x49" });
 			p.append(
 				group(
-					"Time format",
+					"\x43\x68\x61\x72\x61\x63\x74\x65\x72\x20\x69\x6d\x61\x67\x65",
+					sp,
+				),
+				group("\x42\x61\x64\x67\x65\x20\x74\x65\x78\x74", bd),
+			);
+		} else if (id === "\x63\x6c\x6f\x63\x6b") {
+			p.append(
+				group(
+					"\x54\x69\x6d\x65\x20\x66\x6f\x72\x6d\x61\x74",
 					opts(
 						[
-							["24", "24-hour"],
-							["12", "12-hour"],
+							["\x32\x34", "\x32\x34\x2d\x68\x6f\x75\x72"],
+							["\x31\x32", "\x31\x32\x2d\x68\x6f\x75\x72"],
 						],
 						state.clock,
 						(v) => set({ clock: v }),
 					),
 				),
 			);
-		} else if (id === "cursor") {
+		} else if (id === "\x63\x75\x72\x73\x6f\x72") {
 			p.append(
 				group(
-					"Cursor style",
+					"\x43\x75\x72\x73\x6f\x72\x20\x73\x74\x79\x6c\x65",
 					opts(
 						[
-							["default", "Default"],
-							["pointer", "Pointer"],
-							["crosshair", "Crosshair"],
-							["cell", "Cell"],
+							["\x64\x65\x66\x61\x75\x6c\x74", "\x44\x65\x66\x61\x75\x6c\x74"],
+							["\x70\x6f\x69\x6e\x74\x65\x72", "\x50\x6f\x69\x6e\x74\x65\x72"],
+							[
+								"\x63\x72\x6f\x73\x73\x68\x61\x69\x72",
+								"\x43\x72\x6f\x73\x73\x68\x61\x69\x72",
+							],
+							["\x63\x65\x6c\x6c", "\x43\x65\x6c\x6c"],
 						],
 						state.cursor,
 						(v) => set({ cursor: v }),
 					),
 				),
 			);
-		} else if (id === "cloak") {
+		} else if (id === "\x63\x6c\x6f\x61\x6b") {
 			p.append(extraNodes.cloak);
-		} else if (id === "account") {
-			const nm = el("input");
-			nm.placeholder = "Your name or a nickname";
+		} else if (id === "\x61\x63\x63\x6f\x75\x6e\x74") {
+			const nm = el("\x69\x6e\x70\x75\x74");
+			nm.placeholder =
+				"\x59\x6f\x75\x72\x20\x6e\x61\x6d\x65\x20\x6f\x72\x20\x61\x20\x6e\x69\x63\x6b\x6e\x61\x6d\x65";
 			nm.value = state.name;
 			nm.onchange = () => set({ name: nm.value.trim() });
-			p.append(group("Display name", nm), extraNodes.account);
+			p.append(
+				group("\x44\x69\x73\x70\x6c\x61\x79\x20\x6e\x61\x6d\x65", nm),
+				extraNodes.account,
+			);
 		}
 		return p;
 	}
@@ -866,13 +1053,16 @@ function createCz(host, { setup: setup }) {
 		const top = body.scrollTop;
 		nav.textContent = "";
 		for (const [id, label, ico] of panes) {
-			const b = el("button");
-			b.type = "button";
-			b.setAttribute("aria-pressed", String(id === cur));
-			const i = el("i");
+			const b = el("\x62\x75\x74\x74\x6f\x6e");
+			b.type = "\x62\x75\x74\x74\x6f\x6e";
+			b.setAttribute(
+				"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+				String(id === cur),
+			);
+			const i = el("\x69");
 			i.dataset.ic = ico;
 			i.innerHTML = ic(ico);
-			b.append(i, el("span", null, label));
+			b.append(i, el("\x73\x70\x61\x6e", null, label));
 			b.onclick = () => {
 				cur = id;
 				render();
@@ -880,17 +1070,45 @@ function createCz(host, { setup: setup }) {
 			nav.append(b);
 		}
 		head.textContent = "";
-		const t = el("div");
+		const t = el("\x64\x69\x76");
 		const label = panes.find((x) => x[0] === cur)[1];
 		t.append(
-			el("div", "mono kick", setup ? "WELCOME · MAKE IT YOURS" : "SETTINGS"),
-			el("h2", null, cur === "themes" && setup ? "Make it yours" : label),
+			el(
+				"\x64\x69\x76",
+				"\x6d\x6f\x6e\x6f\x20\x6b\x69\x63\x6b",
+				setup
+					? "\x57\x45\x4c\x43\x4f\x4d\x45\x20\xb7\x20\x4d\x41\x4b\x45\x20\x49\x54\x20\x59\x4f\x55\x52\x53"
+					: "\x53\x45\x54\x54\x49\x4e\x47\x53",
+			),
+			el(
+				"\x68\x32",
+				null,
+				cur === "\x74\x68\x65\x6d\x65\x73" && setup
+					? "\x4d\x61\x6b\x65\x20\x69\x74\x20\x79\x6f\x75\x72\x73"
+					: label,
+			),
 		);
-		const bt = el("div", "czbtns");
-		const mb = btn(state.mode === "light" ? "Dark" : "Light", "", () =>
-			set({ mode: state.mode === "light" ? "dark" : "light" }),
+		const bt = el("\x64\x69\x76", "\x63\x7a\x62\x74\x6e\x73");
+		const mb = btn(
+			state.mode === "\x6c\x69\x67\x68\x74"
+				? "\x44\x61\x72\x6b"
+				: "\x4c\x69\x67\x68\x74",
+			"",
+			() =>
+				set({
+					mode:
+						state.mode === "\x6c\x69\x67\x68\x74"
+							? "\x64\x61\x72\x6b"
+							: "\x6c\x69\x67\x68\x74",
+				}),
 		);
-		mb.prepend(iconEl(state.mode === "light" ? "moon" : "sun"));
+		mb.prepend(
+			iconEl(
+				state.mode === "\x6c\x69\x67\x68\x74"
+					? "\x6d\x6f\x6f\x6e"
+					: "\x73\x75\x6e",
+			),
+		);
 		bt.append(mb);
 		head.append(t, bt);
 		body.textContent = "";
@@ -898,16 +1116,23 @@ function createCz(host, { setup: setup }) {
 		body.scrollTop = top;
 		foot.textContent = "";
 		if (setup) {
-			const u = btn("Undo", "ghost", undo);
+			const u = btn("\x55\x6e\x64\x6f", "\x67\x68\x6f\x73\x74", undo);
 			u.disabled = !undoStack.length;
-			const g = el("div", "grow");
+			const g = el("\x64\x69\x76", "\x67\x72\x6f\x77");
 			g.append(
 				btn(
-					"Back",
-					"ghost",
-					() => (($("step2").hidden = true), ($("step1").hidden = false)),
+					"\x42\x61\x63\x6b",
+					"\x67\x68\x6f\x73\x74",
+					() => (
+						($("\x73\x74\x65\x70\x32").hidden = true),
+						($("\x73\x74\x65\x70\x31").hidden = false)
+					),
 				),
-				btn("Start exploring", "big", () => finishSetup(true)),
+				btn(
+					"\x53\x74\x61\x72\x74\x20\x65\x78\x70\x6c\x6f\x72\x69\x6e\x67",
+					"\x62\x69\x67",
+					() => finishSetup(true),
+				),
 			);
 			foot.append(u, g);
 		}
@@ -921,28 +1146,34 @@ function renderAllCz() {
 	for (const c of czList) c.render();
 }
 function openSetup() {
-	$("setup").hidden = false;
-	$("step1").hidden = false;
-	$("step2").hidden = true;
-	$("sname").value = state.name;
+	$("\x73\x65\x74\x75\x70").hidden = false;
+	$("\x73\x74\x65\x70\x31").hidden = false;
+	$("\x73\x74\x65\x70\x32").hidden = true;
+	$("\x73\x6e\x61\x6d\x65").value = state.name;
 	renderShells();
 	applyState();
 }
 function renderShells() {
-	const g = $("shells");
+	const g = $("\x73\x68\x65\x6c\x6c\x73");
 	g.textContent = "";
 	for (const [v, name, desc, ico, isNew] of SHELLS) {
-		const c = el("button", "shellcard");
-		c.type = "button";
-		c.setAttribute("aria-pressed", String(state.shell === v));
-		const i = el("span", "ico");
+		const c = el(
+			"\x62\x75\x74\x74\x6f\x6e",
+			"\x73\x68\x65\x6c\x6c\x63\x61\x72\x64",
+		);
+		c.type = "\x62\x75\x74\x74\x6f\x6e";
+		c.setAttribute(
+			"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+			String(state.shell === v),
+		);
+		const i = el("\x73\x70\x61\x6e", "\x69\x63\x6f");
 		i.innerHTML = `<i data-ic="${ico}"></i>`;
 		fillIcons(i);
-		c.append(i, el("b", null, name), el("span", null, desc));
-		if (isNew) c.append(el("span", "new", "NEW"));
+		c.append(i, el("\x62", null, name), el("\x73\x70\x61\x6e", null, desc));
+		if (isNew) c.append(el("\x73\x70\x61\x6e", "\x6e\x65\x77", "\x4e\x45\x57"));
 		c.onclick = () => {
 			state.shell = v;
-			store.set("jv", JSON.stringify(state));
+			store.set("\x6a\x76", JSON.stringify(state));
 			applyState();
 			renderShells();
 		};
@@ -951,125 +1182,154 @@ function renderShells() {
 }
 let setupCz;
 function finishSetup(done) {
-	store.set("jv-setup", "1");
-	$("setup").hidden = true;
-	$("setup").classList.remove("peek");
+	store.set("\x6a\x76\x2d\x73\x65\x74\x75\x70", "\x31");
+	$("\x73\x65\x74\x75\x70").hidden = true;
+	$("\x73\x65\x74\x75\x70").classList.remove("\x70\x65\x65\x6b");
 	if (done) toast(`Welcome to Jarvis${state.name ? ", " + state.name : ""}`);
 	applyState();
 }
-$("skip").onclick = () => finishSetup(false);
-$("make").onclick = () => {
-	const n = $("sname").value.trim();
+$("\x73\x6b\x69\x70").onclick = () => finishSetup(false);
+$("\x6d\x61\x6b\x65").onclick = () => {
+	const n = $("\x73\x6e\x61\x6d\x65").value.trim();
 	if (n) set({ name: n }, { noUndo: true });
 	undoStack.length = 0;
-	if (!setupCz) setupCz = createCz($("cz-setup"), { setup: true });
-	$("step1").hidden = true;
-	$("step2").hidden = false;
+	if (!setupCz)
+		setupCz = createCz($("\x63\x7a\x2d\x73\x65\x74\x75\x70"), { setup: true });
+	$("\x73\x74\x65\x70\x31").hidden = true;
+	$("\x73\x74\x65\x70\x32").hidden = false;
 	renderAllCz();
 };
-$("peek").onpointerdown = () => $("setup").classList.add("peek");
-for (const ev of ["pointerup", "pointerleave", "pointercancel"])
-	$("peek").addEventListener(ev, () => $("setup").classList.remove("peek"));
-$("sample").onclick = () => {
+$("\x70\x65\x65\x6b").onpointerdown = () =>
+	$("\x73\x65\x74\x75\x70").classList.add("\x70\x65\x65\x6b");
+for (const ev of [
+	"\x70\x6f\x69\x6e\x74\x65\x72\x75\x70",
+	"\x70\x6f\x69\x6e\x74\x65\x72\x6c\x65\x61\x76\x65",
+	"\x70\x6f\x69\x6e\x74\x65\x72\x63\x61\x6e\x63\x65\x6c",
+])
+	$("\x70\x65\x65\x6b").addEventListener(ev, () =>
+		$("\x73\x65\x74\x75\x70").classList.remove("\x70\x65\x65\x6b"),
+	);
+$("\x73\x61\x6d\x70\x6c\x65").onclick = () => {
 	samplePv = !samplePv;
 	applyState();
 };
-$("pvmode").onclick = () =>
-	set({ mode: state.mode === "light" ? "dark" : "light" });
-$("rerun").onclick = () => {
-	$("settings").hidden = true;
+$("\x70\x76\x6d\x6f\x64\x65").onclick = () =>
+	set({
+		mode:
+			state.mode === "\x6c\x69\x67\x68\x74"
+				? "\x64\x61\x72\x6b"
+				: "\x6c\x69\x67\x68\x74",
+	});
+$("\x72\x65\x72\x75\x6e").onclick = () => {
+	$("\x73\x65\x74\x74\x69\x6e\x67\x73").hidden = true;
 	openSetup();
 };
-$("signout").onclick = () => {
+$("\x73\x69\x67\x6e\x6f\x75\x74").onclick = () => {
 	try {
-		sessionStorage.removeItem("user");
+		sessionStorage.removeItem("\x75\x73\x65\x72");
 	} catch {}
 	location.reload();
 };
 function unlock(name) {
 	try {
-		sessionStorage.setItem("user", name);
+		sessionStorage.setItem("\x75\x73\x65\x72", name);
 	} catch {}
-	$("lock").hidden = true;
-	$("desk").hidden = false;
-	if (!state.name && name !== "guest") set({ name: name }, { noUndo: true });
+	$("\x6c\x6f\x63\x6b").hidden = true;
+	$("\x64\x65\x73\x6b").hidden = false;
+	if (!state.name && name !== "\x67\x75\x65\x73\x74")
+		set({ name: name }, { noUndo: true });
 	applyState();
-	if (store.get("jv-setup", "0") !== "1") openSetup();
+	if (store.get("\x6a\x76\x2d\x73\x65\x74\x75\x70", "\x30") !== "\x31")
+		openSetup();
 	else toast(`Welcome back${state.name ? ", " + state.name : ""}`);
-	if (store.get("weekhide", "0") === "1") $("weekcard").hidden = true;
+	if (store.get("\x77\x65\x65\x6b\x68\x69\x64\x65", "\x30") === "\x31")
+		$("\x77\x65\x65\x6b\x63\x61\x72\x64").hidden = true;
 }
 let creating = false;
 function mode(create) {
 	creating = create;
-	$("tab-in").setAttribute("aria-pressed", String(!create));
-	$("tab-new").setAttribute("aria-pressed", String(create));
-	$("enter").textContent = create ? "Create Account" : "Sign In & Unlock";
-	$("error").textContent = "";
+	$("\x74\x61\x62\x2d\x69\x6e").setAttribute(
+		"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+		String(!create),
+	);
+	$("\x74\x61\x62\x2d\x6e\x65\x77").setAttribute(
+		"\x61\x72\x69\x61\x2d\x70\x72\x65\x73\x73\x65\x64",
+		String(create),
+	);
+	$("\x65\x6e\x74\x65\x72").textContent = create
+		? "\x43\x72\x65\x61\x74\x65\x20\x41\x63\x63\x6f\x75\x6e\x74"
+		: "\x53\x69\x67\x6e\x20\x49\x6e\x20\x26\x20\x55\x6e\x6c\x6f\x63\x6b";
+	$("\x65\x72\x72\x6f\x72").textContent = "";
 }
-$("tab-in").onclick = () => mode(false);
-$("tab-new").onclick = () => mode(true);
-$("guest").onclick = () => unlock("guest");
-$("login").onsubmit = async (e) => {
+$("\x74\x61\x62\x2d\x69\x6e").onclick = () => mode(false);
+$("\x74\x61\x62\x2d\x6e\x65\x77").onclick = () => mode(true);
+$("\x67\x75\x65\x73\x74").onclick = () => unlock("\x67\x75\x65\x73\x74");
+$("\x6c\x6f\x67\x69\x6e").onsubmit = async (e) => {
 	e.preventDefault();
-	const name = $("name").value.trim();
-	const pass = $("pass").value;
+	const name = $("\x6e\x61\x6d\x65").value.trim();
+	const pass = $("\x70\x61\x73\x73").value;
 	if (!name || !pass)
-		return ($("error").textContent = "enter a nickname and password");
+		return ($("\x65\x72\x72\x6f\x72").textContent =
+			"\x65\x6e\x74\x65\x72\x20\x61\x20\x6e\x69\x63\x6b\x6e\x61\x6d\x65\x20\x61\x6e\x64\x20\x70\x61\x73\x73\x77\x6f\x72\x64");
 	if (!crypto.subtle)
-		return ($("error").textContent = "accounts need https or localhost");
+		return ($("\x65\x72\x72\x6f\x72").textContent =
+			"\x61\x63\x63\x6f\x75\x6e\x74\x73\x20\x6e\x65\x65\x64\x20\x68\x74\x74\x70\x73\x20\x6f\x72\x20\x6c\x6f\x63\x61\x6c\x68\x6f\x73\x74");
 	const bytes = await crypto.subtle.digest(
-		"SHA-256",
+		"\x53\x48\x41\x2d\x32\x35\x36",
 		new TextEncoder().encode(name + "\n" + pass),
 	);
 	const hash = Array.from(new Uint8Array(bytes), (b) =>
-		b.toString(16).padStart(2, "0"),
+		b.toString(16).padStart(2, "\x30"),
 	).join("");
-	const key = "account:" + name;
+	const key = "\x61\x63\x63\x6f\x75\x6e\x74\x3a" + name;
 	const saved = store.get(key, null);
 	if (creating) {
 		if (saved)
-			return ($("error").textContent = "that nickname is taken on this device");
+			return ($("\x65\x72\x72\x6f\x72").textContent =
+				"\x74\x68\x61\x74\x20\x6e\x69\x63\x6b\x6e\x61\x6d\x65\x20\x69\x73\x20\x74\x61\x6b\x65\x6e\x20\x6f\x6e\x20\x74\x68\x69\x73\x20\x64\x65\x76\x69\x63\x65");
 		store.set(key, hash);
 	} else if (saved !== hash) {
-		return ($("error").textContent = "wrong nickname or password");
+		return ($("\x65\x72\x72\x6f\x72").textContent =
+			"\x77\x72\x6f\x6e\x67\x20\x6e\x69\x63\x6b\x6e\x61\x6d\x65\x20\x6f\x72\x20\x70\x61\x73\x73\x77\x6f\x72\x64");
 	}
-	$("pass").value = "";
+	$("\x70\x61\x73\x73").value = "";
 	unlock(name);
 };
 let zTop = 10;
 let cascade = 0;
 function place(w) {
 	if (w.dataset.placed) return;
-	const r = $("desk").getBoundingClientRect();
+	const r = $("\x64\x65\x73\x6b").getBoundingClientRect();
 	const ww = Math.min(+w.dataset.w, r.width * 0.94);
 	const wh = Math.min(+w.dataset.h, r.height - 130);
-	w.style.width = ww + "px";
-	w.style.height = wh + "px";
-	w.style.left = (r.width - ww) / 2 + cascade * 26 + "px";
-	w.style.top = Math.max(16, (r.height - wh - 90) / 2) + cascade * 26 + "px";
+	w.style.width = ww + "\x70\x78";
+	w.style.height = wh + "\x70\x78";
+	w.style.left = (r.width - ww) / 2 + cascade * 26 + "\x70\x78";
+	w.style.top =
+		Math.max(16, (r.height - wh - 90) / 2) + cascade * 26 + "\x70\x78";
 	cascade = (cascade + 1) % 4;
-	w.dataset.placed = "1";
+	w.dataset.placed = "\x31";
 }
 function tile() {
 	if (
-		!document.body.classList.contains("tiled") ||
-		document.body.classList.contains("basic")
+		!document.body.classList.contains("\x74\x69\x6c\x65\x64") ||
+		document.body.classList.contains("\x62\x61\x73\x69\x63")
 	)
 		return;
-	const vis = [...document.querySelectorAll(".window")].filter(
-		(w) => !w.hidden && !w.classList.contains("max"),
-	);
+	const vis = [
+		...document.querySelectorAll("\x2e\x77\x69\x6e\x64\x6f\x77"),
+	].filter((w) => !w.hidden && !w.classList.contains("\x6d\x61\x78"));
 	if (!vis.length) return;
-	const r = $("desk").getBoundingClientRect();
+	const r = $("\x64\x65\x73\x6b").getBoundingClientRect();
 	const g = 12;
 	const W = r.width - g * 2;
 	const H = r.height - 96 - g * 2;
 	const put = (w, x, y, ww, hh) => {
-		w.style.left = g + x + "px";
-		w.style.top = g + y + "px";
-		w.style.width = ww + "px";
-		w.style.height = hh + "px";
-		w.dataset.placed = "1";
+		w.style.left = g + x + "\x70\x78";
+		w.style.top = g + y + "\x70\x78";
+		w.style.width = ww + "\x70\x78";
+		w.style.height = hh + "\x70\x78";
+		w.dataset.placed = "\x31";
 	};
 	const n = vis.length;
 	if (n === 1) put(vis[0], 0, 0, W, H);
@@ -1089,18 +1349,20 @@ function focusWin(w) {
 	w.style.zIndex = ++zTop;
 }
 function syncDock() {
-	for (const b of document.querySelectorAll("[data-open]"))
-		b.classList.toggle("on", !$(b.dataset.open).hidden);
+	for (const b of document.querySelectorAll(
+		"\x5b\x64\x61\x74\x61\x2d\x6f\x70\x65\x6e\x5d",
+	))
+		b.classList.toggle("\x6f\x6e", !$(b.dataset.open).hidden);
 }
 function showWin(id) {
 	const w = $(id);
 	const was = w.hidden;
 	w.hidden = false;
-	if (document.body.classList.contains("tiled")) tile();
+	if (document.body.classList.contains("\x74\x69\x6c\x65\x64")) tile();
 	else place(w);
 	focusWin(w);
 	syncDock();
-	if (id === "browser" && !tabs.length) newTab();
+	if (id === "\x62\x72\x6f\x77\x73\x65\x72" && !tabs.length) newTab();
 	return was;
 }
 function hideWin(w) {
@@ -1108,42 +1370,49 @@ function hideWin(w) {
 	tile();
 	syncDock();
 }
-for (const b of document.querySelectorAll("[data-open]"))
+for (const b of document.querySelectorAll(
+	"\x5b\x64\x61\x74\x61\x2d\x6f\x70\x65\x6e\x5d",
+))
 	b.onclick = () => {
 		const w = $(b.dataset.open);
 		if (!w.hidden && +w.style.zIndex === zTop) hideWin(w);
 		else showWin(b.dataset.open);
 	};
-for (const b of document.querySelectorAll("[data-soon]"))
+for (const b of document.querySelectorAll(
+	"\x5b\x64\x61\x74\x61\x2d\x73\x6f\x6f\x6e\x5d",
+))
 	b.onclick = () => {
-		$("soon-title").textContent = b.title;
-		showWin("soon");
+		$("\x73\x6f\x6f\x6e\x2d\x74\x69\x74\x6c\x65").textContent = b.title;
+		showWin("\x73\x6f\x6f\x6e");
 	};
-for (const w of document.querySelectorAll(".window")) {
-	w.addEventListener("pointerdown", () => focusWin(w));
-	const on = (sel, fn) => w.querySelector(sel)?.addEventListener("click", fn);
-	on("[data-close]", () => hideWin(w));
-	on("[data-min]", () => hideWin(w));
-	on("[data-max]", () => {
-		w.classList.toggle("max");
+for (const w of document.querySelectorAll("\x2e\x77\x69\x6e\x64\x6f\x77")) {
+	w.addEventListener("\x70\x6f\x69\x6e\x74\x65\x72\x64\x6f\x77\x6e", () =>
+		focusWin(w),
+	);
+	const on = (sel, fn) =>
+		w.querySelector(sel)?.addEventListener("\x63\x6c\x69\x63\x6b", fn);
+	on("\x5b\x64\x61\x74\x61\x2d\x63\x6c\x6f\x73\x65\x5d", () => hideWin(w));
+	on("\x5b\x64\x61\x74\x61\x2d\x6d\x69\x6e\x5d", () => hideWin(w));
+	on("\x5b\x64\x61\x74\x61\x2d\x6d\x61\x78\x5d", () => {
+		w.classList.toggle("\x6d\x61\x78");
 		tile();
 	});
-	on("[data-fsw]", () => {
+	on("\x5b\x64\x61\x74\x61\x2d\x66\x73\x77\x5d", () => {
 		if (document.fullscreenElement) document.exitFullscreen();
 		else document.documentElement.requestFullscreen?.().catch(() => {});
 	});
-	const bar = w.querySelector(".bar");
-	bar.addEventListener("dblclick", (e) => {
-		if (!e.target.closest("button")) {
-			w.classList.toggle("max");
+	const bar = w.querySelector("\x2e\x62\x61\x72");
+	bar.addEventListener("\x64\x62\x6c\x63\x6c\x69\x63\x6b", (e) => {
+		if (!e.target.closest("\x62\x75\x74\x74\x6f\x6e")) {
+			w.classList.toggle("\x6d\x61\x78");
 			tile();
 		}
 	});
-	bar.addEventListener("pointerdown", (e) => {
+	bar.addEventListener("\x70\x6f\x69\x6e\x74\x65\x72\x64\x6f\x77\x6e", (e) => {
 		if (
-			e.target.closest("button") ||
-			w.classList.contains("max") ||
-			document.body.classList.contains("tiled")
+			e.target.closest("\x62\x75\x74\x74\x6f\x6e") ||
+			w.classList.contains("\x6d\x61\x78") ||
+			document.body.classList.contains("\x74\x69\x6c\x65\x64")
 		)
 			return;
 		const sx = e.clientX,
@@ -1152,54 +1421,75 @@ for (const w of document.querySelectorAll(".window")) {
 			oy = w.offsetTop;
 		bar.setPointerCapture(e.pointerId);
 		const move = (ev) => {
-			w.style.left = ox + ev.clientX - sx + "px";
-			w.style.top = Math.max(0, oy + ev.clientY - sy) + "px";
+			w.style.left = ox + ev.clientX - sx + "\x70\x78";
+			w.style.top = Math.max(0, oy + ev.clientY - sy) + "\x70\x78";
 		};
 		const up = () => {
-			bar.removeEventListener("pointermove", move);
-			bar.removeEventListener("pointerup", up);
+			bar.removeEventListener(
+				"\x70\x6f\x69\x6e\x74\x65\x72\x6d\x6f\x76\x65",
+				move,
+			);
+			bar.removeEventListener("\x70\x6f\x69\x6e\x74\x65\x72\x75\x70", up);
 		};
-		bar.addEventListener("pointermove", move);
-		bar.addEventListener("pointerup", up);
+		bar.addEventListener("\x70\x6f\x69\x6e\x74\x65\x72\x6d\x6f\x76\x65", move);
+		bar.addEventListener("\x70\x6f\x69\x6e\x74\x65\x72\x75\x70", up);
 	});
 }
-addEventListener("resize", tile);
-$("wk-open").onclick = () => showWin("settings");
-$("wk-later").onclick = () => {
-	$("weekcard").hidden = true;
-	store.set("weekhide", "1");
+addEventListener("\x72\x65\x73\x69\x7a\x65", tile);
+$("\x77\x6b\x2d\x6f\x70\x65\x6e").onclick = () =>
+	showWin("\x73\x65\x74\x74\x69\x6e\x67\x73");
+$("\x77\x6b\x2d\x6c\x61\x74\x65\x72").onclick = () => {
+	$("\x77\x65\x65\x6b\x63\x61\x72\x64").hidden = true;
+	store.set("\x77\x65\x65\x6b\x68\x69\x64\x65", "\x31");
 };
-$("badge").onclick = () => toast(state.badge || "SAY HI");
-$("nt-custom").onclick = () => showWin("settings");
-$("dsearch").onkeydown = (e) => {
-	if (e.key !== "Enter" || !e.target.value.trim()) return;
-	showWin("browser");
+$("\x62\x61\x64\x67\x65").onclick = () =>
+	toast(state.badge || "\x53\x41\x59\x20\x48\x49");
+$("\x6e\x74\x2d\x63\x75\x73\x74\x6f\x6d").onclick = () =>
+	showWin("\x73\x65\x74\x74\x69\x6e\x67\x73");
+$("\x64\x73\x65\x61\x72\x63\x68").onkeydown = (e) => {
+	if (e.key !== "\x45\x6e\x74\x65\x72" || !e.target.value.trim()) return;
+	showWin("\x62\x72\x6f\x77\x73\x65\x72");
 	navigate(e.target.value);
 	e.target.value = "";
 };
-const noteBox = $("notetext");
-noteBox.value = store.get("notes", "");
-noteBox.oninput = () => store.set("notes", noteBox.value);
-createCz($("settings-body"), { setup: false });
+const noteBox = $("\x6e\x6f\x74\x65\x74\x65\x78\x74");
+noteBox.value = store.get("\x6e\x6f\x74\x65\x73", "");
+noteBox.oninput = () => store.set("\x6e\x6f\x74\x65\x73", noteBox.value);
+createCz($("\x73\x65\x74\x74\x69\x6e\x67\x73\x2d\x62\x6f\x64\x79"), {
+	setup: false,
+});
 let controllerP;
 async function startController() {
-	await navigator.serviceWorker.register("/yyfmuf/yumzqzpzs.js");
+	await navigator.serviceWorker.register(
+		"\x2f\x79\x79\x66\x6d\x75\x66\x2f\x79\x75\x6d\x7a\x71\x7a\x70\x7a\x73\x2e\x6a\x73",
+	);
 	const reg = await navigator.serviceWorker.ready;
-	const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
-	const controller = new $yebeseController.Controller({
+	const wsProtocol =
+		location.protocol === "\x68\x74\x74\x70\x73\x3a"
+			? "\x77\x73\x73\x3a"
+			: "\x77\x73\x3a";
+	const controller = new $plkmzCore.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new LibcurlTransport.LibcurlClient({
-			wisp: `${wsProtocol}//${location.host}/svakv/gsxanv/ws`,
+			wx: `${wsProtocol}//${location.host}/svakv/gsxanv/ws`,
 		}),
 		config: {
-			prefix: "/~/glass/",
-			ionjetPath: "/uhpfeir/xjtmhzc.js",
-			wasmPath: "/ppdthuq/xjtmhzc.wh",
-			injectPath: "/dgjtfv/xpcuwad.i",
-			virtualWasmPath: "p.w",
+			prefix: "\x2f\x7e\x2f\x67\x6c\x61\x73\x73\x2f",
+			kpath:
+				"\x2f\x75\x68\x70\x66\x65\x69\x72\x2f\x78\x6a\x74\x6d\x68\x7a\x63\x2e\x6a\x73",
+			wasmPath:
+				"\x2f\x70\x70\x64\x74\x68\x75\x71\x2f\x78\x6a\x74\x6d\x68\x7a\x63\x2e\x77\x68",
+			injectPath:
+				"\x2f\x64\x67\x6a\x74\x66\x76\x2f\x78\x70\x63\x75\x77\x61\x64\x2e\x69",
+			virtualWasmPath: "\x70\x2e\x77",
 			codec: codec,
 		},
-		ionjetConfig: { maskedfiles: ["polygon.inject.js", "p.w"] },
+		kcfg: {
+			maskedfiles: [
+				"\x70\x6f\x6c\x79\x67\x6f\x6e\x2e\x69\x6e\x6a\x65\x63\x74\x2e\x6a\x73",
+				"\x70\x2e\x77",
+			],
+		},
 	});
 	await controller.wait();
 	return controller;
@@ -1215,16 +1505,22 @@ const tabs = [];
 let active = null;
 const pageWin = () => active?.iframe.contentWindow;
 function renderTabs() {
-	const list = $("tablist");
+	const list = $("\x74\x61\x62\x6c\x69\x73\x74");
 	list.textContent = "";
-	$("tabcount").textContent = pad2(tabs.length);
+	$("\x74\x61\x62\x63\x6f\x75\x6e\x74").textContent = pad2(tabs.length);
 	tabs.forEach((t, i) => {
-		const row = el("div", "tab" + (t === active ? " on" : ""));
-		const idx = el("span", "idx", pad2(i + 1));
-		const lead = t.url ? null : el("span", "logo");
-		const title = el("span", "tt", t.title);
-		const x = el("button", "x", "✕");
-		x.setAttribute("aria-label", "Close tab");
+		const row = el(
+			"\x64\x69\x76",
+			"\x74\x61\x62" + (t === active ? "\x20\x6f\x6e" : ""),
+		);
+		const idx = el("\x73\x70\x61\x6e", "\x69\x64\x78", pad2(i + 1));
+		const lead = t.url ? null : el("\x73\x70\x61\x6e", "\x6c\x6f\x67\x6f");
+		const title = el("\x73\x70\x61\x6e", "\x74\x74", t.title);
+		const x = el("\x62\x75\x74\x74\x6f\x6e", "\x78", "\x2715");
+		x.setAttribute(
+			"\x61\x72\x69\x61\x2d\x6c\x61\x62\x65\x6c",
+			"\x43\x6c\x6f\x73\x65\x20\x74\x61\x62",
+		);
 		x.onclick = (e) => {
 			e.stopPropagation();
 			closeTab(t);
@@ -1239,23 +1535,32 @@ function renderTabs() {
 function selectTab(t) {
 	active = t;
 	for (const x of tabs) x.iframe.hidden = x !== t || !x.url;
-	$("newtab").hidden = !!t.url;
-	$("address").value = t.url || "";
-	$("status").textContent = "";
+	$("\x6e\x65\x77\x74\x61\x62").hidden = !!t.url;
+	$("\x61\x64\x64\x72\x65\x73\x73").value = t.url || "";
+	$("\x73\x74\x61\x74\x75\x73").textContent = "";
 	renderTabs();
 }
 function newTab() {
-	const iframe = document.createElement("iframe");
-	iframe.title = "Page";
+	const iframe = document.createElement("\x69\x66\x72\x61\x6d\x65");
+	iframe.title = "\x50\x61\x67\x65";
 	iframe.hidden = true;
-	$("stage").append(iframe);
-	const t = { iframe: iframe, frame: null, title: "New tab", url: null };
-	iframe.addEventListener("load", () => {
+	$("\x73\x74\x61\x67\x65").append(iframe);
+	const t = {
+		iframe: iframe,
+		frame: null,
+		title: "\x4e\x65\x77\x20\x74\x61\x62",
+		url: null,
+	};
+	iframe.addEventListener("\x6c\x6f\x61\x64", () => {
 		if (!t.url) return;
 		try {
 			const d = iframe.contentDocument;
 			if (d && d.title) t.title = d.title;
-			iframe.contentWindow.addEventListener("keydown", hotkey, true);
+			iframe.contentWindow.addEventListener(
+				"\x6b\x65\x79\x64\x6f\x77\x6e",
+				hotkey,
+				true,
+			);
 		} catch {}
 		renderTabs();
 	});
@@ -1275,16 +1580,17 @@ function normalize(v) {
 	v = v.trim();
 	if (!v) return "";
 	if (/^https?:\/\//.test(v)) return v;
-	return v.includes(".") && !v.includes(" ")
-		? "https://" + v
-		: "https://duckduckgo.com/?q=" + encodeURIComponent(v);
+	return v.includes("\x2e") && !v.includes("\x20")
+		? "\x68\x74\x74\x70\x73\x3a\x2f\x2f" + v
+		: "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x64\x75\x63\x6b\x64\x75\x63\x6b\x67\x6f\x2e\x63\x6f\x6d\x2f\x3f\x71\x3d" +
+				encodeURIComponent(v);
 }
 async function navigate(raw) {
 	const url = normalize(raw);
 	if (!url) return;
 	const t = active ?? newTab();
 	try {
-		$("status").textContent = "loading";
+		$("\x73\x74\x61\x74\x75\x73").textContent = "\x6c\x6f\x61\x64\x69\x6e\x67";
 		t.url = url;
 		try {
 			t.title = new URL(url).hostname;
@@ -1294,73 +1600,94 @@ async function navigate(raw) {
 		t.frame.go(url);
 		if (active === t) selectTab(t);
 		else renderTabs();
-		$("status").textContent = "";
+		$("\x73\x74\x61\x74\x75\x73").textContent = "";
 	} catch (err) {
 		t.url = null;
-		$("status").textContent = "could not load: " + err.message;
+		$("\x73\x74\x61\x74\x75\x73").textContent =
+			"\x63\x6f\x75\x6c\x64\x20\x6e\x6f\x74\x20\x6c\x6f\x61\x64\x3a\x20" +
+			err.message;
 		console.error(err);
 		if (active === t) selectTab(t);
 	}
 }
-$("newtab-btn").onclick = () => newTab();
-$("go").onsubmit = (e) => {
+$("\x6e\x65\x77\x74\x61\x62\x2d\x62\x74\x6e").onclick = () => newTab();
+$("\x67\x6f").onsubmit = (e) => {
 	e.preventDefault();
-	navigate($("address").value);
+	navigate($("\x61\x64\x64\x72\x65\x73\x73").value);
 };
-$("ntform").onsubmit = (e) => {
+$("\x6e\x74\x66\x6f\x72\x6d").onsubmit = (e) => {
 	e.preventDefault();
-	navigate($("ntq").value);
-	$("ntq").value = "";
+	navigate($("\x6e\x74\x71").value);
+	$("\x6e\x74\x71").value = "";
 };
-$("back").onclick = () => pageWin()?.history.back();
-$("forward").onclick = () => pageWin()?.history.forward();
-$("reload").onclick = () => pageWin()?.location.reload();
-$("sidetoggle").onclick = () => $("browserbody").classList.toggle("noside");
-$("fs").onclick = () => $("stage").classList.toggle("full");
-$("popout").onclick = () =>
-	launch($("auto").value === "blob" ? "blob" : "blank");
-addEventListener("keydown", (e) => {
-	if (e.key === "Escape") $("stage").classList.remove("full");
-	if (e.altKey && e.key.toLowerCase() === "t" && !$("browser").hidden) {
+$("\x62\x61\x63\x6b").onclick = () => pageWin()?.history.back();
+$("\x66\x6f\x72\x77\x61\x72\x64").onclick = () => pageWin()?.history.forward();
+$("\x72\x65\x6c\x6f\x61\x64").onclick = () => pageWin()?.location.reload();
+$("\x73\x69\x64\x65\x74\x6f\x67\x67\x6c\x65").onclick = () =>
+	$("\x62\x72\x6f\x77\x73\x65\x72\x62\x6f\x64\x79").classList.toggle(
+		"\x6e\x6f\x73\x69\x64\x65",
+	);
+$("\x66\x73").onclick = () =>
+	$("\x73\x74\x61\x67\x65").classList.toggle("\x66\x75\x6c\x6c");
+$("\x70\x6f\x70\x6f\x75\x74").onclick = () =>
+	launch(
+		$("\x61\x75\x74\x6f").value === "\x62\x6c\x6f\x62"
+			? "\x62\x6c\x6f\x62"
+			: "\x62\x6c\x61\x6e\x6b",
+	);
+addEventListener("\x6b\x65\x79\x64\x6f\x77\x6e", (e) => {
+	if (e.key === "\x45\x73\x63\x61\x70\x65")
+		$("\x73\x74\x61\x67\x65").classList.remove("\x66\x75\x6c\x6c");
+	if (
+		e.altKey &&
+		e.key.toLowerCase() === "\x74" &&
+		!$("\x62\x72\x6f\x77\x73\x65\x72").hidden
+	) {
 		e.preventDefault();
 		newTab();
 	}
 	if (
 		(e.ctrlKey || e.metaKey) &&
-		e.key.toLowerCase() === "k" &&
-		!$("browser").hidden
+		e.key.toLowerCase() === "\x6b" &&
+		!$("\x62\x72\x6f\x77\x73\x65\x72").hidden
 	) {
 		e.preventDefault();
-		if (active?.url) $("address").focus();
-		else $("ntq").focus();
+		if (active?.url) $("\x61\x64\x64\x72\x65\x73\x73").focus();
+		else $("\x6e\x74\x71").focus();
 	}
 });
 let user;
 try {
-	user = sessionStorage.getItem("user");
+	user = sessionStorage.getItem("\x75\x73\x65\x72");
 } catch {}
 mode(false);
 tick();
 applyState();
 if (user) unlock(user);
 const icon = (color, text) =>
-	"data:image/svg+xml," +
+	"\x64\x61\x74\x61\x3a\x69\x6d\x61\x67\x65\x2f\x73\x76\x67\x2b\x78\x6d\x6c\x2c" +
 	encodeURIComponent(
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="${color}"/><text x="8" y="12" font-size="11" text-anchor="middle" fill="white">${text}</text></svg>`,
 	);
 const cloaks = {
-	none: ["Jarvis OS", "data:,"],
-	drive: ["My Drive", icon("#188038", "D")],
-	docs: ["Untitled document", icon("#1a73e8", "≡")],
-	tab: ["New Tab", "data:,"],
+	none: ["\x4a\x61\x72\x76\x69\x73\x20\x4f\x53", "\x64\x61\x74\x61\x3a\x2c"],
+	drive: [
+		"\x4d\x79\x20\x44\x72\x69\x76\x65",
+		icon("\x23\x31\x38\x38\x30\x33\x38", "\x44"),
+	],
+	docs: [
+		"\x55\x6e\x74\x69\x74\x6c\x65\x64\x20\x64\x6f\x63\x75\x6d\x65\x6e\x74",
+		icon("\x23\x31\x61\x37\x33\x65\x38", "\x2261"),
+	],
+	tab: ["\x4e\x65\x77\x20\x54\x61\x62", "\x64\x61\x74\x61\x3a\x2c"],
 };
 function cloakFor() {
-	if ($("cloak").value === "custom")
+	if ($("\x63\x6c\x6f\x61\x6b").value === "\x63\x75\x73\x74\x6f\x6d")
 		return [
-			$("cname").value.trim() || cloaks.none[0],
-			$("cicon").value.trim() || "data:,",
+			$("\x63\x6e\x61\x6d\x65").value.trim() || cloaks.none[0],
+			$("\x63\x69\x63\x6f\x6e").value.trim() || "\x64\x61\x74\x61\x3a\x2c",
 		];
-	return cloaks[$("cloak").value] || cloaks.none;
+	return cloaks[$("\x63\x6c\x6f\x61\x6b").value] || cloaks.none;
 }
 function applyCloak(doc, link) {
 	const [title, href] = cloakFor();
@@ -1368,9 +1695,9 @@ function applyCloak(doc, link) {
 	link.href = href;
 }
 function showCustom() {
-	const on = $("cloak").value === "custom";
-	$("custom-name").hidden = !on;
-	$("custom-icon").hidden = !on;
+	const on = $("\x63\x6c\x6f\x61\x6b").value === "\x63\x75\x73\x74\x6f\x6d";
+	$("\x63\x75\x73\x74\x6f\x6d\x2d\x6e\x61\x6d\x65").hidden = !on;
+	$("\x63\x75\x73\x74\x6f\x6d\x2d\x69\x63\x6f\x6e").hidden = !on;
 }
 let leaving = false;
 function topWin() {
@@ -1382,20 +1709,22 @@ function topWin() {
 	}
 }
 function decoyUrl() {
-	const v = $("decoy").value.trim();
-	return /^https?:\/\//.test(v) ? v : "https://www.google.com/";
+	const v = $("\x64\x65\x63\x6f\x79").value.trim();
+	return /^https?:\/\//.test(v)
+		? v
+		: "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x77\x77\x77\x2e\x67\x6f\x6f\x67\x6c\x65\x2e\x63\x6f\x6d\x2f";
 }
 function panic() {
 	leaving = true;
 	window.top.location.replace(decoyUrl());
 }
 function hotkey(e) {
-	if (e.key === "`") {
+	if (e.key === "\x60") {
 		e.preventDefault();
 		panic();
 	}
 }
-addEventListener("keydown", hotkey);
+addEventListener("\x6b\x65\x79\x64\x6f\x77\x6e", hotkey);
 function guardHandler(e) {
 	if (leaving) return;
 	e.preventDefault();
@@ -1403,31 +1732,48 @@ function guardHandler(e) {
 }
 function setAntiClose(on) {
 	const top = topWin();
-	if (top.__antiClose) top.removeEventListener("beforeunload", top.__antiClose);
+	if (top.__antiClose)
+		top.removeEventListener(
+			"\x62\x65\x66\x6f\x72\x65\x75\x6e\x6c\x6f\x61\x64",
+			top.__antiClose,
+		);
 	top.__antiClose = on ? guardHandler : null;
-	if (on) top.addEventListener("beforeunload", guardHandler);
+	if (on)
+		top.addEventListener(
+			"\x62\x65\x66\x6f\x72\x65\x75\x6e\x6c\x6f\x61\x64",
+			guardHandler,
+		);
 }
 const FRAME_CSS =
-	"html,body{margin:0;height:100%;overflow:hidden;background:#000}" +
-	"iframe{position:fixed;inset:0;width:100%;height:100%;border:0}";
+	"\x68\x74\x6d\x6c\x2c\x62\x6f\x64\x79\x7b\x6d\x61\x72\x67\x69\x6e\x3a\x30\x3b\x68\x65\x69\x67\x68\x74\x3a\x31\x30\x30\x25\x3b\x6f\x76\x65\x72\x66\x6c\x6f\x77\x3a\x68\x69\x64\x64\x65\x6e\x3b\x62\x61\x63\x6b\x67\x72\x6f\x75\x6e\x64\x3a\x23\x30\x30\x30\x7d" +
+	"\x69\x66\x72\x61\x6d\x65\x7b\x70\x6f\x73\x69\x74\x69\x6f\x6e\x3a\x66\x69\x78\x65\x64\x3b\x69\x6e\x73\x65\x74\x3a\x30\x3b\x77\x69\x64\x74\x68\x3a\x31\x30\x30\x25\x3b\x68\x65\x69\x67\x68\x74\x3a\x31\x30\x30\x25\x3b\x62\x6f\x72\x64\x65\x72\x3a\x30\x7d";
 const esc = (s) =>
 	s.replace(
 		/[&<>"]/g,
-		(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+		(c) =>
+			({
+				"\x26": "\x26\x61\x6d\x70\x3b",
+				"\x3c": "\x26\x6c\x74\x3b",
+				"\x3e": "\x26\x67\x74\x3b",
+				"\x22": "\x26\x71\x75\x6f\x74\x3b",
+			})[c],
 	);
 function openBlank() {
-	const win = window.open("about:blank", "_blank");
+	const win = window.open(
+		"\x61\x62\x6f\x75\x74\x3a\x62\x6c\x61\x6e\x6b",
+		"\x5f\x62\x6c\x61\x6e\x6b",
+	);
 	if (!win) return false;
 	const doc = win.document;
 	doc.title = document.title;
-	const link = doc.createElement("link");
-	link.rel = "icon";
-	link.href = $("icon").href;
+	const link = doc.createElement("\x6c\x69\x6e\x6b");
+	link.rel = "\x69\x63\x6f\x6e";
+	link.href = $("\x69\x63\x6f\x6e").href;
 	doc.head.appendChild(link);
-	const style = doc.createElement("style");
+	const style = doc.createElement("\x73\x74\x79\x6c\x65");
 	style.textContent = FRAME_CSS;
 	doc.head.appendChild(style);
-	const frame = doc.createElement("iframe");
+	const frame = doc.createElement("\x69\x66\x72\x61\x6d\x65");
 	frame.src = location.href;
 	doc.body.appendChild(frame);
 	panic();
@@ -1440,8 +1786,10 @@ function openBlob() {
 		`<link rel="icon" href="${esc($("icon").href)}">` +
 		`<style>${FRAME_CSS}</style></head>` +
 		`<body><iframe src="${esc(location.href)}"></iframe></body></html>`;
-	const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-	const win = window.open(url, "_blank");
+	const url = URL.createObjectURL(
+		new Blob([html], { type: "\x74\x65\x78\x74\x2f\x68\x74\x6d\x6c" }),
+	);
+	const win = window.open(url, "\x5f\x62\x6c\x61\x6e\x6b");
 	if (!win) {
 		URL.revokeObjectURL(url);
 		return false;
@@ -1450,55 +1798,68 @@ function openBlob() {
 	return true;
 }
 function launch(mode) {
-	const ok = mode === "blob" ? openBlob() : openBlank();
-	$("cloak-status").textContent = ok
+	const ok = mode === "\x62\x6c\x6f\x62" ? openBlob() : openBlank();
+	$("\x63\x6c\x6f\x61\x6b\x2d\x73\x74\x61\x74\x75\x73").textContent = ok
 		? ""
-		: "allow pop-ups, then click anywhere";
+		: "\x61\x6c\x6c\x6f\x77\x20\x70\x6f\x70\x2d\x75\x70\x73\x2c\x20\x74\x68\x65\x6e\x20\x63\x6c\x69\x63\x6b\x20\x61\x6e\x79\x77\x68\x65\x72\x65";
 	return ok;
 }
 function autoLaunch() {
 	if (window.self !== window.top) return;
-	if (new URLSearchParams(location.search).has("nocloak")) return;
-	if ($("auto").value === "off") return;
-	if (launch($("auto").value)) return;
+	if (new URLSearchParams(location.search).has("\x6e\x6f\x63\x6c\x6f\x61\x6b"))
+		return;
+	if ($("\x61\x75\x74\x6f").value === "\x6f\x66\x66") return;
+	if (launch($("\x61\x75\x74\x6f").value)) return;
 	const retry = () => {
-		if ($("auto").value !== "off") launch($("auto").value);
+		if ($("\x61\x75\x74\x6f").value !== "\x6f\x66\x66")
+			launch($("\x61\x75\x74\x6f").value);
 	};
-	addEventListener("pointerdown", retry, { once: true });
-	addEventListener("keydown", retry, { once: true });
+	addEventListener("\x70\x6f\x69\x6e\x74\x65\x72\x64\x6f\x77\x6e", retry, {
+		once: true,
+	});
+	addEventListener("\x6b\x65\x79\x64\x6f\x77\x6e", retry, { once: true });
 }
 function restore(id, key, fallback) {
 	$(id).value = store.get(key, fallback);
 	if ($(id).value === "") $(id).value = fallback;
 }
-restore("cloak", "cloak", "none");
-restore("auto", "auto", "blank");
-$("cname").value = store.get("cname", "");
-$("cicon").value = store.get("cicon", "");
-$("decoy").value = store.get("decoy", "https://www.google.com/");
-$("guard").checked = store.get("guard", "0") === "1";
+restore("\x63\x6c\x6f\x61\x6b", "\x63\x6c\x6f\x61\x6b", "\x6e\x6f\x6e\x65");
+restore("\x61\x75\x74\x6f", "\x61\x75\x74\x6f", "\x62\x6c\x61\x6e\x6b");
+$("\x63\x6e\x61\x6d\x65").value = store.get("\x63\x6e\x61\x6d\x65", "");
+$("\x63\x69\x63\x6f\x6e").value = store.get("\x63\x69\x63\x6f\x6e", "");
+$("\x64\x65\x63\x6f\x79").value = store.get(
+	"\x64\x65\x63\x6f\x79",
+	"\x68\x74\x74\x70\x73\x3a\x2f\x2f\x77\x77\x77\x2e\x67\x6f\x6f\x67\x6c\x65\x2e\x63\x6f\x6d\x2f",
+);
+$("\x67\x75\x61\x72\x64").checked =
+	store.get("\x67\x75\x61\x72\x64", "\x30") === "\x31";
 showCustom();
-applyCloak(document, $("icon"));
-setAntiClose($("guard").checked);
-$("cloak").onchange = () => {
-	store.set("cloak", $("cloak").value);
+applyCloak(document, $("\x69\x63\x6f\x6e"));
+setAntiClose($("\x67\x75\x61\x72\x64").checked);
+$("\x63\x6c\x6f\x61\x6b").onchange = () => {
+	store.set("\x63\x6c\x6f\x61\x6b", $("\x63\x6c\x6f\x61\x6b").value);
 	showCustom();
-	applyCloak(document, $("icon"));
+	applyCloak(document, $("\x69\x63\x6f\x6e"));
 };
-$("cname").oninput = () => {
-	store.set("cname", $("cname").value);
-	applyCloak(document, $("icon"));
+$("\x63\x6e\x61\x6d\x65").oninput = () => {
+	store.set("\x63\x6e\x61\x6d\x65", $("\x63\x6e\x61\x6d\x65").value);
+	applyCloak(document, $("\x69\x63\x6f\x6e"));
 };
-$("cicon").oninput = () => {
-	store.set("cicon", $("cicon").value);
-	applyCloak(document, $("icon"));
+$("\x63\x69\x63\x6f\x6e").oninput = () => {
+	store.set("\x63\x69\x63\x6f\x6e", $("\x63\x69\x63\x6f\x6e").value);
+	applyCloak(document, $("\x69\x63\x6f\x6e"));
 };
-$("auto").onchange = () => store.set("auto", $("auto").value);
-$("decoy").onchange = () => store.set("decoy", $("decoy").value);
-$("guard").onchange = () => {
-	store.set("guard", $("guard").checked ? "1" : "0");
-	setAntiClose($("guard").checked);
+$("\x61\x75\x74\x6f").onchange = () =>
+	store.set("\x61\x75\x74\x6f", $("\x61\x75\x74\x6f").value);
+$("\x64\x65\x63\x6f\x79").onchange = () =>
+	store.set("\x64\x65\x63\x6f\x79", $("\x64\x65\x63\x6f\x79").value);
+$("\x67\x75\x61\x72\x64").onchange = () => {
+	store.set(
+		"\x67\x75\x61\x72\x64",
+		$("\x67\x75\x61\x72\x64").checked ? "\x31" : "\x30",
+	);
+	setAntiClose($("\x67\x75\x61\x72\x64").checked);
 };
-$("blank").onclick = () => launch("blank");
-$("blob").onclick = () => launch("blob");
+$("\x62\x6c\x61\x6e\x6b").onclick = () => launch("\x62\x6c\x61\x6e\x6b");
+$("\x62\x6c\x6f\x62").onclick = () => launch("\x62\x6c\x6f\x62");
 autoLaunch();
