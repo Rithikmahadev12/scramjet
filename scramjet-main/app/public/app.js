@@ -657,7 +657,7 @@ function createCz(host, { setup: setup }) {
 			const list = allThemes();
 			const hd = el("div", "themehead");
 			hd.append(
-				el("b", null, "Made for Jarvis"),
+				el("b", null, "Made for shell"),
 				el("span", null, `${list.length} setups`),
 			);
 			p.append(hd);
@@ -962,7 +962,7 @@ function finishSetup(done) {
 	store.set("jv-setup", "1");
 	$("setup").hidden = true;
 	$("setup").classList.remove("peek");
-	if (done) toast(`Welcome to Jarvis${state.name ? ", " + state.name : ""}`);
+	if (done) toast(`welcome back${state.name ? ", " + state.name : ""}`);
 	applyState();
 }
 $("skip").onclick = () => finishSetup(false);
@@ -1193,21 +1193,21 @@ let controllerP;
 async function startController() {
 	await navigator.serviceWorker.register("/i");
 	const reg = await navigator.serviceWorker.ready;
-	const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
-	const controller = new $plkmzCore.Controller({
+	const wsProtocol = location.protocol === "https:" ? "ws:" : "";
+	const controller = new $c.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
-		transport: new LibcurlTransport.LibcurlClient({
+		transport: new T.LibcurlClient({
 			wx: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ`,
 		}),
 		config: {
-			prefix: "/~/",
-			sablePath: "/e",
+			pfx: "/~/",
+			kpath: "/e",
 			wasmPath: "/f",
 			injectPath: "/h",
 			virtualWasmPath: "p.w",
 			codec: codec,
 		},
-		sableConfig: { maskedfiles: ["q.i", "p.w"] },
+		kcfg: { maskedfiles: ["q.i", "p.w"] },
 	});
 	await controller.wait();
 	return controller;
@@ -1360,7 +1360,7 @@ const icon = (color, text) =>
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="${color}"/><text x="8" y="12" font-size="11" text-anchor="middle" fill="white">${text}</text></svg>`,
 	);
 const cloaks = {
-	none: ["Jarvis OS", "data:,"],
+	none: ["shell os", "data:,"],
 	drive: ["My Drive", icon("#188038", "D")],
 	docs: ["Untitled document", icon("#1a73e8", '"61')],
 	tab: ["New Tab", "data:,"],
