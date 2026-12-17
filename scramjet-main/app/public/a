@@ -1193,13 +1193,13 @@ async function startController() {
 		}),
 		config: {
 			prefix: "\x2f\x7e\x2f",
-			kpath: "\x2f\x65",
+			sablePath: "\x2f\x65",
 			wasmPath: "\x2f\x66",
 			injectPath: "\x2f\x68",
 			virtualWasmPath: "\x70\x2e\x77",
 			codec: codec,
 		},
-		kcfg: { maskedfiles: ["\x71\x2e\x69", "\x70\x2e\x77"] },
+		sableConfig: { maskedfiles: ["\x71\x2e\x69", "\x70\x2e\x77"] },
 	});
 	await controller.wait();
 	try { await controller.execute(await (await fetch(configPath())).text()); } catch {}
