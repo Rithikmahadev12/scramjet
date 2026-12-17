@@ -1193,13 +1193,13 @@ async function startController() {
 		}),
 		config: {
 			pfx: "/~/",
-			kpath: "/e",
+			sablePath: "/e",
 			wasmPath: "/f",
 			injectPath: "/h",
 			virtualWasmPath: "p.w",
 			codec: codec,
 		},
-		kcfg: { maskedfiles: ["q.i", "p.w"] },
+		sableConfig: { maskedfiles: ["q.i", "p.w"] },
 	});
 	await controller.wait();
 	return controller;
