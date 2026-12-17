@@ -1278,11 +1278,13 @@ function normalize(v) {
 	if (/^https?:\/\//.test(v)) return v;
 	return v.includes("\x2e") && !v.includes("\x20")
 		? "\x68\x74\x74\x70\x73\x3a\x2f\x2f" + v
-		: "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x64\x75\x63\x6b\x64\x75\x63\x6b\x67\x6f\x2e\x63\x6f\x6d\x2f\x3f\x71\x3d" + encodeURIComponent(v);
+		: "\x2f\x73\x3f\x71\x3d" + encodeURIComponent(v);
 }
 async function navigate(raw) {
-	const url = normalize(raw);
+	let url = normalize(raw);
 	if (!url) return;
+	if (url.startsWith("/s?q=")) url = "https://duckduckgo.com/?q=" + url.slice(5);
+	if (!/^https?:\/\//.test(url)) url = "https://" + url;
 	const t = active ?? newTab();
 	try {
 		$("\x73\x74\x61\x74\x75\x73").textContent = "\x6c\x6f\x61\x64\x69\x6e\x67";
