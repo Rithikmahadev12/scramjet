@@ -1,9 +1,9 @@
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Constructor, Returns, Type } from "@client/webidl";
 import { readWorkerOptions, readWorkletOptions } from "@client/helpers";
 import { String_indexOf, String_substring } from "@/shared/snapshot";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const scoped = (name: string) => `${client.scopeOrigin}@${name}`;
 
 	/**
@@ -102,7 +102,7 @@ export default function (client: SableClient, self: Self) {
 					// `destination` is deliberately left to the browser, which
 					// reports `audioworklet` / `paintworklet`. Naming `script` here
 					// would route the body through the module rewriter, and the
-					// result references the `$yebese$*` helpers - which a
+					// result references the `$zq$*` helpers - which a
 					// `WorkletGlobalScope` does not have and cannot be given, so it
 					// would turn a worklet that merely leaks URLs into one that
 					// throws on load.

@@ -13,7 +13,7 @@
  * https://html.spec.whatwg.org/multipage/parsing.html#html-fragment-parsing-algorithm
  */
 
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { nodeClient, trustedString } from "@client/trustedtypes";
 import { rewriteHtml, unrewriteHtml } from "@rewriters/html";
@@ -44,7 +44,7 @@ const SVG_HTML_INTEGRATION_POINTS = ["foreignObject", "desc", "title"];
  * https://html.spec.whatwg.org/multipage/parsing.html#mathml-text-integration-point
  */
 export function foreignContextForElement(
-	client: SableClient,
+	client: ZClient,
 	element: Element,
 ): ForeignContext {
 	const nElement = new client.native.Element(element);
@@ -80,7 +80,7 @@ export function foreignContextForElement(
  * which is what a fragment replacing or sitting beside it is parsed in.
  */
 export function insideForeignContext(
-	client: SableClient,
+	client: ZClient,
 	element: Element | null,
 ): ForeignContext {
 	if (!element) return "html";
@@ -90,7 +90,7 @@ export function insideForeignContext(
 	return parent ? foreignContextForElement(client, parent) : "html";
 }
 
-export default function (client: SableClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	const text = client.text;
 
 	const parse = (

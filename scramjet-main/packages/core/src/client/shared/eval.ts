@@ -1,12 +1,12 @@
 import { rewriteJs } from "@rewriters/js";
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Object_defineProperty } from "@/shared/snapshot";
 import { isTrustedScript, trustedEvalString } from "@client/trustedtypes";
 import { assertEvalAllowed } from "@client/csp";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	// used for relaying *direct eval*
-	// eval("...") -> eval($yebese$rewrite("..."))
+	// eval("...") -> eval($zq$rewrite("..."))
 	Object_defineProperty(self, client.config.globals.rewritefn, {
 		value: function (js: any) {
 			// if eval is called on anything other than a string, we should just return it unchanged
@@ -31,7 +31,7 @@ export default function (client: SableClient, self: Self) {
 	});
 }
 
-export function createIndirectEval(client: SableClient) {
+export function createIndirectEval(client: ZClient) {
 	const indirection = client.global.eval;
 	const relay = new Proxy(client.global.eval, {
 		apply(_target, _thisArg, args) {

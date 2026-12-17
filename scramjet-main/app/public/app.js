@@ -1201,13 +1201,13 @@ async function startController() {
 		}),
 		config: {
 			pfx: "/~/",
-			sablePath: "/e",
+			kpath: "/e",
 			wasmPath: "/f",
 			injectPath: "/h",
 			virtualWasmPath: "p.w",
 			codec: codec,
 		},
-		sableConfig: { maskedfiles: ["q.i", "p.w"] },
+		kcfg: { maskedfiles: ["q.i", "p.w"] },
 	});
 	await controller.wait();
 	return controller;

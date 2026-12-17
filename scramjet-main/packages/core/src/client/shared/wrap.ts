@@ -1,6 +1,6 @@
 import { iswindow } from "@client/entry";
 import { SABLECLIENT } from "@/symbols";
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 // import { argdbg } from "@client/shared/err";
 import {
 	Object_defineProperty,
@@ -10,7 +10,7 @@ import {
 	String_startsWith,
 } from "@/shared/snapshot";
 
-export function createWrapFn(client: SableClient, self: GlobalThis) {
+export function createWrapFn(client: ZClient, self: GlobalThis) {
 	let wrappedParent: Window | null = null;
 	let wrappedTop: Window | null = null;
 	if (iswindow) {
@@ -63,7 +63,7 @@ export function createWrapFn(client: SableClient, self: GlobalThis) {
 }
 
 export const order = 4;
-export default function (client: SableClient, self: GlobalThis) {
+export default function (client: ZClient, self: GlobalThis) {
 	// a temporary slot that $call can use to store the receiver
 	Object_defineProperty(self, client.config.globals.tempreceiverid, {
 		value: undefined,
@@ -182,7 +182,7 @@ export default function (client: SableClient, self: GlobalThis) {
 	);
 
 	// location = "..." can't be rewritten as wrapfn(location) = ..., so instead it will actually be rewritten as
-	// ((t)=>$yebese$tryset(location,"+=",t)||location+=t)(...);
+	// ((t)=>$zq$tryset(location,"+=",t)||location+=t)(...);
 	// it has to be a discrete function because there's always the possibility that "location" is a local variable
 	// we have to use an IIFE to avoid duplicating side-effects in the getter
 	Object_defineProperty(self, client.config.globals.trysetfn, {
@@ -204,17 +204,16 @@ export default function (client: SableClient, self: GlobalThis) {
 	// miss them -- but `getOwnPropertyNames` and `Reflect.ownKeys` report
 	// non-enumerable properties too, and walking the global is the first thing
 	// a fingerprinter does. A page reading
-	// `Object.getOwnPropertyNames(window)` got `$yebese`,
-	// `$yebeseController`, `$yebese$rewrite` and the rest back by name,
-	// and `Object.prototype` handed over `$yebese__location` and its
+	// `Object.getOwnPropertyNames(window)` got `$zq`,
+	// `$zq$ctl`, `$zq$rewrite` and the rest back by name,
+	// and `Object.prototype` handed over `$zq__location` and its
 	// siblings -- none of which exist on any browser.
 	//
-	// `$yebese` prefixes every one of them, and a page that has its own is
+	// `$zq` prefixes every one of them, and a page that has its own is
 	// already broken under a relay that claims the name. The one symbol on the
 	// global, the client's own, goes the same way
 	const isShimKey = (k: unknown) =>
-		k === SABLECLIENT ||
-		(typeof k === "string" && String_startsWith(k, "$yebese"));
+		k === SABLECLIENT || (typeof k === "string" && String_startsWith(k, "$zq"));
 	// they are only ever defined on the global and on Object.prototype, and
 	// every other object's keys are the page's own, whatever they are called
 	const objectPrototype = self.Object.prototype;
@@ -252,7 +251,7 @@ export default function (client: SableClient, self: GlobalThis) {
 		},
 	});
 
-	// the bundles' own globals, `$yebese` and `$yebeseController`, are
+	// the bundles' own globals, `$zq` and `$zq$ctl`, are
 	// ordinary assignments, so enumerable: `Object.keys(window)` and for-in
 	// would list them
 	for (const k of drain(Reflect_ownKeys(self))) {

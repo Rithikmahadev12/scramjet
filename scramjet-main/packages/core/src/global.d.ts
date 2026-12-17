@@ -8,14 +8,14 @@ declare global {
 		/**
 		 * The sable client belonging to a window.
 		 */
-		[import("./symbols").SABLECLIENT]: import("./client").SableClient;
+		[import("./symbols").SABLECLIENT]: import("./client").ZClient;
 	}
 
 	interface Document {
 		/**
 		 * Should be the same as window.
 		 */
-		[import("./symbols").SABLECLIENT]: import("./client").SableClient;
+		[import("./symbols").SABLECLIENT]: import("./client").ZClient;
 	}
 }
 

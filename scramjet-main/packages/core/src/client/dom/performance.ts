@@ -1,4 +1,4 @@
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import {
 	String,
 	String_endsWith,
@@ -7,7 +7,7 @@ import {
 } from "@/shared/snapshot";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export default function (client: SableClient) {
+export default function (client: ZClient) {
 	const visibleName = (name: string): string =>
 		String_startsWith(name, client.context.prefix.href)
 			? client.unrewriteUrl(name)

@@ -1,4 +1,4 @@
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import {
 	type ImportMapState,
 	parseImportMaps,
@@ -7,7 +7,7 @@ import {
 } from "@rewriters/importmap";
 import { Object_defineProperty, Promise_reject, _URL } from "@/shared/snapshot";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const boundimport = new client.native.window(self).Function(
 		"url",
 		"return import(url)",

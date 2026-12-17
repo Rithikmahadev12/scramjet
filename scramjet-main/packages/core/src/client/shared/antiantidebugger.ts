@@ -1,6 +1,6 @@
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 
-export default function (client: SableClient) {
+export default function (client: ZClient) {
 	client.Relay("console.clear", {
 		apply(ctx) {
 			// fuck you

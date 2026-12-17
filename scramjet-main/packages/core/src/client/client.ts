@@ -97,7 +97,7 @@ type RelayApplyThis<T extends string> =
 			: unknown
 		: ThisParameterType<Extract<GlobalTraverse<T>, AnyFunction>>;
 
-export type SableClientInit = {
+export type ZClientInit = {
 	context: SableContext;
 	transport: ProxyTransport;
 	sendSetCookie: (
@@ -105,7 +105,7 @@ export type SableClientInit = {
 		options?: CookieSyncOptions,
 	) => Promise<void>;
 	shouldBlockMessageEvent?: (ev: MessageEvent) => boolean;
-	hookSubcontext: (self: Self, frame?: HTMLIFrameElement) => SableClient;
+	hookSubcontext: (self: Self, frame?: HTMLIFrameElement) => ZClient;
 	initHeaders: RawHeaders;
 	/** document.referrer, for a document the relay served. */
 	referrer?: string;
@@ -180,7 +180,7 @@ export type Trap<T extends string> = {
 
 /**
  * The pair of call helpers every crossing into or out of an interceptor goes
- * through. See {@link SableClient.trampoline}.
+ * through. See {@link ZClient.trampoline}.
  */
 export type Trampoline = {
 	apply: typeof Reflect_apply;
@@ -284,10 +284,10 @@ type Slot = {
 };
 
 export type SableModule = {
-	enabled: (client: SableClient, self: GlobalThis) => boolean | undefined;
-	disabled: (client: SableClient, self: GlobalThis) => void | undefined;
+	enabled: (client: ZClient, self: GlobalThis) => boolean | undefined;
+	disabled: (client: ZClient, self: GlobalThis) => void | undefined;
 	order: number | undefined;
-	default: (client: SableClient, self: GlobalThis) => void;
+	default: (client: ZClient, self: GlobalThis) => void;
 };
 
 function findBox(global: Window, seen: Window[]): SingletonBox | null {
@@ -377,7 +377,7 @@ function isAboutBlankOrSrcdoc(url: _URL): boolean {
 	);
 }
 
-export class SableClient {
+export class ZClient {
 	locationRelay: any;
 	indirectEval: any;
 	private readonly creatorOrigin: string | null;
@@ -388,7 +388,7 @@ export class SableClient {
 	 * its base URL, which an about:blank or srcdoc document resolves against
 	 * in place of its own URL.
 	 */
-	private readonly creator: SableClient | null;
+	private readonly creator: ZClient | null;
 	/** whether this document's frame sandbox forces it into an opaque origin */
 	private readonly sandboxedOrigin: boolean;
 	serviceWorker: ServiceWorkerContainer;
@@ -534,7 +534,7 @@ export class SableClient {
 
 	constructor(
 		public global: GlobalThis,
-		public init: SableClientInit,
+		public init: ZClientInit,
 	) {
 		if (SABLECLIENT in global) {
 			dbg.error(
@@ -891,7 +891,7 @@ export class SableClient {
 	 *
 	 * https://html.spec.whatwg.org/multipage/document-sequences.html#creating-a-new-browsing-context
 	 */
-	private captureCreator(): SableClient | null {
+	private captureCreator(): ZClient | null {
 		// a worker has neither relationship, and its URL is never about:blank
 		if (!iswindow) return null;
 
@@ -1963,7 +1963,7 @@ return { apply, construct };
 	 * opaque sandboxed frame's), `"foreign"` for one sable does not control
 	 * - the embedder - and otherwise the parent's client.
 	 */
-	parentFrame(): SableClient | "top" | "unreachable" | "foreign" {
+	parentFrame(): ZClient | "top" | "unreachable" | "foreign" {
 		try {
 			const parent = this.global.parent.window;
 			if (parent === this.global.window) return "top";
@@ -1975,9 +1975,9 @@ return { apply, construct };
 	}
 
 	/** The topmost yebese-controlled window this one is inside, or itself. */
-	topmostClient(): SableClient {
+	topmostClient(): ZClient {
 		// eslint-disable-next-line @typescript-eslint/no-this-alias
-		let current: SableClient = this;
+		let current: ZClient = this;
 		for (;;) {
 			const parent = current.parentFrame();
 			if (typeof parent !== "object") return current;
@@ -2019,7 +2019,7 @@ return { apply, construct };
 
 	// The client whose realm created `obj`.
 	// note: this is based on a heuristic that can be fooled, i don't know of a 100% reliable way to do this
-	relevantClient(obj: any): SableClient {
+	relevantClient(obj: any): ZClient {
 		let current = obj;
 
 		// bounded: a page can build an arbitrarily long prototype chain

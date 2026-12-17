@@ -1,6 +1,6 @@
 import { iswindow } from "@client/entry";
 import { Arguments, Returns } from "@client/webidl";
-import { SableClient, type Trap } from "@client/index";
+import { ZClient, type Trap } from "@client/index";
 import {
 	readAddEventListenerOptions,
 	readEventListenerOptions,
@@ -22,7 +22,7 @@ import {
 	Array_includes,
 } from "@/shared/snapshot";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const handlers = {
 		message: {
 			init(this: MessageEvent) {
@@ -40,9 +40,9 @@ export default function (client: SableClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$yebese$messagetype")
+						Object_hasOwn(data, "$zq$messagetype")
 					) {
-						const cl = client.box.clientIds.get(data.$yebese$clientid);
+						const cl = client.box.clientIds.get(data.$zq$clientid);
 						// a sender whose client has since gone - its document
 						// navigated away - leaves nothing better than the native
 						if (cl) return cl.global;
@@ -54,7 +54,7 @@ export default function (client: SableClient, self: Self) {
 				 * The *sender's* origin, fixed when the message was posted.
 				 *
 				 * `postmessage.ts` stamps every message it sends with a
-				 * `$yebese$messagetype` saying which shape it is, so that is
+				 * `$zq$messagetype` saying which shape it is, so that is
 				 * what gets read here rather than guessing from whether an
 				 * origin happens to be present.
 				 */
@@ -64,15 +64,14 @@ export default function (client: SableClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$yebese$messagetype")
+						Object_hasOwn(data, "$zq$messagetype")
 					) {
 						// ports, workers and a worker's own `postMessage` carry no
 						// origin, and neither does the event a browser fires for
 						// them - it is the empty string
-						if (data.$yebese$messagetype === "worker") return "";
+						if (data.$zq$messagetype === "worker") return "";
 
-						if (Object_hasOwn(data, "$yebese$origin"))
-							return data.$yebese$origin;
+						if (Object_hasOwn(data, "$zq$origin")) return data.$zq$origin;
 					}
 
 					// not one of ours: a control message from the service worker or
@@ -86,9 +85,9 @@ export default function (client: SableClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$yebese$data")
+						Object_hasOwn(data, "$zq$data")
 					)
-						return data.$yebese$data;
+						return data.$zq$data;
 
 					return data;
 				},
@@ -225,7 +224,7 @@ export default function (client: SableClient, self: Self) {
 			// one sable dispatched standing in for the platform. It is
 			// deliberately *not* run through `handlers`: a fake WebSocket's
 			// `message` is not a postMessage envelope, and unwrapping it as one
-			// would hand the page `$yebese$data`
+			// would hand the page `$zq$data`
 			return wrapEvent(event, trustedProps);
 		}
 
@@ -608,7 +607,7 @@ export default function (client: SableClient, self: Self) {
 	 *
 	 * `window.event` is the event currently being dispatched, and for a type we
 	 * wrap the page has to be handed the same stand-in its listeners were given
-	 * - otherwise it reads `$yebese$data` off the raw event and the relay's
+	 * - otherwise it reads `$zq$data` off the raw event and the relay's
 	 * origin off `origin`.
 	 *
 	 * Answered from the native rather than remembered: the browser already

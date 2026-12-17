@@ -22,7 +22,7 @@
  * there is - `img.src` is the first thing a fingerprint reads.
  */
 
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns, Type, idlUSVString } from "@client/webidl";
 import { frozenBaseUrl, unrewriteUrl } from "@rewriters/url";
 import { XLINK_NAMESPACE } from "@client/attributes";
@@ -35,7 +35,7 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const attrs = client.attributes;
 
 	const DOCUMENT_NODE = 9;

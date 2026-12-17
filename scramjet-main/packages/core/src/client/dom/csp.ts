@@ -1,7 +1,7 @@
-import type { SableClient } from "@client/index";
+import type { ZClient } from "@client/index";
 import { initializeCsp } from "@client/csp";
 
 export const order = -100;
-export default function (client: SableClient) {
+export default function (client: ZClient) {
 	initializeCsp(client);
 }

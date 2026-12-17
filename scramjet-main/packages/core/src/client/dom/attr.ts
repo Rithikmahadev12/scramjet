@@ -18,7 +18,7 @@
  * https://dom.spec.whatwg.org/#interface-attr
  */
 
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	isInternalAttribute,
@@ -56,7 +56,7 @@ function indexOf(prop: string | symbol): number {
 	return `${index}` === prop ? index : -1;
 }
 
-export default function (client: SableClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	const attrs = client.attributes;
 
 	/**
@@ -358,9 +358,7 @@ export default function (client: SableClient, _self: Self) {
 						qualifiedName,
 					);
 				if (isInternalAttribute(qualifiedName)) {
-					return new client.native.NamedNodeMap(map).removeNamedItem(
-						"yebese-attr",
-					);
+					return new client.native.NamedNodeMap(map).removeNamedItem("zq-a");
 				}
 
 				const name = attrs.qualify(element, qualifiedName);

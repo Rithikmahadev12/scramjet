@@ -1,8 +1,8 @@
-import { GlobalScope, SableClient } from "@client/index";
+import { GlobalScope, ZClient } from "@client/index";
 import { openWindowSteps } from "@client/helpers";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export default function (client: SableClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	client.Intercept(
 		class extends GlobalScope {
 			// https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-open

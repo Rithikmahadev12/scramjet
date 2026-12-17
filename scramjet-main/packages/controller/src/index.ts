@@ -35,7 +35,7 @@ import { assertRuntimeSableVersion } from "./version";
 export { versionInfo } from "./version";
 export type Config = {
 	prefix: string;
-	sablePath: string;
+	kpath: string;
 	injectPath: string;
 	wasmPath: string;
 	virtualWasmPath: string;
@@ -44,7 +44,7 @@ export type Config = {
 
 export const config: Config = {
 	prefix: "/~/bphkt/",
-	sablePath: "/ivwhzh/dxzdgd.js",
+	kpath: "/ivwhzh/dxzdgd.js",
 	injectPath: "/tsxfvn/cuxnen.i",
 	wasmPath: "/myrbut/ryrzuw.w",
 	virtualWasmPath: "saxbr.j",
@@ -62,7 +62,7 @@ export const config: Config = {
 	},
 };
 
-const sableConfig: Partial<SableConfig> = {
+const kcfg: Partial<SableConfig> = {
 	flags: {
 		...sableDefaultConfig.flags,
 	},
@@ -87,10 +87,10 @@ export class ManagedPlugin extends Plugin {
 	}
 }
 
-const COOKIE_DB_NAME = "__yebese_controller";
+const COOKIE_DB_NAME = "__zq_db";
 const COOKIE_STORE_NAME = "state";
 const COOKIE_STATE_KEY = "cookies";
-const BROADCASTCHANNEL_NAME = "__yebese_controller_channel";
+const BROADCASTCHANNEL_NAME = "__zq_ch";
 
 let cookieDbPromise: Promise<IDBDatabase> | null = null;
 
@@ -202,7 +202,7 @@ type ControllerInit = {
 	serviceworker: ServiceWorker;
 	transport: ProxyTransport;
 	config?: Partial<Config>;
-	sableConfig?: Partial<SableConfig>;
+	kcfg?: Partial<SableConfig>;
 };
 
 type FrameOptions = {
@@ -217,7 +217,7 @@ type FrameOptions = {
 export class Controller {
 	id: string;
 	config: Config;
-	sableConfig: SableConfig;
+	kcfg: SableConfig;
 	prefix: string;
 	cookieJar = new CookieJar();
 	frames: Frame[] = [];
@@ -453,11 +453,8 @@ export class Controller {
 		assertRuntimeSableVersion();
 		this.id = makeId();
 		this.config = deepMerge(config, init.config || {}) as Config;
-		this.sableConfig = deepMerge(sableConfig, sableDefaultConfig);
-		this.sableConfig = deepMerge(
-			this.sableConfig,
-			init.sableConfig || {},
-		) as SableConfig;
+		this.kcfg = deepMerge(kcfg, sableDefaultConfig);
+		this.kcfg = deepMerge(this.kcfg, init.kcfg || {}) as SableConfig;
 		this.prefix = this.config.prefix + this.id + "/";
 		this.serviceWorkerController = init.serviceworker;
 
@@ -686,14 +683,14 @@ function yieldGetInjectScripts(
 			);
 		}
 		return [
-			script(config.sablePath),
+			script(config.kpath),
 			script(prefix.href + config.virtualWasmPath),
 			script(config.injectPath),
 			script(
 				"data:text/javascript;charset=utf-8;base64," +
 					base64Encode(`
-					document.querySelectorAll("script[yebese-injected]").forEach(script => script.remove());
-					$yebeseController.load({
+					document.querySelectorAll("script[zq-i]").forEach(script => script.remove());
+					$zq$ctl.load({
 						config: ${JSON.stringify(config)},
 						sjconfig: ${JSON.stringify(sjconfig)},
 						prefix: new URL("${prefix.href}"),
@@ -718,7 +715,7 @@ export class Frame {
 	 * The controller's config with this frame's flags applied. A frame with its
 	 * own flags takes a copy when it is created.
 	 */
-	sableConfig: SableConfig;
+	kcfg: SableConfig;
 	fetchHandler: SableFetchHandler;
 	hooks: {
 		fetch: FetchHooks;
@@ -728,13 +725,13 @@ export class Frame {
 
 	get context(): SableContext {
 		return {
-			config: this.sableConfig,
+			config: this.kcfg,
 			prefix: new URL(this.prefix, location.href),
 			cookieJar: this.controller.cookieJar,
 			interface: {
 				getInjectScripts: yieldGetInjectScripts(
 					this.controller.config,
-					this.sableConfig,
+					this.kcfg,
 					new URL(this.prefix, location.href),
 					this.controller.cookieJar,
 					this.controller.config.codec.encode,
@@ -743,18 +740,18 @@ export class Frame {
 				getWorkerInjectScripts: (meta, type, script) => {
 					let str = "";
 
-					str += script(this.controller.config.sablePath);
+					str += script(this.controller.config.kpath);
 					str += script(this.prefix + this.controller.config.virtualWasmPath);
 					str += script(
 						"data:text/javascript;charset=utf-8;base64," +
 							base64Encode(`
 					(()=>{
-						const { SableClient, CookieJar, setWasm } = $yebese;
+						const { ZClient, CookieJar, setWasm } = $zq;
 
 						setWasm(Uint8Array.from(atob(self.WASM), (c) => c.charCodeAt(0)));
 						delete self.WASM;
 
-						const sjconfig = ${JSON.stringify(this.sableConfig)};
+						const sjconfig = ${JSON.stringify(this.kcfg)};
 						const prefix = new URL("${this.prefix}", location.href);
 
 						const context = {
@@ -766,7 +763,7 @@ export class Frame {
 							},
 						};
 
-						const client = new SableClient(globalThis, {
+						const client = new ZClient(globalThis, {
 							context,
 							transport: null,
 						});
@@ -794,12 +791,12 @@ export class Frame {
 		this.prefix = this.controller.prefix + this.id + "/";
 		// without overrides the frame shares the controller's config, so changes
 		// to it still reach the frame
-		this.sableConfig = options.flags
+		this.kcfg = options.flags
 			? {
-					...controller.sableConfig,
-					flags: { ...controller.sableConfig.flags, ...options.flags },
+					...controller.kcfg,
+					flags: { ...controller.kcfg.flags, ...options.flags },
 				}
-			: controller.sableConfig;
+			: controller.kcfg;
 
 		this.fetchHandler = new SableFetchHandler({
 			crossOriginIsolated: self.crossOriginIsolated,

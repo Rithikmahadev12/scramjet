@@ -1,6 +1,6 @@
 import { IncrementalHtmlRewriter, rewriteHtml } from "@rewriters/html";
 import { rewriteBlob } from "@rewriters/url";
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import {
 	Array_join,
 	String,
@@ -14,7 +14,7 @@ import { openWindowSteps } from "@client/helpers";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { rewriteAttributeSelectors } from "@client/selectors";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const nativeGlobal = new client.native.window(self);
 
 	function resetDocumentWriter(document: Document) {
@@ -262,7 +262,7 @@ export default function (client: SableClient, self: Self) {
 
 				// the relay worked it out when it served the document, and the
 				// document may be another frame's
-				const owner: SableClient | undefined = (view as any)[SABLECLIENT];
+				const owner: ZClient | undefined = (view as any)[SABLECLIENT];
 				const served = (owner ?? client).documentReferrer;
 				if (served !== undefined) return served;
 

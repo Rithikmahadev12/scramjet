@@ -9,10 +9,10 @@ import {
 import { SABLECLIENT } from "@/symbols";
 // type-only: `client.ts` imports from here, and a value import would close the
 // cycle at runtime
-import type { SableClient } from "./client";
+import type { ZClient } from "./client";
 import { dictionaryReader } from "./webidl";
 
-const GENERATED_NAME_PREFIX = "yebese-frame-";
+const GENERATED_NAME_PREFIX = "zq-f-";
 
 /**
  * A name for the emulated top-level's frame when it has none, so that targets
@@ -52,7 +52,7 @@ export function getOwnPropertyDescriptorHandler(target, prop) {
  *
  */
 export function openWindowSteps(
-	client: SableClient,
+	client: ZClient,
 	nativeOpen: (
 		url?: string,
 		target?: string,

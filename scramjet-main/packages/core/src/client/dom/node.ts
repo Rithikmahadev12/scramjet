@@ -8,7 +8,7 @@
  * https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute
  */
 
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { mirroredAttributeName } from "@client/attributes";
 import {
@@ -28,7 +28,7 @@ const CDATA_SECTION_NODE = 4;
 const DOCUMENT_NODE = 9;
 const DOCUMENT_FRAGMENT_NODE = 11;
 
-export default function (client: SableClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	const text = client.text;
 	const attrs = client.attributes;
 

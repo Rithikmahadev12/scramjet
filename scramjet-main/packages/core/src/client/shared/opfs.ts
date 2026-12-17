@@ -1,11 +1,11 @@
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { encodeURIComponent } from "@/shared/snapshot";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export const enabled = (client: SableClient, self: Self) =>
+export const enabled = (client: ZClient, self: Self) =>
 	"StorageManager" in self && "FileSystemHandle" in self;
 
-export default function (client: SableClient) {
+export default function (client: ZClient) {
 	const scopeName = () => encodeURIComponent(client.scopeOrigin);
 
 	client.Intercept(

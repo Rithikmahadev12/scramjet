@@ -12,7 +12,7 @@ import {
 	Object_setPrototypeOf,
 	Promise_then,
 } from "@/shared/snapshot";
-import { SableClient } from "@client/client";
+import { ZClient } from "@client/client";
 import {
 	Arguments,
 	Constructor,
@@ -75,9 +75,9 @@ function readWebSocketCloseInfo(value: unknown): {
 	return out;
 }
 
-export const enabled = (client: SableClient, self: Self) =>
+export const enabled = (client: ZClient, self: Self) =>
 	"WebSocketStream" in self;
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const {
 		ArrayBuffer,
 		Promise,

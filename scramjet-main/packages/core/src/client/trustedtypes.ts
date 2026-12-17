@@ -1,21 +1,21 @@
-import type { SableClient } from "@client/index";
+import type { ZClient } from "@client/index";
 import { Reflect_apply, String } from "@/shared/snapshot";
 import { policiesFor } from "@client/csp";
 
 type TrustedType = "TrustedHTML" | "TrustedScript" | "TrustedScriptURL";
 
-function required(client: SableClient): boolean {
+function required(client: ZClient): boolean {
 	return policiesFor(client).some((policy) =>
 		policy.get("require-trusted-types-for")?.includes("'script'"),
 	);
 }
 
-export function nodeClient(client: SableClient, node: Node): SableClient {
+export function nodeClient(client: ZClient, node: Node): ZClient {
 	const document = new client.native.Node(node).ownerDocument;
 	return client.box.documents.get(document) ?? client;
 }
 
-export function isTrustedScript(client: SableClient, value: unknown): boolean {
+export function isTrustedScript(client: ZClient, value: unknown): boolean {
 	const factory = new client.native.window(client.global).trustedTypes;
 	return (
 		!!factory &&
@@ -23,7 +23,7 @@ export function isTrustedScript(client: SableClient, value: unknown): boolean {
 	);
 }
 
-export function trustedEvalString(client: SableClient, value: unknown): string {
+export function trustedEvalString(client: ZClient, value: unknown): string {
 	// CSP's string-compilation check rejects a policy that changes the source,
 	// and converts callback failures to EvalError rather than leaking them.
 	// https://w3c.github.io/webappsec-csp/#can-compile-strings
@@ -39,7 +39,7 @@ export function trustedEvalString(client: SableClient, value: unknown): string {
 
 /** Validate the original input BEFORE rewriting; callbacks must never see relay code. */
 export function trustedString(
-	client: SableClient,
+	client: ZClient,
 	value: unknown,
 	type: TrustedType,
 	sink: string,

@@ -10,14 +10,14 @@
  * starts out with.
  */
 
-import { GlobalScope, SableClient } from "@client/index";
+import { GlobalScope, ZClient } from "@client/index";
 import { Type } from "@client/webidl";
 import { isGeneratedFrameName } from "@client/helpers";
 
 // before any script of the page's can read the name
 export const order = -10;
 
-export default function (client: SableClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	if (!client.isEmulatedTop) return;
 
 	client.Intercept(

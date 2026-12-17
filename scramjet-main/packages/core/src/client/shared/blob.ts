@@ -1,9 +1,9 @@
 import { rewriteBlob, unrewriteBlob } from "@rewriters/url";
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { String_startsWith } from "@/shared/snapshot";
 import { Arguments, Returns } from "@client/webidl";
 
-export default function (client: SableClient) {
+export default function (client: ZClient) {
 	client.Intercept(
 		class extends URL {
 			@Arguments("(Blob or MediaSource)")

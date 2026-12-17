@@ -1,5 +1,5 @@
 import { cssMayHoldUrl, rewriteCss, unrewriteCss } from "@rewriters/css";
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import {
 	Object_getOwnPropertyDescriptor,
 	Object_getOwnPropertyNames,
@@ -16,7 +16,7 @@ import {
 import { Arguments, Returns, Type, idlDOMString } from "@client/webidl";
 import { mirrorAttributeName } from "@client/attributes";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const rewrite = (css: string) => rewriteCss(css, client.context, client.meta);
 	const unrewrite = (css: string) => unrewriteCss(css, client.context);
 	const attrs = client.attributes;

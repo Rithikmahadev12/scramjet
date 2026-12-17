@@ -1,7 +1,7 @@
 import { Reflect_apply } from "@/shared/snapshot";
 // type-only: `client.ts` is what reaches this file, and a value import would
 // close the cycle at runtime
-import type { SableClient } from "./client";
+import type { ZClient } from "./client";
 
 /**
  * The IDL `EventHandler` - typed as its callback, though a non-callable
@@ -31,7 +31,7 @@ export class EventHandlerSlot {
 	private listener: ((this: EventTarget, event: Event) => void) | null = null;
 
 	constructor(
-		private readonly client: SableClient,
+		private readonly client: ZClient,
 		private readonly target: EventTarget,
 		private readonly type: string,
 	) {}

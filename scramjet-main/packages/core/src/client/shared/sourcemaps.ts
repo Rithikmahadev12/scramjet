@@ -6,7 +6,7 @@ import {
 	Reflect_apply,
 } from "@/shared/snapshot";
 import { base64ToBytes } from "@/shared/util";
-import { RelayCtx, SableClient } from "@client/index";
+import { RelayCtx, ZClient } from "@client/index";
 
 enum RewriteType {
 	Insert = 0,
@@ -39,7 +39,7 @@ function getEnd(rewrite: Rewrite): number {
 }
 
 export function registerRewrites(
-	client: SableClient,
+	client: ZClient,
 	buf: string | Uint8Array,
 	tag: string,
 ) {
@@ -121,7 +121,7 @@ function extractTag(fn: string): [string, number, number] | null {
 }
 
 function doUnrewrite(
-	client: SableClient,
+	client: ZClient,
 	ctx: RelayCtx<"Function.prototype.toString", "apply">,
 ) {
 	// not `ctx.fn.call`, which looks `call` up on the page-writable
@@ -181,10 +181,9 @@ function doUnrewrite(
 	return ctx.return(newString);
 }
 
-export const enabled = (client: SableClient) =>
-	client.flagEnabled("sourcemaps");
+export const enabled = (client: ZClient) => client.flagEnabled("sourcemaps");
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	// a script rewritten outside the client pushes its own sourcemap
 	Object_defineProperty(self, client.config.globals.pushsourcemapfn, {
 		value: (buf: string | Uint8Array, tag: string) => {

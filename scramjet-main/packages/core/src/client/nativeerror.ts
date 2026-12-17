@@ -143,7 +143,7 @@ export class NativeErrors {
 	 * script has run.
 	 *
 	 * A member borrowed across realms would want the receiver's realm rather
-	 * than this one - see `SableClient.relevantClient` - but an interceptor
+	 * than this one - see `ZClient.relevantClient` - but an interceptor
 	 * is installed per realm, so these agree for every call that is not
 	 * deliberately borrowing.
 	 */

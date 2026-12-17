@@ -1,5 +1,5 @@
 import { IncrementalHtmlRewriter } from "@/shared";
-import { SableClient } from "./client";
+import { ZClient } from "./client";
 import { SourceMaps } from "./shared/sourcemaps";
 import { ScriptRealm } from "./shared/incumbency";
 import {
@@ -17,16 +17,16 @@ import { FakeWebSocketStreamState } from "./shared/requests/WebSocketStream";
 import type { CspState } from "./csp";
 
 export class SingletonBox {
-	clients: SableClient[] = [];
+	clients: ZClient[] = [];
 	/**
 	 * Every client by its id, which is how a posted message names its sender -
 	 * see `shared/postmessage.ts` and `MessageEvent.source` in `shared/event.ts`.
 	 */
-	clientIds: _Map<string, SableClient> = new _Map();
-	cspStates: _WeakMap<SableClient, CspState> = new _WeakMap();
-	globals: _Map<Self, SableClient> = new _Map();
-	documents: _Map<Document, SableClient> = new _Map();
-	histories: _Map<History, SableClient> = new _Map();
+	clientIds: _Map<string, ZClient> = new _Map();
+	cspStates: _WeakMap<ZClient, CspState> = new _WeakMap();
+	globals: _Map<Self, ZClient> = new _Map();
+	documents: _Map<Document, ZClient> = new _Map();
+	histories: _Map<History, ZClient> = new _Map();
 	/**
 	 * The relay URL each site URL has had in a document's history. A link
 	 * written on the entry URL (`/catalog#reviews`, parsed while there) is
@@ -34,10 +34,10 @@ export class SingletonBox {
 	 * that same relay URL, or following the link is no longer a fragment
 	 * navigation and the document reloads.
 	 */
-	historyUrls: _WeakMap<SableClient, _Map<string, string>> = new _WeakMap();
-	objectPrototypes: _Map<object, SableClient> = new _Map();
-	locations: _Map<Location, SableClient> = new _Map();
-	functions: _Map<typeof Function, SableClient> = new _Map();
+	historyUrls: _WeakMap<ZClient, _Map<string, string>> = new _WeakMap();
+	objectPrototypes: _Map<object, ZClient> = new _Map();
+	locations: _Map<Location, ZClient> = new _Map();
+	functions: _Map<typeof Function, ZClient> = new _Map();
 	writeRewriters: _WeakMap<Document, IncrementalHtmlRewriter> = new _WeakMap(
 		[],
 	);
@@ -199,7 +199,7 @@ export class SingletonBox {
 	 * the same reason {@link incumbent} is.
 	 * https://html.spec.whatwg.org/multipage/webappapis.html#backup-incumbent-settings-object-stack
 	 */
-	backupincumbents: SableClient[] = [];
+	backupincumbents: ZClient[] = [];
 
 	/**
 	 * The members that read the incumbent, as installed - see `installBind`
@@ -220,9 +220,9 @@ export class SingletonBox {
 	 */
 	private nextClientId = 0;
 
-	constructor(public ownerclient: SableClient) {}
+	constructor(public ownerclient: ZClient) {}
 
-	registerClient(client: SableClient, global: Self) {
+	registerClient(client: ZClient, global: Self) {
 		this.clients.push(client);
 		this.globals.set(global, client);
 		this.documents.set(global.document, client);

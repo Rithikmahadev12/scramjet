@@ -5,7 +5,7 @@
  * live DOM, `nonce` is gone entirely, `style` has been through the CSS
  * rewriter. None of that may be visible to the page, so every rewritten
  * attribute is *mirrored* - the value the page wrote is kept alongside it in
- * `yebese-attr-<name>`, and every read answers out of the mirror.
+ * `zq-a-<name>`, and every read answers out of the mirror.
  *
  * The rules are the same ones the HTML rewriter applies while parsing
  * (`shared/htmlRules.ts`, plus the event handler attributes), so an attribute
@@ -17,18 +17,18 @@
  * {@link AttributeLayer} - `dom/element.ts`'s `Element` members, `dom/attr.ts`
  * for `Attr` and `NamedNodeMap`, `dom/reflect.ts` for the reflected IDL
  * attributes, and the text layer for a script's source. Nothing reads
- * `yebese-attr-` by hand.
+ * `zq-a-` by hand.
  *
  * Known hole: a MutationObserver sees the document, not this layer. One
  * `setAttribute("src", ...)` is two records - the mirror's, under its
- * `yebese-attr-` name, and the real attribute's - with rewritten values in
+ * `zq-a-` name, and the real attribute's - with rewritten values in
  * `oldValue`, and a stripped attribute's change shows up under the mirror's
  * name alone. Hiding them means wrapping every observer's callback and
  * `takeRecords` to filter and rename records, and to recover old values the
  * document never held.
  */
 
-import type { SableClient } from "@client/index";
+import type { ZClient } from "@client/index";
 import { htmlRules } from "@/shared/htmlRules";
 import {
 	SCRIPT_SOURCE_ATTRIBUTE,
@@ -58,8 +58,8 @@ import {
  * it. A trailing dash is required when computing a mirror, and that is the
  * only form we ever write.
  */
-const INTERNAL_PREFIX = "yebese-attr";
-const MIRROR_PREFIX = "yebese-attr-";
+const INTERNAL_PREFIX = "zq-a";
+const MIRROR_PREFIX = "zq-a-";
 
 /**
  * Where a script element's original source is kept, in base64. The name is the
@@ -127,7 +127,7 @@ export function mirrorAttributeName(qualifiedName: string): string {
 }
 
 /**
- * The attribute `internalName` mirrors: `"yebese-attr-src"` -> `"src"`.
+ * The attribute `internalName` mirrors: `"zq-a-src"` -> `"src"`.
  *
  * `""` for an internal attribute that mirrors nothing, and null for a name that
  * is not internal at all. The three cases are distinct - a caller walking the
@@ -219,7 +219,7 @@ export class AttributeLayer {
 	private readonly standIns = new _WeakMap<Element, _Map<string, Attr>>();
 	private readonly standInOwners = new _WeakMap<Attr, Element>();
 
-	constructor(private readonly client: SableClient) {
+	constructor(private readonly client: ZClient) {
 		this.raw = {
 			get: (element, name) =>
 				new client.native.Element(element).getAttribute(name),

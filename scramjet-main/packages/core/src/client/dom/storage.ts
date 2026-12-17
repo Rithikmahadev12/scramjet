@@ -1,4 +1,4 @@
-import { SableClient, type Trap } from "@client/index";
+import { ZClient, type Trap } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	Object_getPrototypeOf,
@@ -16,10 +16,10 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export const enabled = (_client: SableClient, self: Self) =>
+export const enabled = (_client: ZClient, self: Self) =>
 	"Storage" in self && "localStorage" in self;
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	// `scopeOrigin` rather than `url.origin`: an about:blank frame's storage
 	// area is its creator's, and its own URL has no origin to key on - so every
 	// one of them on every site would otherwise share the single "" namespace,

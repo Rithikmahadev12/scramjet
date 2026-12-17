@@ -16,7 +16,7 @@ import type {
 import {
 	CookieJar,
 	SABLECLIENT,
-	SableClient,
+	ZClient,
 	setWasm,
 	Tap,
 	type CookieSyncOptions,
@@ -186,7 +186,7 @@ type Init = {
 
 export function load(init: Init) {
 	if (SABLECLIENT in globalThis) {
-		((globalThis as any)[SABLECLIENT] as SableClient).syncDocumentInit({
+		((globalThis as any)[SABLECLIENT] as ZClient).syncDocumentInit({
 			initHeaders: init.initHeaders,
 			referrer: init.referrer,
 			cookies: init.cookies,
@@ -206,7 +206,7 @@ export function load(init: Init) {
 }
 
 class ExecutionContextWrapper {
-	client!: SableClient;
+	client!: ZClient;
 	cookieJar: CookieJar;
 	transport: RemoteTransport;
 	private handleServiceWorkerCookieMessage: (event: MessageEvent) => void;
@@ -322,7 +322,7 @@ class ExecutionContextWrapper {
 				codecDecode: this.init.codecDecode,
 			},
 		};
-		this.client = new SableClient(this.global, {
+		this.client = new ZClient(this.global, {
 			context,
 			transport: this.transport,
 			sendSetCookie: async (cookies, options) => {

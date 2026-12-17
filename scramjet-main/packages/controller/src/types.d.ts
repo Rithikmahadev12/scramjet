@@ -106,7 +106,7 @@ export type FrameInitHooks = {
 	pre: {
 		context: {
 			window: Window;
-			client: SableClient;
+			client: ZClient;
 			isTopLevel: boolean;
 		};
 		props: {};
@@ -114,7 +114,7 @@ export type FrameInitHooks = {
 	post: {
 		context: {
 			window: Window;
-			client: SableClient;
+			client: ZClient;
 			isTopLevel: boolean;
 		};
 		props: {};

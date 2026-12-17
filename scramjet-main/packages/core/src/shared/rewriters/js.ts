@@ -10,7 +10,7 @@ import {
 	Performance_now,
 } from "../snapshot";
 import { incumbencyMode } from "@/shared/incumbency";
-import type { SableClient } from "@client/index";
+import type { ZClient } from "@client/index";
 import { registerRewrites } from "@client/shared/sourcemaps";
 
 // eslint-disable-next-line sable-core/no-globals
@@ -127,7 +127,7 @@ export function rewriteJs(
 	 * with it - the map goes in the script's prelude, and the script hands it
 	 * to its client itself when it runs.
 	 */
-	client?: SableClient,
+	client?: ZClient,
 	/** see {@link eventHandlerPrelude} */
 	handlerPrelude = "",
 ): string | Uint8Array {

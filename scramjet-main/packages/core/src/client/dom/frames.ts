@@ -10,11 +10,11 @@
  * https://html.spec.whatwg.org/multipage/iframe-embed-object.html
  */
 
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { SABLECLIENT } from "@/symbols";
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	/**
 	 * The child's window, hooked on the way out.
 	 *

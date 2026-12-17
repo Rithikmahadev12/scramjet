@@ -1,7 +1,7 @@
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Type } from "@client/webidl";
 
-export default function (client: SableClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	client.Intercept(
 		class extends Document {
 			@Type("USVString")

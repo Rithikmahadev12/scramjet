@@ -9,13 +9,13 @@ import {
 	drain,
 } from "@/shared/snapshot";
 import { carriedHeaderName, uncarriedHeaderName } from "@/shared/headers";
-import { SableClient } from "@client/client";
+import { ZClient } from "@client/client";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export const enabled = (client: SableClient, self: Self) =>
+export const enabled = (client: ZClient, self: Self) =>
 	"XMLHttpRequest" in self;
 
-export default function (client: SableClient) {
+export default function (client: ZClient) {
 	client.Intercept(
 		class extends XMLHttpRequest {
 			@Arguments(

@@ -1,4 +1,4 @@
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns } from "@client/webidl";
 import {
 	Promise_all,
@@ -11,10 +11,10 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export const enabled = (_client: SableClient, self: Self) =>
+export const enabled = (_client: ZClient, self: Self) =>
 	"caches" in self && "Cache" in self && "CacheStorage" in self;
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const nGlobal = new client.native.window(self);
 	const scopePrefix = () => `${client.scopeOrigin}@`;
 	const scopedName = (name: string) => scopePrefix() + name;

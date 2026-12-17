@@ -1,5 +1,5 @@
 import { unrewriteUrl } from "@rewriters/url";
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { isOwnScript } from "@client/nativeerror";
 import { RAWFRAMES } from "@/symbols";
 import {
@@ -10,10 +10,9 @@ import {
 	String_split,
 } from "@/shared/snapshot";
 
-export const enabled = (client: SableClient) =>
-	client.flagEnabled("cleanErrors");
+export const enabled = (client: ZClient) => client.flagEnabled("cleanErrors");
 
-export default function (client: SableClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	// v8 only. all we need to do is clean the sable urls from stack traces
 	const closure = (error: any, frames: any[]) => {
 		// sable reading a stack for itself wants the CallSites, not the string

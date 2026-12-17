@@ -1,5 +1,5 @@
 import { iswindow, isworker } from "@client/entry";
-import { GlobalScope, SableClient } from "@client/index";
+import { GlobalScope, ZClient } from "@client/index";
 import {
 	Math_random,
 	Object_hasOwn,
@@ -77,16 +77,16 @@ function resolveWindowPostMessage(args: any[]): {
  * data.
  */
 export type WindowMessageEnvelope = {
-	$yebese$messagetype: "window";
+	$zq$messagetype: "window";
 	/** the sender's origin, serialized - what `MessageEvent.origin` says */
-	$yebese$origin: string;
-	$yebese$data: any;
-	$yebese$clientid: string;
+	$zq$origin: string;
+	$zq$data: any;
+	$zq$clientid: string;
 	/**
-	 * The {@link SableClient.originKey} the recipient's document has to have
+	 * The {@link ZClient.originKey} the recipient's document has to have
 	 * for the message to be delivered, or null for `"*"`.
 	 */
-	$yebese$target: string | null;
+	$zq$target: string | null;
 };
 
 /** whether `data` is an envelope {@link WindowMessageEnvelope} describes */
@@ -94,9 +94,9 @@ export function isWindowEnvelope(data: unknown): data is WindowMessageEnvelope {
 	return (
 		typeof data === "object" &&
 		data !== null &&
-		Object_hasOwn(data, "$yebese$messagetype") &&
-		(data as WindowMessageEnvelope).$yebese$messagetype === "window" &&
-		Object_hasOwn(data, "$yebese$target")
+		Object_hasOwn(data, "$zq$messagetype") &&
+		(data as WindowMessageEnvelope).$zq$messagetype === "window" &&
+		Object_hasOwn(data, "$zq$target")
 	);
 }
 
@@ -105,7 +105,7 @@ export function serializeOriginKey(key: string): string {
 	return String_startsWith(key, "about-opaque://") ? "null" : key;
 }
 
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const getLegacyRealm = (args: any[]) => {
 		let pollutant: any;
 
@@ -142,7 +142,7 @@ export default function (client: SableClient, self: Self) {
 					// before anything below can run page code: converting the
 					// options runs getters, and a getter that posts a message of
 					// its own is not the caller of this one
-					let sender: SableClient | null | undefined = incumbentFor(
+					let sender: ZClient | null | undefined = incumbentFor(
 						client,
 						interceptDepth(client),
 					);
@@ -181,11 +181,11 @@ export default function (client: SableClient, self: Self) {
 					}
 
 					const envelope: WindowMessageEnvelope = {
-						$yebese$messagetype: "window",
-						$yebese$origin: serializeOriginKey(sender.originKey),
-						$yebese$data: message,
-						$yebese$clientid: sender.id,
-						$yebese$target: target,
+						$zq$messagetype: "window",
+						$zq$origin: serializeOriginKey(sender.originKey),
+						$zq$data: message,
+						$zq$clientid: sender.id,
+						$zq$target: target,
 					};
 
 					// serialization, transfer and its errors, and the queued task
@@ -221,7 +221,7 @@ export default function (client: SableClient, self: Self) {
 			const data = new client.native.MessageEvent(event).data;
 			if (!isWindowEnvelope(data)) return;
 
-			const target = data.$yebese$target;
+			const target = data.$zq$target;
 			if (target === null || target === client.originKey) return;
 
 			new client.native.Event(event).stopImmediatePropagation();
@@ -232,18 +232,18 @@ export default function (client: SableClient, self: Self) {
 	client.Relay("BroadcastChannel.prototype.postMessage", {
 		apply(ctx) {
 			ctx.args[0] = {
-				$yebese$messagetype: "window",
+				$zq$messagetype: "window",
 				// TODO: need to actually look up the broadcastchannel itself in box i think
-				$yebese$origin: client.url.origin,
-				$yebese$data: ctx.args[0],
+				$zq$origin: client.url.origin,
+				$zq$data: ctx.args[0],
 			};
 		},
 	});
 
 	const makeWorkerPostMessageBody = (message: any) => {
 		return {
-			$yebese$messagetype: "worker",
-			$yebese$data: message,
+			$zq$messagetype: "worker",
+			$zq$data: message,
 		};
 	};
 

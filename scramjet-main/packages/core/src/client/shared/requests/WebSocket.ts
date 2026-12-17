@@ -11,7 +11,7 @@ import {
 	type BareCompatibleWebSocket,
 	type RawHeaders,
 } from "@m/proxy-transports";
-import { SableClient } from "@client/index";
+import { ZClient } from "@client/index";
 import {
 	Object_setPrototypeOf,
 	Promise_then,
@@ -74,7 +74,7 @@ export const utf8Length = (reason: string): number =>
  * with `WebSocketStream`'s close, which runs the same validation.
  */
 export function validateClose(
-	client: SableClient,
+	client: ZClient,
 	iface: "WebSocket" | "WebSocketStream",
 	code: number | undefined,
 	reason: string | undefined,
@@ -109,7 +109,7 @@ export function validateClose(
  * the socket then never opened, errored or closed.
  */
 export function parseWebSocketUrl(
-	client: SableClient,
+	client: ZClient,
 	iface: "WebSocket" | "WebSocketStream",
 	url: string,
 ): _URL {
@@ -170,7 +170,7 @@ const isToken = (s: string): boolean => {
  * with `WebSocketStream`: every protocol offered is a token, and none twice.
  */
 export function validateProtocols(
-	client: SableClient,
+	client: ZClient,
 	iface: "WebSocket" | "WebSocketStream",
 	protocols: readonly string[],
 ) {
@@ -207,7 +207,7 @@ export function validateProtocols(
  * included, to whatever host the page opened a socket to.
  */
 export function webSocketHeaders(
-	client: SableClient,
+	client: ZClient,
 	self: Self,
 	url: _URL,
 ): RawHeaders {
@@ -341,7 +341,7 @@ export type FakeWebSocketState = {
 
 	handlers: Record<"open" | "message" | "close" | "error", EventHandlerSlot>;
 };
-export default function (client: SableClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const {
 		WebSocket,
 		EventTarget,
