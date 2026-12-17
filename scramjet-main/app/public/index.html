@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Jarvis OS</title>
+		<link id="icon" rel="icon" href="data:," />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@500;900&family=UnifrakturCook:wght@700&display=swap"
+		/>
+		<link rel="stylesheet" href="/yjjha/gfpvck.css" />
+		<script src="/uhpfeir/xjtmhzc.js"></script>
+		<script src="/hpfrqn/xpcuwad.a"></script>
+		<script src="/azupym/ejzumgx.js"></script>
+	</head>
+	<body>
+		<div id="wall"></div>
+		<div id="shade"></div>
+
+		<main id="lock">
+			<div class="modepill mono" id="modepill"></div>
+			<section class="lock-left">
+				<div class="clock time"></div>
+				<div class="dateline">
+					<span id="lnum"></span><span class="black" id="lday"></span>
+				</div>
+				<p class="quote" id="quote"></p>
+				<form id="login" class="card">
+					<div class="seg">
+						<button type="button" id="tab-in" aria-pressed="true">
+							Sign In
+						</button>
+						<button type="button" id="tab-new" aria-pressed="false">
+							Create Account
+						</button>
+					</div>
+					<input
+						id="name"
+						placeholder="Nickname"
+						autocomplete="username"
+						aria-label="Nickname"
+					/>
+					<input
+						id="pass"
+						type="password"
+						placeholder="Password"
+						autocomplete="current-password"
+						aria-label="Password"
+					/>
+					<button id="enter" class="primary">Sign In &amp; Unlock</button>
+					<p id="error" role="alert"></p>
+					<div class="card-foot">
+						<span>Accounts stay on this device</span>
+						<button type="button" id="guest" class="link">Guest →</button>
+					</div>
+				</form>
+			</section>
+			<div class="sprite lock-sprite" data-sprite></div>
+			<div class="ospill"><i class="dot"></i>Jarvis OS</div>
+		</main>
+
+		<div id="desk" hidden>
+			<div id="hero">
+				<div class="clock time"></div>
+				<div class="dateline">
+					<span id="dnum"></span><span class="black" id="dday"></span>
+				</div>
+				<div class="rule"></div>
+				<div class="mono tagline" id="tagline"></div>
+			</div>
+			<div id="spritebox">
+				<div class="sprite" data-sprite></div>
+				<button id="badge" class="badge mono"></button>
+			</div>
+			<div id="nowshow" class="mono"></div>
+			<aside id="weekcard" class="panel">
+				<div class="mono kick">THIS WEEK</div>
+				<b>Make it yours</b>
+				<p>Pick a wallpaper, a colour and a layout. It updates instantly.</p>
+				<div class="row">
+					<button id="wk-open" class="accent">Open Settings</button>
+					<button id="wk-later">Later</button>
+				</div>
+			</aside>
+
+			<section
+				class="window panel"
+				id="browser"
+				data-w="1180"
+				data-h="720"
+				hidden
+			>
+				<header class="bar">
+					<span class="ttl"
+						><i data-ic="globe"></i>Browser
+						<small class="mono">JARVIS://</small></span
+					>
+					<div class="wc">
+						<button data-fsw aria-label="Full screen">
+							<i data-ic="fullscreen"></i>
+						</button>
+						<button data-min aria-label="Minimize">–</button>
+						<button data-max aria-label="Maximize">▢</button>
+						<button data-close aria-label="Close">✕</button>
+					</div>
+				</header>
+				<div class="browser" id="browserbody">
+					<aside class="side" id="side">
+						<div class="brand"><span class="logo"></span><b>Jarvis</b></div>
+						<button id="newtab-btn" class="newtab">
+							<i data-ic="plus"></i>New tab<kbd>Alt T</kbd>
+						</button>
+						<div class="label mono">
+							<span>OPEN</span><span id="tabcount">01</span>
+						</div>
+						<div id="tablist"></div>
+						<div class="pinned">
+							<button data-soon title="Arcade">
+								<i data-ic="game"></i>Arcade
+							</button>
+							<button data-soon title="AI"><i data-ic="spark"></i>AI</button>
+							<button data-open="settings">
+								<i data-ic="gear"></i>Settings
+							</button>
+						</div>
+					</aside>
+					<div class="main">
+						<div class="toolbar">
+							<button id="sidetoggle" aria-label="Toggle sidebar">
+								<i data-ic="panel"></i>
+							</button>
+							<button id="back" aria-label="Back">
+								<i data-ic="back"></i>
+							</button>
+							<button id="forward" aria-label="Forward">
+								<i data-ic="fwd"></i>
+							</button>
+							<button id="reload" aria-label="Reload">
+								<i data-ic="reload"></i>
+							</button>
+							<form id="go">
+								<div class="addr">
+									<i data-ic="globe"></i>
+									<input
+										id="address"
+										placeholder="Search or enter a URL"
+										aria-label="Address"
+										autocomplete="off"
+									/>
+									<i data-ic="star"></i>
+									<kbd>Ctrl K</kbd>
+								</div>
+								<button class="gobtn mono">GO ↗</button>
+							</form>
+							<button id="fs" aria-label="Fullscreen page">
+								<i data-ic="fullscreen"></i>
+							</button>
+							<button id="popout" aria-label="Open in a cloaked tab">
+								<i data-ic="popout"></i>
+							</button>
+						</div>
+						<span id="status" role="status"></span>
+						<div id="stage">
+							<div id="newtab">
+								<div class="nt-top">
+									<div>
+										<div class="ntclock time"></div>
+										<div class="mono ntdate" id="ntdate"></div>
+									</div>
+									<div class="nt-right">
+										<button id="nt-custom">
+											<i data-ic="brush"></i>Customize
+										</button>
+										<div class="mono nt-lines">
+											<span>◆ WELCOME BACK</span>
+											<span id="ntvisit"></span>
+											<span class="dim">CTRL K · COMMAND</span>
+										</div>
+									</div>
+								</div>
+								<div class="nt-mid">
+									<div class="sprite nt-sprite" data-sprite></div>
+									<div class="mono nt-sub">THE OPEN WEB, FROM HOME</div>
+									<h1>Jar<em>vis</em></h1>
+									<p>wander anywhere — return whenever.</p>
+									<form id="ntform">
+										<span class="mono seek">SEEK</span>
+										<input
+											id="ntq"
+											placeholder="Search the web or enter a URL"
+											aria-label="Search"
+											autocomplete="off"
+										/>
+										<span class="mono engine">DUCKDUCKGO</span>
+										<i data-ic="arrow"></i>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section
+				class="window panel"
+				id="settings"
+				data-w="980"
+				data-h="640"
+				hidden
+			>
+				<header class="bar">
+					<span class="ttl"><i data-ic="gear"></i>Settings</span>
+					<div class="wc">
+						<button data-min aria-label="Minimize">–</button>
+						<button data-max aria-label="Maximize">▢</button>
+						<button data-close aria-label="Close">✕</button>
+					</div>
+				</header>
+				<div id="settings-body"></div>
+			</section>
+
+			<section class="window panel" id="notes" data-w="520" data-h="460" hidden>
+				<header class="bar">
+					<span class="ttl"><i data-ic="doc"></i>Notes</span>
+					<div class="wc">
+						<button data-min aria-label="Minimize">–</button>
+						<button data-close aria-label="Close">✕</button>
+					</div>
+				</header>
+				<textarea
+					id="notetext"
+					placeholder="Type here. It saves on this device."
+					aria-label="Notes"
+				></textarea>
+			</section>
+
+			<section class="window panel" id="soon" data-w="480" data-h="280" hidden>
+				<header class="bar">
+					<span class="ttl" id="soon-title"></span>
+					<div class="wc"><button data-close aria-label="Close">✕</button></div>
+				</header>
+				<div class="soonbody mono">THIS APP IS COMING LATER.</div>
+			</section>
+
+			<div id="toast" class="mono" hidden></div>
+
+			<nav id="dock" class="panel">
+				<label class="dsearch">
+					<i data-ic="search"></i>
+					<input
+						id="dsearch"
+						placeholder="Search apps or the web"
+						aria-label="Search apps or the web"
+					/>
+				</label>
+				<div class="apps">
+					<button data-open="browser" title="Browser">
+						<i data-ic="globe"></i>
+					</button>
+					<button data-soon title="Files"><i data-ic="folder"></i></button>
+					<button data-open="notes" title="Notes"><i data-ic="doc"></i></button>
+					<button data-soon title="Games"><i data-ic="game"></i></button>
+					<button data-soon title="AI"><i data-ic="spark"></i></button>
+					<button data-soon title="Chat"><i data-ic="chat"></i></button>
+					<button data-open="settings" title="Settings">
+						<i data-ic="gear"></i>
+					</button>
+				</div>
+				<span class="sep"></span>
+				<div class="tray">
+					<i data-ic="wifi"></i><i data-ic="vol"></i>
+					<span class="bat" id="bat" hidden
+						><i data-ic="bat"></i><b id="batpct"></b
+					></span>
+					<i data-ic="bell"></i>
+					<div class="tclock">
+						<b id="tray-time"></b><small id="tray-date"></small>
+					</div>
+				</div>
+			</nav>
+		</div>
+
+		<div id="setup" hidden>
+			<section class="step" id="step1">
+				<div class="panel setup-card">
+					<div class="sc-head">
+						<span class="brand"><span class="logo"></span><b>Jarvis</b></span>
+						<span class="chip mono">SETUP</span>
+					</div>
+					<h1>Welcome to Jarvis</h1>
+					<p class="lead">
+						Your personal desktop inside a browser tab: apps, wallpapers and a
+						look that is yours. Pick a starting layout below.
+					</p>
+					<label class="mono lbl" for="sname">WHAT SHOULD WE CALL YOU?</label>
+					<input
+						id="sname"
+						placeholder="Your name or a nickname (optional)"
+						autocomplete="off"
+					/>
+					<div class="mono lbl">CHOOSE YOUR DESKTOP</div>
+					<div class="shells" id="shells"></div>
+					<div class="sc-foot">
+						<button id="skip" class="link">Skip setup</button>
+						<button id="make" class="primary">Make it yours →</button>
+					</div>
+				</div>
+				<div class="pvcol">
+					<div class="pv" data-pv></div>
+					<p class="mono pvnote">
+						That's your Jarvis. Everything you pick shows up here straight away.
+					</p>
+				</div>
+			</section>
+			<section class="step" id="step2" hidden>
+				<div class="panel cz-wrap" id="cz-setup"></div>
+				<div class="pvcol">
+					<div class="pv" data-pv></div>
+					<div class="pvbtns panel">
+						<button id="peek"><i data-ic="eye"></i>Hold to peek</button>
+						<button id="sample"><i data-ic="layout"></i>Sample windows</button>
+						<button id="pvmode"><i data-ic="sun"></i><span>Light</span></button>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<div id="extras" hidden>
+			<div id="x-cloak">
+				<label
+					>Tab cloak
+					<select id="cloak">
+						<option value="none">Off</option>
+						<option value="drive">My Drive</option>
+						<option value="docs">Untitled document</option>
+						<option value="tab">New Tab</option>
+						<option value="custom">Custom</option>
+					</select>
+				</label>
+				<label id="custom-name" hidden
+					>Custom tab title<input id="cname" placeholder="Classroom"
+				/></label>
+				<label id="custom-icon" hidden
+					>Custom icon URL<input id="cicon" placeholder="https://..."
+				/></label>
+				<label class="check"
+					><input id="guard" type="checkbox" /> Ask before closing</label
+				>
+				<label>Decoy address (press ` to jump there)<input id="decoy" /></label>
+				<label
+					>Open cloaked tab on launch
+					<select id="auto">
+						<option value="blank">about:blank</option>
+						<option value="blob">blob:</option>
+						<option value="off">Off</option>
+					</select>
+				</label>
+				<div class="row">
+					<button id="blank">Open in about:blank</button>
+					<button id="blob">Open in blob:</button>
+				</div>
+				<span id="cloak-status" role="status"></span>
+				<small>Add ?nocloak to the address to skip auto-launch once.</small>
+			</div>
+			<div id="x-account">
+				<div class="rowb">
+					<button id="rerun">Run setup again</button>
+					<button id="signout">Sign out</button>
+				</div>
+			</div>
+		</div>
+		<script src="/szkxj/rihrjr.js"></script>
+	</body>
+</html>

@@ -22,7 +22,7 @@ export type BooleanFlag = {
  */
 export function flagValue<K extends keyof IonjetFlags>(
 	flag: K,
-	context: IonjetContext
+	context: IonjetContext,
 ): IonjetFlags[K] {
 	return context.config.flags[flag];
 }
@@ -34,7 +34,7 @@ export function flagValue<K extends keyof IonjetFlags>(
  */
 export function flagEnabled(
 	flag: BooleanFlag,
-	context: IonjetContext
+	context: IonjetContext,
 ): boolean {
 	return flagValue(flag, context);
 }
@@ -46,12 +46,12 @@ export type IonjetInterface = {
 		meta: URLMeta,
 		root: Document,
 		htmlcontext: HtmlContext,
-		script: (src: string) => Element
+		script: (src: string) => Element,
 	): Element[];
 	getWorkerInjectScripts?(
 		meta: URLMeta,
 		isModule: boolean,
-		script: (src: string) => string
+		script: (src: string) => string,
 	): string;
 };
 

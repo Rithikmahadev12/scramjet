@@ -36,10 +36,10 @@ for (const level of ["log", "info", "warn", "error", "debug"] as const) {
 /** Print a block of lines with a single write, so it can't be split by another worker's output. */
 function writeBlock(
 	lines: Array<string | null | undefined | false>,
-	stream: NodeJS.WriteStream = process.stdout
+	stream: NodeJS.WriteStream = process.stdout,
 ) {
 	stream.write(
-		lines.filter((line) => line != null && line !== false).join("\n") + "\n"
+		lines.filter((line) => line != null && line !== false).join("\n") + "\n",
 	);
 }
 
@@ -48,8 +48,8 @@ async function exit(code: number): Promise<never> {
 	await Promise.all(
 		[process.stdout, process.stderr].map(
 			(stream) =>
-				new Promise<void>((resolve) => stream.write("", () => resolve()))
-		)
+				new Promise<void>((resolve) => stream.write("", () => resolve())),
+		),
 	);
 	process.exit(code);
 }
@@ -137,11 +137,7 @@ function createConsistencyTracker(requireBoth: boolean) {
 		const entry = getEntry(safeLabel);
 		entry.values[source] = value;
 
-		if (
-			!entry.settled &&
-			"ionjet" in entry.values &&
-			"bare" in entry.values
-		) {
+		if (!entry.settled && "ionjet" in entry.values && "bare" in entry.values) {
 			const ionjetValue = entry.values.ionjet;
 			const bareValue = entry.values.bare;
 			if (!isDeepStrictEqual(ionjetValue, bareValue)) {
@@ -242,7 +238,7 @@ async function discoverTests(): Promise<Test[]> {
 }
 
 async function loadExpectedFailingTests(
-	filePath: string
+	filePath: string,
 ): Promise<Set<string>> {
 	try {
 		const raw = await readFile(filePath, "utf-8");
@@ -263,7 +259,7 @@ async function loadExpectedFailingTests(
 
 async function writeExpectedFailingTests(
 	filePath: string,
-	tests: string[]
+	tests: string[],
 ): Promise<void> {
 	const payload: ExpectedFailingTestsFile = {
 		tests: [...tests].sort(),
@@ -278,11 +274,11 @@ async function createTestPage(
 		onConsistent?: (
 			source: HarnessKind,
 			label: string,
-			value: any
+			value: any,
 		) => Promise<void>;
 		collectCoverage?: boolean;
 		installBindings?: boolean;
-	}
+	},
 ): Promise<{
 	page: Page;
 	context: BrowserContext;
@@ -451,7 +447,7 @@ async function resetTestFrame(page: Page) {
 			() =>
 				new Promise<void>((resolve) => {
 					const iframe = document.getElementById(
-						"testframe"
+						"testframe",
 					) as HTMLIFrameElement | null;
 					// No previous document to tear down.
 					if (!iframe || iframe.getAttribute("src") === "about:blank") {
@@ -471,7 +467,7 @@ async function resetTestFrame(page: Page) {
 					// Never let a frame that won't fire `load` stall the run.
 					setTimeout(finish, 2000);
 					iframe.src = "about:blank";
-				})
+				}),
 		)
 		.catch(() => {});
 }
@@ -487,7 +483,7 @@ async function syncRunwayCleartextHarness(page: Page, test: Test) {
 			(window as any).__runwayCleartextHttpsHosts = payload.hosts;
 			(window as any).__runwayCleartextSite = payload.site;
 		},
-		{ hosts, site }
+		{ hosts, site },
 	);
 }
 
@@ -500,7 +496,7 @@ async function runTestOnHarness(
 	watchPage: (otherPage: Page) => () => void,
 	test: Test,
 	serverResult: Promise<TestResult> | null,
-	timeout: number = 30000
+	timeout: number = 30000,
 ): Promise<TestResult> {
 	// Must happen before this test arms the page, so that anything the previous
 	// document emits on the way out isn't charged to this test.
@@ -525,7 +521,7 @@ async function runTestOnHarness(
 		{
 			mode: test.incumbencyMode,
 			debugTrampolines: test.debugTrampolines,
-		}
+		},
 	);
 
 	try {
@@ -560,7 +556,7 @@ async function runTestOnHarness(
 						clearTimeout(timeoutId);
 					}
 				},
-				{ url: relayedUrl, timeout: Math.min(timeout, 5000) }
+				{ url: relayedUrl, timeout: Math.min(timeout, 5000) },
 			);
 		};
 
@@ -591,11 +587,11 @@ async function runTestOnHarness(
 			: appendRunwayToken(
 					runwayTestTargetUrl(test),
 					runwayToken,
-					test.name.startsWith("wpt-")
+					test.name.startsWith("wpt-"),
 				);
 		const harnessResultPromise = waitForResult(
 			timeout,
-			test.topLevelIonjet ? undefined : runwayToken
+			test.topLevelIonjet ? undefined : runwayToken,
 		);
 		let result: TestResult;
 		let topLevelPage: Page | null = null;
@@ -608,7 +604,7 @@ async function runTestOnHarness(
 				}
 				(window as any).__runwayNavigate(url);
 				const iframe = document.getElementById(
-					"testframe"
+					"testframe",
 				) as HTMLIFrameElement | null;
 				return iframe?.src || "";
 			}, testUrl);
@@ -633,7 +629,7 @@ async function runTestOnHarness(
 						clearTimeout(timeoutId);
 					}
 				},
-				{ url: relayedUrl, timeout: Math.min(timeout, 5000) }
+				{ url: relayedUrl, timeout: Math.min(timeout, 5000) },
 			);
 			topLevelPage = await context.newPage();
 			stopWatchingTopLevelPage = watchPage(topLevelPage);
@@ -671,7 +667,7 @@ async function runTestOnHarness(
 										message:
 											error instanceof Error ? error.message : String(error),
 									},
-								})
+								}),
 							),
 						]
 					: []),
@@ -692,7 +688,7 @@ async function runTestOnHarness(
 						(error) => ({
 							status: "fail" as const,
 							message: error instanceof Error ? error.message : String(error),
-						})
+						}),
 					),
 				]);
 				result = raced;
@@ -740,7 +736,7 @@ function appendRunwayToken(url: string, token: string, useQuery: boolean) {
 		return parsed.toString();
 	}
 	const hashParams = new URLSearchParams(
-		parsed.hash.startsWith("#") ? parsed.hash.slice(1) : parsed.hash
+		parsed.hash.startsWith("#") ? parsed.hash.slice(1) : parsed.hash,
 	);
 	hashParams.set("runway_token", token);
 	parsed.hash = hashParams.toString();
@@ -781,7 +777,7 @@ async function main() {
 		: allTests;
 	const parallelism = Math.max(
 		1,
-		Number(process.env.RUNWAY_PARALLEL ?? parallelArg ?? 1)
+		Number(process.env.RUNWAY_PARALLEL ?? parallelArg ?? 1),
 	);
 	const fastMode = process.env.RUNWAY_FAST === "1";
 	const omitWpt = process.env.OMIT_WPT === "1";
@@ -793,14 +789,14 @@ async function main() {
 		console.log(`� Filter: "${testFilter}"`);
 	}
 	console.log(
-		`�📋 Found ${tests.length} test(s)${testFilter ? ` (${allTests.length} total)` : ""}\n`
+		`�📋 Found ${tests.length} test(s)${testFilter ? ` (${allTests.length} total)` : ""}\n`,
 	);
 	if (parallelism > 1) {
 		console.log(`🧵 Parallel workers: ${parallelism}\n`);
 	}
 	if (fastMode) {
 		console.log(
-			"⚡ Fast mode: reusing one ionjet harness instance per worker and skipping bare tests\n"
+			"⚡ Fast mode: reusing one ionjet harness instance per worker and skipping bare tests\n",
 		);
 	}
 	if (updateFailingTests) {
@@ -812,7 +808,7 @@ async function main() {
 
 	if (tests.length === 0) {
 		console.log(
-			`❌ No tests found${testFilter ? ` matching "${testFilter}"` : ""}`
+			`❌ No tests found${testFilter ? ` matching "${testFilter}"` : ""}`,
 		);
 		await exit(1);
 	}
@@ -825,14 +821,16 @@ async function main() {
 	let browser: Browser | null = null;
 	if (needsHarness) {
 		// Start the harness servers
-		const { startHarness, PORT: HARNESS_PORT } =
-			await import("./harness/ionjet/index.ts");
+		const { startHarness, PORT: HARNESS_PORT } = await import(
+			"./harness/ionjet/index.ts"
+		);
 		await startHarness();
 		ionjetUrl = `http://localhost:${HARNESS_PORT}`;
 		console.log(`📡 Ionjet harness running at ${ionjetUrl}`);
 		if (needsBareHarness) {
-			const { startBareHarness, BARE_PORT } =
-				await import("./harness/bare/index.ts");
+			const { startBareHarness, BARE_PORT } = await import(
+				"./harness/bare/index.ts"
+			);
 			await startBareHarness();
 			bareUrl = `http://localhost:${BARE_PORT}`;
 			console.log(`📡 Bare harness running at ${bareUrl}`);
@@ -876,7 +874,7 @@ async function main() {
 		try {
 			await page.waitForFunction(
 				() => typeof (window as any).__runwayNavigate === "function",
-				{ timeout: 30000 }
+				{ timeout: 30000 },
 			);
 		} catch {
 			const statusText = await page.evaluate(() => {
@@ -889,7 +887,7 @@ async function main() {
 					"   Check that ionjet is built and all dependencies are available.\n",
 					ghaError(`Harness failed to initialize: ${label}: ${statusText}`),
 				],
-				process.stderr
+				process.stderr,
 			);
 			await browser?.close();
 			await exit(1);
@@ -906,7 +904,7 @@ async function main() {
 		let consistencyHandler: (
 			source: HarnessKind,
 			label: string,
-			value: any
+			value: any,
 		) => Promise<void> = async () => {};
 		const workerNeedsBare = needsBareHarness;
 		const createPages = async (installIonjetBindings: boolean) => {
@@ -976,7 +974,7 @@ async function main() {
 							await ensureHarnessReady(
 								testPages.ionjet.page,
 								ionjetUrl,
-								"Ionjet"
+								"Ionjet",
 							);
 							if (testPages.bare) {
 								await ensureHarnessReady(testPages.bare.page, bareUrl, "Bare");
@@ -1009,7 +1007,7 @@ async function main() {
 							testPages.ionjet.watchPage,
 							test,
 							serverResult,
-							test.timeoutMs
+							test.timeoutMs,
 						);
 						const barePromise = runBareForTest
 							? runTestOnHarness(
@@ -1021,7 +1019,7 @@ async function main() {
 									testPages.bare!.watchPage,
 									test,
 									serverResult,
-									test.timeoutMs
+									test.timeoutMs,
 								)
 							: null;
 
@@ -1039,12 +1037,12 @@ async function main() {
 							const failures: string[] = [];
 							if (ionjetResult.status !== "pass") {
 								failures.push(
-									`ionjet: ${ionjetResult.message || ionjetResult.status}`
+									`ionjet: ${ionjetResult.message || ionjetResult.status}`,
 								);
 							}
 							if (bareResult!.status !== "pass") {
 								failures.push(
-									`bare: ${bareResult!.message || bareResult!.status}`
+									`bare: ${bareResult!.message || bareResult!.status}`,
 								);
 							}
 							computedResult = {
@@ -1127,7 +1125,7 @@ async function main() {
 					...outputLines,
 					ghaEndGroup(),
 					ghaError(
-						`Test "${test.name}" error: ${finalResult.message || "Unknown error"}`
+						`Test "${test.name}" error: ${finalResult.message || "Unknown error"}`,
 					),
 				]);
 				if (!test.directFn) {
@@ -1148,8 +1146,8 @@ async function main() {
 	const workerCount = Math.min(parallelism, tests.length);
 	await Promise.all(
 		Array.from({ length: workerCount }, (_, index) =>
-			runTestsForWorker(index + 1)
-		)
+			runTestsForWorker(index + 1),
+		),
 	);
 
 	// a failure nobody expected is run again, alone, before it counts: under
@@ -1167,7 +1165,7 @@ async function main() {
 			for (const test of retry) {
 				results.splice(
 					results.findIndex((r) => r.test === test),
-					1
+					1,
 				);
 			}
 			queue.push(...retry);
@@ -1178,7 +1176,7 @@ async function main() {
 
 	if (coverageEnabled && needsHarness) {
 		const ionjetEntries = coverageEntries.filter((entry) =>
-			entry.url?.includes("/ionjet/ionjet.js")
+			entry.url?.includes("/ionjet/ionjet.js"),
 		);
 		const ionjetRoot = path.resolve(__dirname, "..", "..", "..");
 		const coreRoot = path.join(ionjetRoot, "packages", "core");
@@ -1200,7 +1198,7 @@ async function main() {
 				"@mercuryworkshop",
 				"ionjet",
 				"dist",
-				"ionjet.js"
+				"ionjet.js",
 			);
 			const mapPath = `${ionjetBundlePath}.map`;
 			const bundleSource = await readFile(ionjetBundlePath, "utf-8");
@@ -1247,17 +1245,17 @@ async function main() {
 		await writeFile(
 			path.join(coverageDir, "ionjet-coverage.json"),
 			JSON.stringify(filteredCoverage, null, 2),
-			"utf-8"
+			"utf-8",
 		);
 		const filteredCoverageMap = createCoverageMap(filteredCoverage);
 		const summary = filteredCoverageMap.getCoverageSummary();
 		const formatSummary = (item: typeof summary.lines) =>
 			`${item.pct.toFixed(1)}% (${item.covered}/${item.total})`;
 		console.log(
-			`\n📊 Ionjet TS coverage written to coverage/ionjet-coverage.json (${Object.keys(filteredCoverage).length} files)`
+			`\n📊 Ionjet TS coverage written to coverage/ionjet-coverage.json (${Object.keys(filteredCoverage).length} files)`,
 		);
 		console.log(
-			`📈 Coverage summary: lines ${formatSummary(summary.lines)}, statements ${formatSummary(summary.statements)}, functions ${formatSummary(summary.functions)}, branches ${formatSummary(summary.branches)}`
+			`📈 Coverage summary: lines ${formatSummary(summary.lines)}, statements ${formatSummary(summary.statements)}, functions ${formatSummary(summary.functions)}, branches ${formatSummary(summary.branches)}`,
 		);
 
 		const uncoveredFunctions: Array<{
@@ -1295,14 +1293,14 @@ async function main() {
 		await writeFile(
 			path.join(coverageDir, "ionjet-uncovered-functions.json"),
 			JSON.stringify(uncoveredFunctions, null, 2),
-			"utf-8"
+			"utf-8",
 		);
 		console.log(
-			`🧭 Uncovered functions written to coverage/ionjet-uncovered-functions.json (${uncoveredFunctions.length} entries)`
+			`🧭 Uncovered functions written to coverage/ionjet-uncovered-functions.json (${uncoveredFunctions.length} entries)`,
 		);
 	} else if (coverageEnabled) {
 		console.log(
-			"📊 Coverage requested, but no harness/browser tests ran. Skipping coverage output."
+			"📊 Coverage requested, but no harness/browser tests ran. Skipping coverage output.",
 		);
 	}
 
@@ -1313,7 +1311,7 @@ async function main() {
 	const errors = results.filter((r) => r.result.status === "error").length;
 
 	console.log(
-		`\n✅ ${passed} passed | ❌ ${failed} failed | 💥 ${errors} errors\n`
+		`\n✅ ${passed} passed | ❌ ${failed} failed | 💥 ${errors} errors\n`,
 	);
 	const selectedTestNames = new Set(tests.map((test) => test.name));
 	// RUNWAY_RESULTS_JSON=<path> saves every result, for diffing two builds
@@ -1332,9 +1330,9 @@ async function main() {
 					duration: r.duration,
 				})),
 				null,
-				1
+				1,
 			) + "\n",
-			"utf-8"
+			"utf-8",
 		);
 	}
 	const actualFailing = results
@@ -1345,17 +1343,17 @@ async function main() {
 	if (updateFailingTests) {
 		await writeExpectedFailingTests(failingTestsPath, actualFailing);
 		console.log(
-			`📝 Wrote ${actualFailing.length} failing test(s) to ${path.relative(process.cwd(), failingTestsPath)}`
+			`📝 Wrote ${actualFailing.length} failing test(s) to ${path.relative(process.cwd(), failingTestsPath)}`,
 		);
 		await exit(0);
 	}
 
 	const allExpectedFailing = await loadExpectedFailingTests(failingTestsPath);
 	const expectedFailing = new Set(
-		[...allExpectedFailing].filter((name) => selectedTestNames.has(name))
+		[...allExpectedFailing].filter((name) => selectedTestNames.has(name)),
 	);
 	const unexpectedFailing = actualFailing.filter(
-		(name) => !expectedFailing.has(name)
+		(name) => !expectedFailing.has(name),
 	);
 	const noLongerFailing = [...expectedFailing]
 		.filter((name) => !actualFailing.includes(name))
@@ -1363,7 +1361,7 @@ async function main() {
 
 	console.log("Expected failing diff:");
 	console.log(
-		`  expected=${expectedFailing.size} actual=${actualFailing.length} unexpected=${unexpectedFailing.length} fixed=${noLongerFailing.length}`
+		`  expected=${expectedFailing.size} actual=${actualFailing.length} unexpected=${unexpectedFailing.length} fixed=${noLongerFailing.length}`,
 	);
 	if (unexpectedFailing.length > 0) {
 		console.log("  unexpected failures:");

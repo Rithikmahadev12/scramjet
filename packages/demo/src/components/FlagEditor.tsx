@@ -125,53 +125,52 @@ const FlagEditor: Component<
 						<div class="cache-bust-status">{use(this.cacheBustStatus)}</div>,
 					)}
 					<div class="flags-list">
-						{(Object.keys(flagStore) as Array<keyof IonjetFlags>).map(
-							(flag) =>
-								flag === "incumbency" ? (
-									<label class="flag-item">
-										<div class="flag-info">
-											<span class="flag-name">{flag}</span>
-											<span class="flag-desc">{flagDescriptions[flag]}</span>
-											<select
-												value={use(flagStore.incumbency)}
-												on:change={(e: Event) =>
-													setFlag(
-														"incumbency",
-														(e.target as HTMLSelectElement)
-															.value as IncumbencyMode,
-													)
-												}
-											>
-												{(Object.keys(incumbencyModes) as IncumbencyMode[]).map(
-													(mode) => (
-														<option
-															value={mode}
-															selected={use(flagStore.incumbency).map(
-																(m) => m === mode,
-															)}
-														>
-															{incumbencyModes[mode]}
-														</option>
-													),
-												)}
-											</select>
-										</div>
-									</label>
-								) : (
-									<label class="flag-item">
-										<input
-											type="checkbox"
-											checked={use(flagStore[flag])}
+						{(Object.keys(flagStore) as Array<keyof IonjetFlags>).map((flag) =>
+							flag === "incumbency" ? (
+								<label class="flag-item">
+									<div class="flag-info">
+										<span class="flag-name">{flag}</span>
+										<span class="flag-desc">{flagDescriptions[flag]}</span>
+										<select
+											value={use(flagStore.incumbency)}
 											on:change={(e: Event) =>
-												setFlag(flag, (e.target as HTMLInputElement).checked)
+												setFlag(
+													"incumbency",
+													(e.target as HTMLSelectElement)
+														.value as IncumbencyMode,
+												)
 											}
-										/>
-										<div class="flag-info">
-											<span class="flag-name">{flag}</span>
-											<span class="flag-desc">{flagDescriptions[flag]}</span>
-										</div>
-									</label>
-								),
+										>
+											{(Object.keys(incumbencyModes) as IncumbencyMode[]).map(
+												(mode) => (
+													<option
+														value={mode}
+														selected={use(flagStore.incumbency).map(
+															(m) => m === mode,
+														)}
+													>
+														{incumbencyModes[mode]}
+													</option>
+												),
+											)}
+										</select>
+									</div>
+								</label>
+							) : (
+								<label class="flag-item">
+									<input
+										type="checkbox"
+										checked={use(flagStore[flag])}
+										on:change={(e: Event) =>
+											setFlag(flag, (e.target as HTMLInputElement).checked)
+										}
+									/>
+									<div class="flag-info">
+										<span class="flag-name">{flag}</span>
+										<span class="flag-desc">{flagDescriptions[flag]}</span>
+									</div>
+								</label>
+							),
 						)}
 					</div>
 				</div>,

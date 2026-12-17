@@ -79,7 +79,7 @@ const relayDepth = (client: IonjetClient) =>
  */
 export function incumbentFor(
 	client: IonjetClient,
-	depth: number
+	depth: number,
 ): IonjetClient | null {
 	const mode = incumbencyMode(client.context);
 
@@ -142,7 +142,7 @@ function installBind(client: IonjetClient) {
 					return Reflect_construct(
 						fn,
 						args,
-						newTarget === standIn ? fn : newTarget
+						newTarget === standIn ? fn : newTarget,
 					);
 				},
 			});
@@ -164,7 +164,7 @@ function callWithBackupIncumbent(
 	incumbent: IonjetClient,
 	fn: (...args: any[]) => any,
 	that: any,
-	args: any[]
+	args: any[],
 ) {
 	const box = client.box;
 	const stack = box.backupincumbents;
@@ -226,7 +226,7 @@ export default function (client: IonjetClient, self: Self) {
  */
 export function realmForFrame(
 	client: IonjetClient,
-	frame: CallSite
+	frame: CallSite,
 ): ScriptRealm | null {
 	try {
 		const hash = frame.getScriptHash?.();

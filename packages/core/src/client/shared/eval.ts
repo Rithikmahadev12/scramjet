@@ -21,7 +21,7 @@ export default function (client: IonjetClient, self: Self) {
 				client.context,
 				client.meta,
 				false,
-				client
+				client,
 			);
 
 			return rewritten;
@@ -49,8 +49,8 @@ export function createIndirectEval(client: IonjetClient) {
 					client.context,
 					client.meta,
 					false,
-					client
-				) as string
+					client,
+				) as string,
 			);
 		},
 	});

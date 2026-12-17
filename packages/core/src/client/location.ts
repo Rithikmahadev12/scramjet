@@ -67,7 +67,7 @@ export function createLocationRelay(client: IonjetClient, self: GlobalThis) {
 							},
 							{
 								url: client.url.href,
-							}
+							},
 						);
 
 						return;
@@ -106,7 +106,7 @@ export function createLocationRelay(client: IonjetClient, self: GlobalThis) {
 					},
 					{
 						url: client.url.href,
-					}
+					},
 				);
 			},
 		});
@@ -129,7 +129,7 @@ export function createLocationRelay(client: IonjetClient, self: GlobalThis) {
 					},
 					{
 						url: client.url.href,
-					}
+					},
 				);
 			},
 		});

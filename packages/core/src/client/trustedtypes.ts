@@ -6,7 +6,7 @@ type TrustedType = "TrustedHTML" | "TrustedScript" | "TrustedScriptURL";
 
 function required(client: IonjetClient): boolean {
 	return policiesFor(client).some((policy) =>
-		policy.get("require-trusted-types-for")?.includes("'script'")
+		policy.get("require-trusted-types-for")?.includes("'script'"),
 	);
 }
 
@@ -15,10 +15,7 @@ export function nodeClient(client: IonjetClient, node: Node): IonjetClient {
 	return client.box.documents.get(document) ?? client;
 }
 
-export function isTrustedScript(
-	client: IonjetClient,
-	value: unknown
-): boolean {
+export function isTrustedScript(client: IonjetClient, value: unknown): boolean {
 	const factory = new client.native.window(client.global).trustedTypes;
 	return (
 		!!factory &&
@@ -28,7 +25,7 @@ export function isTrustedScript(
 
 export function trustedEvalString(
 	client: IonjetClient,
-	value: unknown
+	value: unknown,
 ): string {
 	// CSP's string-compilation check rejects a policy that changes the source,
 	// and converts callback failures to EvalError rather than leaking them.
@@ -39,7 +36,7 @@ export function trustedEvalString(
 	} catch {}
 	const global = new client.native.window(client.global);
 	throw new global.EvalError(
-		"Evaluating a string as JavaScript violates this document's Trusted Type assignment requirements."
+		"Evaluating a string as JavaScript violates this document's Trusted Type assignment requirements.",
 	);
 }
 
@@ -48,7 +45,7 @@ export function trustedString(
 	client: IonjetClient,
 	value: unknown,
 	type: TrustedType,
-	sink: string
+	sink: string,
 ): string {
 	const global = new client.native.window(client.global);
 	const factory = global.trustedTypes;

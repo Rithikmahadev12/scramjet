@@ -107,7 +107,7 @@ export type FetchHandlerInit = {
 
 	sendSetCookie: (
 		cookies: CookieSyncEntry[],
-		options?: CookieSyncOptions
+		options?: CookieSyncOptions,
 	) => Promise<void>;
 	fetchDataUrl(dataUrl: string): Promise<BareResponse>;
 	fetchBlobUrl(blobUrl: string): Promise<BareResponse>;
@@ -129,7 +129,7 @@ export class IonjetFetchHandler extends EventTarget {
 	public fetchBlobUrl: (blobUrl: string) => Promise<Response>;
 	public sendSetCookie: (
 		cookies: CookieSyncEntry[],
-		options?: CookieSyncOptions
+		options?: CookieSyncOptions,
 	) => Promise<void>;
 
 	constructor(init: FetchHandlerInit) {
@@ -151,9 +151,7 @@ export class IonjetFetchHandler extends EventTarget {
 		};
 	}
 
-	async handleFetch(
-		request: IonjetFetchRequest
-	): Promise<IonjetFetchResponse> {
+	async handleFetch(request: IonjetFetchRequest): Promise<IonjetFetchResponse> {
 		return doHandleFetch(this, request);
 	}
 }

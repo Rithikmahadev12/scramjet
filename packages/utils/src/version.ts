@@ -42,11 +42,11 @@ function expectedRange(expected: string): string {
 function assertVersionCompatible(
 	packageName: string,
 	expected: string,
-	actual: string
+	actual: string,
 ) {
 	if (!isCompatible(expected, actual)) {
 		throw new Error(
-			`${packageName} version mismatch: this build expects ${expectedRange(expected)}, but the loaded runtime is ${actual}`
+			`${packageName} version mismatch: this build expects ${expectedRange(expected)}, but the loaded runtime is ${actual}`,
 		);
 	}
 }
@@ -54,25 +54,25 @@ function assertVersionCompatible(
 export function assertDependencyVersions() {
 	if (typeof ionjetVersionInfo === "undefined") {
 		console.error(
-			"@mercuryworkshop/ionjet is not loaded. Load ionjet before ionjet-utils."
+			"@mercuryworkshop/ionjet is not loaded. Load ionjet before ionjet-utils.",
 		);
 	}
 
 	assertVersionCompatible(
 		"@mercuryworkshop/ionjet",
 		IONJET_EXPECTED_VERSION,
-		ionjetVersionInfo.version
+		ionjetVersionInfo.version,
 	);
 
 	if (typeof controllerVersionInfo === "undefined") {
 		console.error(
-			"@mercuryworkshop/ionjet-controller is not loaded. Load the controller before ionjet-utils."
+			"@mercuryworkshop/ionjet-controller is not loaded. Load the controller before ionjet-utils.",
 		);
 	}
 
 	assertVersionCompatible(
 		"@mercuryworkshop/ionjet-controller",
 		CONTROLLER_EXPECTED_VERSION,
-		controllerVersionInfo.version
+		controllerVersionInfo.version,
 	);
 }

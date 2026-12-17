@@ -339,7 +339,7 @@ export default function (client: IonjetClient, self: Self) {
 		target: EventTarget,
 		event: string,
 		callback: EventListenerOrEventListenerObject,
-		capture: boolean
+		capture: boolean,
 	) => {
 		const wrappers = wrappersFor(target, listenerKey(event, capture), true)!;
 
@@ -349,7 +349,7 @@ export default function (client: IonjetClient, self: Self) {
 		const relayedCallback = wraplistener(
 			typeof callback === "function"
 				? (callback as (...args: any) => any)
-				: objectListener(callback)
+				: objectListener(callback),
 		);
 		wrappers.set(callback, relayedCallback);
 
@@ -365,7 +365,7 @@ export default function (client: IonjetClient, self: Self) {
 	 * TypeError the native raises itself, so neither is ours to wrap.
 	 */
 	const isListener = (
-		callback: unknown
+		callback: unknown,
 	): callback is EventListenerOrEventListenerObject =>
 		typeof callback === "function" ||
 		(typeof callback === "object" && callback !== null);
@@ -390,69 +390,71 @@ export default function (client: IonjetClient, self: Self) {
 		typeof options === "object" ||
 		typeof options === "function";
 
-	client.Intercept(class extends EventTarget {
-		@Arguments(
-			"DOMString",
-			"EventListener?",
-			"optional (AddEventListenerOptions or boolean)"
-		)
-		@Returns("undefined")
-		addEventListener(
-			type: string,
-			callback: EventListenerOrEventListenerObject | null,
-			options?: AddEventListenerOptions | boolean
-		): void {
-			if (!isListener(callback)) {
-				return super.addEventListener(type, callback, options);
+	client.Intercept(
+		class extends EventTarget {
+			@Arguments(
+				"DOMString",
+				"EventListener?",
+				"optional (AddEventListenerOptions or boolean)",
+			)
+			@Returns("undefined")
+			addEventListener(
+				type: string,
+				callback: EventListenerOrEventListenerObject | null,
+				options?: AddEventListenerOptions | boolean,
+			): void {
+				if (!isListener(callback)) {
+					return super.addEventListener(type, callback, options);
+				}
+
+				// `(AddEventListenerOptions or boolean)`, where the boolean is just
+				// `capture`. The dictionary form is read once, by the shared reader
+				// in helpers.ts, because `capture` decides the listener's identity
+				// here and the same object then goes to the native
+				const init = takesDictionary(options)
+					? readAddEventListenerOptions(options)
+					: { capture: !!options };
+
+				return super.addEventListener(
+					type,
+					listenerFor(this, type, callback, init.capture),
+					init,
+				);
 			}
 
-			// `(AddEventListenerOptions or boolean)`, where the boolean is just
-			// `capture`. The dictionary form is read once, by the shared reader
-			// in helpers.ts, because `capture` decides the listener's identity
-			// here and the same object then goes to the native
-			const init = takesDictionary(options)
-				? readAddEventListenerOptions(options)
-				: { capture: !!options };
+			@Arguments(
+				"DOMString",
+				"EventListener?",
+				"optional (EventListenerOptions or boolean)",
+			)
+			@Returns("undefined")
+			removeEventListener(
+				type: string,
+				callback: EventListenerOrEventListenerObject | null,
+				options?: EventListenerOptions | boolean,
+			): void {
+				if (!isListener(callback)) {
+					return super.removeEventListener(type, callback, options);
+				}
 
-			return super.addEventListener(
-				type,
-				listenerFor(this, type, callback, init.capture),
-				init
-			);
-		}
+				const capture = takesDictionary(options)
+					? readEventListenerOptions(options).capture
+					: !!options;
+				const wrappers = wrappersFor(this, listenerKey(type, capture), false);
+				const relayedCallback = wrappers && wrappers.get(callback);
 
-		@Arguments(
-			"DOMString",
-			"EventListener?",
-			"optional (EventListenerOptions or boolean)"
-		)
-		@Returns("undefined")
-		removeEventListener(
-			type: string,
-			callback: EventListenerOrEventListenerObject | null,
-			options?: EventListenerOptions | boolean
-		): void {
-			if (!isListener(callback)) {
-				return super.removeEventListener(type, callback, options);
+				if (relayedCallback) {
+					// dropped rather than kept, so that a later re-add mints a fresh
+					// wrapper - the same thing the native does with the registration
+					wrappers.delete(callback);
+
+					return super.removeEventListener(type, relayedCallback, { capture });
+				}
+
+				return super.removeEventListener(type, callback, { capture });
 			}
-
-			const capture = takesDictionary(options)
-				? readEventListenerOptions(options).capture
-				: !!options;
-			const wrappers = wrappersFor(this, listenerKey(type, capture), false);
-			const relayedCallback = wrappers && wrappers.get(callback);
-
-			if (relayedCallback) {
-				// dropped rather than kept, so that a later re-add mints a fresh
-				// wrapper - the same thing the native does with the registration
-				wrappers.delete(callback);
-
-				return super.removeEventListener(type, relayedCallback, { capture });
-			}
-
-			return super.removeEventListener(type, callback, { capture });
-		}
-	});
+		},
+	);
 
 	/**
 	 * Every member of an interface a stand-in can be an instance of, made to
@@ -523,7 +525,7 @@ export default function (client: IonjetClient, self: Self) {
 		proto: object,
 		key: string | symbol,
 		name: string,
-		getters: boolean
+		getters: boolean,
 	) => {
 		const descriptor = Object_getOwnPropertyDescriptor(proto, key);
 		if (!descriptor) return;
@@ -550,7 +552,7 @@ export default function (client: IonjetClient, self: Self) {
 					if (real) ctx.this = real;
 				},
 			},
-			name
+			name,
 		);
 	};
 
@@ -572,7 +574,7 @@ export default function (client: IonjetClient, self: Self) {
 				proto,
 				key,
 				`${iface}.prototype.${key}`,
-				iface !== "Event"
+				iface !== "Event",
 			);
 		}
 	}
@@ -598,7 +600,7 @@ export default function (client: IonjetClient, self: Self) {
 				}
 			},
 		},
-		"EventTarget.prototype.dispatchEvent"
+		"EventTarget.prototype.dispatchEvent",
 	);
 
 	/**

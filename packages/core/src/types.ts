@@ -79,10 +79,8 @@ export interface IonjetConfig {
 /**
  * The config for Ionjet initialization.
  */
-export interface IonjetInitConfig extends Omit<
-	IonjetConfig,
-	"codec" | "flags"
-> {
+export interface IonjetInitConfig
+	extends Omit<IonjetConfig, "codec" | "flags"> {
 	flags: Partial<IonjetFlags>;
 	codec: {
 		encode: (url: string) => string;

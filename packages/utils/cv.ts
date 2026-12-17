@@ -19,7 +19,7 @@ export default definePackage(import.meta.dirname, {
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
 					["ionjet-utils-iife", "ionjet-utils-esmodule"],
-					{ mode: "production", log: ctx.log }
+					{ mode: "production", log: ctx.log },
 				),
 		},
 	},

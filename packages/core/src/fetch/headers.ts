@@ -6,11 +6,7 @@ import {
 	unrewriteUrl,
 	URLMeta,
 } from "@/shared";
-import {
-	IonjetFetchHandler,
-	IonjetFetchParsed,
-	IonjetFetchRequest,
-} from ".";
+import { IonjetFetchHandler, IonjetFetchParsed, IonjetFetchRequest } from ".";
 import { RawHeaders } from "@mercuryworkshop/proxy-transports";
 import { SafeSet } from "@/shared/htmlparser/safe";
 import {
@@ -115,7 +111,7 @@ function linkParamValue(value: string): string {
 function rewriteLinkHeader(
 	link: string,
 	context: IonjetContext,
-	meta: URLMeta
+	meta: URLMeta,
 ) {
 	return splitLinkHeader(link, ",")
 		.map((linkValue) => {
@@ -142,13 +138,13 @@ function rewriteLinkHeader(
 			// module would be fetched twice
 			const isModule = Array_includes(
 				String_split(String_toLowerCase(getParam("rel") ?? ""), /\s+/),
-				"modulepreload"
+				"modulepreload",
 			);
 
 			return [
 				target.replace(
 					/<([^>]+)>/,
-					(_match, url) => `<${rewriteUrl(url, context, meta, { isModule })}>`
+					(_match, url) => `<${rewriteUrl(url, context, meta, { isModule })}>`,
 				),
 				...params
 					.filter((param) => keepIntegrity || param.name !== "integrity")
@@ -160,7 +156,7 @@ function rewriteLinkHeader(
 
 export function attachCarriedHeaders(
 	headers: IonjetHeaders,
-	rawHeaders: RawHeaders
+	rawHeaders: RawHeaders,
 ) {
 	for (const [key, value] of rawHeaders) {
 		if (key.toLowerCase().startsWith("set-cookie")) {
@@ -175,7 +171,7 @@ export async function rewriteResponseHeaders(
 	handler: IonjetFetchHandler,
 	request: IonjetFetchRequest,
 	parsed: IonjetFetchParsed,
-	rawHeaders: RawHeaders
+	rawHeaders: RawHeaders,
 ): Promise<IonjetHeaders> {
 	const headers = IonjetHeaders.fromRawHeaders(rawHeaders);
 	attachCarriedHeaders(headers, rawHeaders);
@@ -251,10 +247,7 @@ export async function rewriteResponseHeaders(
  * referrer, or null when it has none: an http(s) URL outside the relay is the
  * embedder's, not a site's.
  */
-function unrewriteReferrer(
-	url: URL,
-	handler: IonjetFetchHandler
-): _URL | null {
+function unrewriteReferrer(url: URL, handler: IonjetFetchHandler): _URL | null {
 	if (!String_startsWith(url.href, handler.context.prefix.href)) return null;
 	try {
 		return new _URL(unrewriteUrl(url, handler.context));
@@ -278,7 +271,7 @@ function unrewriteReferrer(
 function referrerSource(
 	handler: IonjetFetchHandler,
 	request: IonjetFetchRequest,
-	parsed: IonjetFetchParsed
+	parsed: IonjetFetchParsed,
 ): _URL | null {
 	// a redirect hands on the referrer the hops before it cut down, which can
 	// only be cut down further
@@ -334,7 +327,7 @@ function referrerSource(
 export function determineReferrer(
 	handler: IonjetFetchHandler,
 	request: IonjetFetchRequest,
-	parsed: IonjetFetchParsed
+	parsed: IonjetFetchParsed,
 ): string | null {
 	const policy = request.rawReferrerPolicy || DEFAULT_REFERRER_POLICY;
 	const source = referrerSource(handler, request, parsed);
@@ -357,14 +350,14 @@ export function documentReferrer(parsed: IonjetFetchParsed): string {
 	return createReferrerString(
 		new _URL(parsed.referrer),
 		parsed.url,
-		parsed.initialReferrerPolicy
+		parsed.initialReferrerPolicy,
 	);
 }
 
 export function rewriteRequestHeaders(
 	request: IonjetFetchRequest,
 	handler: IonjetFetchHandler,
-	parsed: IonjetFetchParsed
+	parsed: IonjetFetchParsed,
 ): IonjetHeaders {
 	const headers = request.initialHeaders.clone();
 
@@ -399,7 +392,7 @@ export function rewriteRequestHeaders(
 	const cookies = handler.context.cookieJar.getCookies(
 		parsed.url,
 		false,
-		sameSiteContext
+		sameSiteContext,
 	);
 
 	if (cookies.length) {
@@ -432,7 +425,7 @@ function applyFetchMetadataHeaders(
 	headers: IonjetHeaders,
 	request: IonjetFetchRequest,
 	parsed: IonjetFetchParsed,
-	handler: IonjetFetchHandler
+	handler: IonjetFetchHandler,
 ) {
 	// Strip browser-attached Sec-Fetch-* (computed from the relay URL space).
 	headers.delete("sec-fetch-site");
@@ -576,7 +569,7 @@ function applyFetchMetadataHeaders(
  */
 function applyPriorityHeader(
 	headers: IonjetHeaders,
-	parsed: IonjetFetchParsed
+	parsed: IonjetFetchParsed,
 ) {
 	const priority = {
 		document: "u=0, i",
@@ -610,7 +603,7 @@ function applyPriorityHeader(
  */
 function requestIncludesCredentials(
 	request: IonjetFetchRequest,
-	parsed: IonjetFetchParsed
+	parsed: IonjetFetchParsed,
 ): boolean {
 	if (parsed.fetchCredentialsInclude) return true;
 	const dest = parsed.destination;
@@ -653,7 +646,7 @@ function requestIncludesCredentials(
  */
 function computeFetchMode(
 	request: IonjetFetchRequest,
-	parsed: IonjetFetchParsed
+	parsed: IonjetFetchParsed,
 ): string {
 	if (parsed.fetchMode) {
 		// the mode was stamped on the URL when the Request was made, and a
@@ -708,7 +701,7 @@ function computeFetchMode(
 export function resolveFetchInitiatorUrl(
 	request: IonjetFetchRequest,
 	parsed: IonjetFetchParsed,
-	handler: IonjetFetchHandler
+	handler: IonjetFetchHandler,
 ): URL | undefined {
 	const site = (url: URL | null | undefined): URL | undefined => {
 		if (!url || !String_startsWith(url.href, handler.context.prefix.href)) {
@@ -794,7 +787,7 @@ function isLoopbackHost(hostname: string): boolean {
  */
 export function computeFetchSite(
 	originUrl: URL,
-	destUrl: URL
+	destUrl: URL,
 ): "same-origin" | "same-site" | "cross-site" {
 	if (
 		originUrl.protocol === destUrl.protocol &&
@@ -818,7 +811,7 @@ export function computeFetchSite(
  */
 export function worstFetchSite(
 	a: "none" | "same-origin" | "same-site" | "cross-site",
-	b: "none" | "same-origin" | "same-site" | "cross-site"
+	b: "none" | "same-origin" | "same-site" | "cross-site",
 ): "none" | "same-origin" | "same-site" | "cross-site" {
 	const order = { "cross-site": 0, "same-site": 1, "same-origin": 2, none: 3 };
 	return order[a] <= order[b] ? a : b;
@@ -834,7 +827,7 @@ export function worstFetchSite(
 function computeSameSiteContext(
 	request: IonjetFetchRequest,
 	parsed: IonjetFetchParsed,
-	rawOriginUrl: URL | undefined
+	rawOriginUrl: URL | undefined,
 ): "strict" | "lax" | "cross-site" {
 	// If a redirect chain previously passed through a cross-site origin, the
 	// final request is always treated as cross-site regardless of its destination.
