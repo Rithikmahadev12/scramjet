@@ -72,7 +72,7 @@ const SITES: Site[] = [
 		url: "https://www.google.com/",
 		sel: "textarea[name=q]",
 		steps: (f, p, r) =>
-			search(f, "textarea[name=q]", "ionjet web relay", "#search", r),
+			search(f, "textarea[name=q]", "sable web relay", "#search", r),
 	},
 	{
 		name: "youtube-home",
@@ -105,12 +105,12 @@ const SITES: Site[] = [
 	},
 	{
 		name: "github-repo",
-		url: "https://github.com/MercuryWorkshop/scramjet",
+		url: "https://github.com/m/sable",
 		sel: "article.markdown-body",
 	},
 	{
 		name: "github-file",
-		url: "https://github.com/MercuryWorkshop/scramjet/blob/main/package.json",
+		url: "https://github.com/m/sable/blob/main/package.json",
 		sel: "#read-only-cursor-text-area, [data-testid=code-cell], .react-code-lines",
 	},
 	{
@@ -171,7 +171,7 @@ const SITES: Site[] = [
 			search(
 				f,
 				"#searchbox_input, input[name=q]",
-				"ionjet relay",
+				"sable relay",
 				"[data-testid=result], article",
 				r,
 			),
@@ -181,7 +181,7 @@ const SITES: Site[] = [
 		url: "https://www.bing.com/",
 		sel: "#sb_form_q",
 		steps: (f, p, r) =>
-			search(f, "#sb_form_q", "ionjet relay", "#b_results li", r),
+			search(f, "#sb_form_q", "sable relay", "#b_results li", r),
 	},
 	{
 		name: "instagram",
@@ -400,7 +400,7 @@ async function runOnce(
 			build: BUILD,
 			pageErrors: [],
 			consoleErrors: [],
-			ionjetConsole: [],
+			sableConsole: [],
 			failedRequests: [],
 			badResponses: [],
 		};
@@ -421,7 +421,7 @@ async function runOnce(
 				loc: loc ? `${trunc(loc.url, 200)}:${loc.lineNumber}` : undefined,
 			};
 			if (m.type() === "error") rec.consoleErrors.push(entry);
-			if (/ionjet|\$sj|\[sj|__sj/i.test(text)) rec.ionjetConsole.push(entry);
+			if (/sable|\$sj|\[sj|__sj/i.test(text)) rec.sableConsole.push(entry);
 		};
 		const onReq = () => {
 			inflight++;

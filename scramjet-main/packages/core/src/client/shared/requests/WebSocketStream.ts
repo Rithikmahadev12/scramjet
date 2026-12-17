@@ -1,4 +1,4 @@
-/* eslint-disable ionjet-core/intercept-brand-check --
+/* eslint-disable sable-core/intercept-brand-check --
    Every member here is `const s = socketstreammap.get(this); if (!s) return super.x;`.
    Membership in that table *is* the brand check, and it is one a page cannot
    forge: the key is the object the constructor handed out. The rule cannot see
@@ -12,7 +12,7 @@ import {
 	Object_setPrototypeOf,
 	Promise_then,
 } from "@/shared/snapshot";
-import { IonjetClient } from "@client/client";
+import { SableClient } from "@client/client";
 import {
 	Arguments,
 	Constructor,
@@ -22,7 +22,7 @@ import {
 	idlIsBufferSource,
 	idlUSVString,
 } from "@client/webidl";
-import { type BareCompatibleWebSocket } from "@mercuryworkshop/proxy-transports";
+import { type BareCompatibleWebSocket } from "@m/proxy-transports";
 import {
 	CLOSE_ABNORMAL,
 	OrderedSteps,
@@ -75,9 +75,9 @@ function readWebSocketCloseInfo(value: unknown): {
 	return out;
 }
 
-export const enabled = (client: IonjetClient, self: Self) =>
+export const enabled = (client: SableClient, self: Self) =>
 	"WebSocketStream" in self;
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const {
 		ArrayBuffer,
 		Promise,

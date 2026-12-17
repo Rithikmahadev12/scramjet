@@ -3,7 +3,7 @@ import { htmlTest } from "../../../testcommon.ts";
 export default [
 	htmlTest({
 		name: "rv2-perfreact-rows",
-		ionjetOnly: false,
+		sableOnly: false,
 		html: `<!DOCTYPE html><html><head>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>

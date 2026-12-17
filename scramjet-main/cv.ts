@@ -34,7 +34,7 @@ async function pack(ctx: TaskContext) {
 }
 
 export default defineProject(import.meta.dirname, {
-	name: "ionjet",
+	name: "sable",
 	packages: [
 		"packages/core",
 		"packages/controller",
@@ -46,11 +46,11 @@ export default defineProject(import.meta.dirname, {
 	],
 	targets: {
 		wasm: ["core:wasm"],
-		ionjet: ["core:wasm", "core:build", "controller:build", "utils:build"],
+		sable: ["core:wasm", "core:build", "controller:build", "utils:build"],
 	},
 	commands: {
 		dev: {
-			desc: "ionjet dev server (demo + wisp + rspack watch); --debug enables rsdoctor",
+			desc: "sable dev server (demo + relay + rspack watch); --debug enables rsdoctor",
 			deps: ["core:wasm"],
 			persistent: true,
 			run: (ctx) =>
@@ -71,7 +71,7 @@ export default defineProject(import.meta.dirname, {
 			run: () => {},
 		},
 		validate: {
-			desc: "check the packed ionjet package layout (ava)",
+			desc: "check the packed sable package layout (ava)",
 			persistent: true,
 			run: (ctx) =>
 				ctx.sh`pnpm exec ava tests/ci/packageValidation.js ${ctx.args}`,

@@ -1,7 +1,7 @@
-import { versionInfo as ionjetVersionInfo } from "@mercuryworkshop/ionjet";
+import { versionInfo as sableVersionInfo } from "@m/sable";
 import parse from "semver/functions/parse";
 
-declare const IONJET_EXPECTED_VERSION: string;
+declare const SABLE_EXPECTED_VERSION: string;
 declare const VERSION: string;
 declare const COMMITHASH: string;
 declare const BUILDDATE: string;
@@ -49,16 +49,16 @@ function assertVersionCompatible(
 	}
 }
 
-export function assertRuntimeIonjetVersion() {
-	if (typeof ionjetVersionInfo === "undefined") {
+export function assertRuntimeSableVersion() {
+	if (typeof sableVersionInfo === "undefined") {
 		throw new Error(
-			"@mercuryworkshop/ionjet is not loaded. Load ionjet before the controller.",
+			"@m/sable is not loaded. Load sable before the controller.",
 		);
 	}
 
 	assertVersionCompatible(
-		"@mercuryworkshop/ionjet",
-		IONJET_EXPECTED_VERSION,
-		ionjetVersionInfo.version,
+		"@m/sable",
+		SABLE_EXPECTED_VERSION,
+		sableVersionInfo.version,
 	);
 }

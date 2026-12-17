@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	String_indexOf,
@@ -7,10 +7,10 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export const enabled = (_client: IonjetClient, self: Self) =>
+export const enabled = (_client: SableClient, self: Self) =>
 	"indexedDB" in self && "IDBFactory" in self && "IDBDatabase" in self;
 
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	// `scopeOrigin`, not `url.origin`: an about:blank frame's databases are its
 	// creator's, and its own URL has no origin to key on
 	const scoped = (name: string) => `${client.scopeOrigin}@${name}`;
@@ -39,7 +39,7 @@ export default function (client: IonjetClient) {
 			 * so delegating this handed a site the scoped name of every database
 			 * every *other* site had ever opened. The origin is the first half of
 			 * that string, so it was both a list of the sites the user had visited
-			 * and a list of what each one stores, plus ionjet's own
+			 * and a list of what each one stores, plus sable's own
 			 * `__yebese_controller`.
 			 *
 			 * Scoping `open` bought nothing here, the same way scoping a cache name

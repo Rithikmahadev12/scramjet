@@ -1,37 +1,37 @@
 {
-	"name": "@mercuryworkshop/ionjet-utils",
+	"name": "@m/sable-utils",
 	"version": "0.2.0-alpha.1",
-	"description": "Utilities for Ionjet relay integrations",
+	"description": "Utilities for Sable relay integrations",
 	"type": "module",
 	"packageManager": "pnpm@10.12.1",
 	"license": "AGPL-3.0-only",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/MercuryWorkshop/scramjet.git",
+		"url": "https://github.com/m/sable.git",
 		"directory": "packages/utils"
 	},
 	"types": "./dist/types/typesEntry.d.ts",
 	"exports": {
 		".": {
 			"types": "./dist/types/typesEntry.d.ts",
-			"import": "./dist/ionjet-utils.mjs",
-			"default": "./dist/ionjet-utils.js"
+			"import": "./dist/sable-utils.mjs",
+			"default": "./dist/sable-utils.js"
 		}
 	},
 	"files": [
 		"dist"
 	],
 	"peerDependencies": {
-		"@mercuryworkshop/ionjet": "*",
-		"@mercuryworkshop/ionjet-controller": "*",
-		"@mercuryworkshop/proxy-transports": "*"
+		"@m/sable": "*",
+		"@m/sable-controller": "*",
+		"@m/proxy-transports": "*"
 	},
 	"dependencies": {
 		"semver": "^7.7.3"
 	},
 	"devDependencies": {
-		"@mercuryworkshop/ionjet": "workspace:*",
-		"@mercuryworkshop/ionjet-controller": "workspace:*",
+		"@m/sable": "workspace:*",
+		"@m/sable-controller": "workspace:*",
 		"@types/semver": "^7.8.0",
 		"@types/serviceworker": "^0.0.197"
 	}

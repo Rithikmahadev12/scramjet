@@ -111,7 +111,7 @@ function sriTest(props: {
 	head?: string;
 	body?: string;
 	headers?: Record<string, string>;
-	ionjetOnly?: boolean;
+	sableOnly?: boolean;
 	/**
 	 * Load the test script itself with its digest, for a page under a policy
 	 * that refuses scripts without one.
@@ -122,7 +122,7 @@ function sriTest(props: {
 }) {
 	return serverTest({
 		name: props.name,
-		ionjetOnly: props.ionjetOnly,
+		sableOnly: props.sableOnly,
 		start: async (server, port) => {
 			server.on("request", (req: any, res: any) => {
 				const path = req.url.split("?")[0];
@@ -521,7 +521,7 @@ export default [
 		// policy. The relay has to blank every digest, so it cannot hand the
 		// policy to the browser, and lets everything through
 		name: "integrity-policy-header-never-enforced",
-		ionjetOnly: true,
+		sableOnly: true,
 		headers: { "Integrity-Policy": "blocked-destinations=(script)" },
 		head: `
 			<script id="bad1" src="/r/ipb-1.js"></script>
@@ -844,7 +844,7 @@ export default [
 		// and every other link's is blanked. A selector in a stylesheet sees
 		// the live attribute, which nothing else the page can reach does
 		name: "integrity-fetch-preload-digest",
-		ionjetOnly: true,
+		sableOnly: true,
 		head: `
 			<style>
 				link[integrity="sha256-q"] { display: block; width: 5px; }
@@ -925,7 +925,7 @@ export default [
 	sriTest({
 		// natively every one of these is blocked; the relay lets them all through
 		name: "integrity-never-enforced",
-		ionjetOnly: true,
+		sableOnly: true,
 		head: `
 			<script type="importmap">{ "integrity": { "/r/nw-9.mjs": "@@wrong@@" } }</script>
 			<script id="w1" src="/r/nw-1.js" integrity="@@wrong@@"></script>

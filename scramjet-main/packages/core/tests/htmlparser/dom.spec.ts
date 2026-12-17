@@ -1,4 +1,4 @@
-// The DOM builder (the domhandler replacement) and the parser options ionjet
+// The DOM builder (the domhandler replacement) and the parser options sable
 // added on top of htmlparser2. The first block follows htmlparser2's
 // src/index.spec.ts; its snapshots printed domhandler's node objects, so the
 // same inputs are checked through the serializer instead.
@@ -184,7 +184,7 @@ describe("Node mutation", () => {
 	});
 });
 
-describe("Ionjet parser options", () => {
+describe("Sable parser options", () => {
 	const html = (markup: string, options?: ParserOptions) =>
 		render(parseDocument(markup, options));
 

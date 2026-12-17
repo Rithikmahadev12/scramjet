@@ -905,7 +905,7 @@ type IDLParameter = {
  * See {@link idlRejectPartial}.
  */
 const IDL_REJECTED = {
-	ionjet: "idl-rejected",
+	sable: "idl-rejected",
 	/** whether {@link converted} was set by the throw being unwound */
 	partial: false,
 	converted: undefined as unknown,

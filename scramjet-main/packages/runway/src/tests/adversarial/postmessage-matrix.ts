@@ -73,7 +73,7 @@ function cases() {
 	`,
 		false,
 	);
-	opaqueURL.ionjetOnly = true;
+	opaqueURL.sableOnly = true;
 	return [
 		opaqueURL,
 		windowTest(

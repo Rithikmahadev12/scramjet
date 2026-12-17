@@ -6,7 +6,7 @@
  * https://dom.spec.whatwg.org/#interface-element
  */
 
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Arguments, Returns } from "@client/webidl";
 import {
 	isInternalAttribute,
@@ -19,7 +19,7 @@ import {
 import { String } from "@/shared/snapshot";
 import { rewriteAttributeSelectors } from "@client/selectors";
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: SableClient, _self: Self) {
 	const attrs = client.attributes;
 
 	const invalidName = (name: string, member: string) =>

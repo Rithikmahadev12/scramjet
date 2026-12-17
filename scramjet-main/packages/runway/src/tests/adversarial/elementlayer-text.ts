@@ -3,7 +3,7 @@ import { basicTest } from "../../testcommon.ts";
 /**
  * `JSON.stringify` with every non-ASCII character escaped. The test page is
  * served without a charset, so a native run decodes raw non-ASCII in the
- * script as windows-1252 while ionjet decodes it as UTF-8 - a difference
+ * script as windows-1252 while sable decodes it as UTF-8 - a difference
  * in document encoding, not in anything under test here.
  */
 const asciiJSON = (value: unknown) =>
@@ -24,7 +24,7 @@ const asciiJSON = (value: unknown) =>
 //
 // Three kinds of test:
 //
-//   - differential: run in bare Chromium and through ionjet, and the JSON
+//   - differential: run in bare Chromium and through sable, and the JSON
 //     snapshot of what the page can observe has to match
 //   - escapes: PAYLOAD lands in a script through some write path. rewritten,
 //     `checkglobal(top)` sees the wrapped top and `pass()` runs; unrewritten,
@@ -95,7 +95,7 @@ const HELPERS = `
 	};
 `;
 
-/** Bare Chromium and ionjet have to observe the same thing. `body` returns it. */
+/** Bare Chromium and sable have to observe the same thing. `body` returns it. */
 const differential = (name: string, body: string) =>
 	basicTest({
 		name: `eltext-${name}`,
@@ -123,7 +123,7 @@ const escapeTest = (name: string, body: string) =>
 			${body}
 		`,
 		autoPass: false,
-		ionjetOnly: true,
+		sableOnly: true,
 	});
 
 /** A connected script that has been prepared but not started: it is empty. */

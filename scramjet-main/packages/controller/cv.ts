@@ -6,7 +6,7 @@ export default definePackage(import.meta.dirname, {
 	name: "controller",
 	tasks: {
 		build: {
-			desc: "bundle the ionjet controller",
+			desc: "bundle the sable controller",
 			deps: ["core:build"],
 			inputs: [
 				"src/**",
@@ -23,7 +23,7 @@ export default definePackage(import.meta.dirname, {
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					["ionjet-controller"],
+					["sable-controller"],
 					{
 						mode: "production",
 						log: ctx.log,

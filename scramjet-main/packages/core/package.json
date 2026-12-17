@@ -1,28 +1,28 @@
 {
-	"name": "@mercuryworkshop/ionjet",
+	"name": "@m/sable",
 	"version": "3.0.0-alpha.1",
 	"license": "AGPL-3.0-only",
 	"description": "An experimental web relay that aims to be the successor to Ultraviolet",
 	"type": "module",
-	"main": "./dist/ionjet-external.mjs",
-	"module": "./dist/ionjet-external.mjs",
+	"main": "./dist/sable-external.mjs",
+	"module": "./dist/sable-external.mjs",
 	"types": "./dist/types/typesEntry.d.ts",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/MercuryWorkshop/scramjet"
+		"url": "https://github.com/m/sable"
 	},
 	"exports": {
 		".": {
 			"types": "./dist/types/typesEntry.d.ts",
-			"default": "./dist/ionjet-external.mjs"
+			"default": "./dist/sable-external.mjs"
 		},
 		"./bundled": {
 			"types": "./dist/types/index.d.ts",
-			"default": "./dist/ionjet.mjs"
+			"default": "./dist/sable.mjs"
 		},
 		"./bundled-wasm": {
 			"types": "./dist/types/index.d.ts",
-			"default": "./dist/ionjet_bundled.mjs"
+			"default": "./dist/sable_bundled.mjs"
 		},
 		"./path": {
 			"types": "./lib/index.d.ts",
@@ -51,7 +51,7 @@
 		"vitest": "^4.1.11"
 	},
 	"dependencies": {
-		"@mercuryworkshop/proxy-transports": "catalog:",
+		"@m/proxy-transports": "catalog:",
 		"idb": "^8.0.3",
 		"parse-domain": "^8.2.2"
 	}

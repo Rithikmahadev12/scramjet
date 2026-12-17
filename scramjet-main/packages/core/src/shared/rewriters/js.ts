@@ -1,4 +1,4 @@
-import { flagEnabled, IonjetContext } from "@/shared";
+import { flagEnabled, SableContext } from "@/shared";
 import { URLMeta } from "@rewriters/url";
 
 import { getRewriter, JsRewriterOutput } from "@rewriters/wasm";
@@ -10,10 +10,10 @@ import {
 	Performance_now,
 } from "../snapshot";
 import { incumbencyMode } from "@/shared/incumbency";
-import type { IonjetClient } from "@client/index";
+import type { SableClient } from "@client/index";
 import { registerRewrites } from "@client/shared/sourcemaps";
 
-// eslint-disable-next-line ionjet-core/no-globals
+// eslint-disable-next-line sable-core/no-globals
 Error.stackTraceLimit = 50;
 
 /** A private PST registration ID, generated independently for each rewrite. */
@@ -38,7 +38,7 @@ type RewriterResult = {
 function rewriteJsWasm(
 	input: string | Uint8Array,
 	source: string | null,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 	isModule: boolean,
 	inlineSourcemap: boolean,
@@ -108,7 +108,7 @@ function rewriteJsWasm(
 export function rewriteJsInner(
 	js: string | Uint8Array,
 	url: string | null,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 	isModule = false,
 ) {
@@ -118,7 +118,7 @@ export function rewriteJsInner(
 export function rewriteJs(
 	js: string | Uint8Array,
 	url: string | null,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 	isModule = false,
 	/**
@@ -127,7 +127,7 @@ export function rewriteJs(
 	 * with it - the map goes in the script's prelude, and the script hands it
 	 * to its client itself when it runs.
 	 */
-	client?: IonjetClient,
+	client?: SableClient,
 	/** see {@link eventHandlerPrelude} */
 	handlerPrelude = "",
 ): string | Uint8Array {

@@ -18,7 +18,7 @@ export default definePackage(import.meta.dirname, {
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					["ionjet-bootstrap", "ionjet-bootstrap-static"],
+					["sable-bootstrap", "sable-bootstrap-static"],
 					{ mode: "production", log: ctx.log },
 				),
 		},

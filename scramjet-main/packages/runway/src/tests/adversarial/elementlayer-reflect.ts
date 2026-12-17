@@ -4,11 +4,11 @@ import { basicTest } from "../../testcommon.ts";
 
 // Reflected IDL attributes (`core/src/client/dom/reflect.ts`).
 //
-// Ionjet rewrites URL content attributes in the live DOM to relay URLs and
+// Sable rewrites URL content attributes in the live DOM to relay URLs and
 // keeps the page's own value in a mirror; every reflected getter then has to
 // answer out of the mirror, resolved against the *site's* document base URL -
 // never the relay's. These run each snippet twice, once in a bare Chromium page
-// and once through ionjet, at the same URL, and compare the JSON summaries:
+// and once through sable, at the same URL, and compare the JSON summaries:
 // whatever the browser answers natively is by definition the right answer.
 //
 // The runway token in the page's fragment differs between the two runs, so it
@@ -1119,7 +1119,7 @@ export default [
 		})()`,
 	),
 
-	// --- the attributes ionjet strips from the document --------------------
+	// --- the attributes sable strips from the document --------------------
 
 	differential(
 		"integrity",

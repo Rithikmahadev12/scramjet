@@ -1,6 +1,6 @@
 import { iswindow } from "@client/entry";
-import { IONJETCLIENT } from "@/symbols";
-import { IonjetClient } from "@client/index";
+import { SABLECLIENT } from "@/symbols";
+import { SableClient } from "@client/index";
 // import { argdbg } from "@client/shared/err";
 import {
 	Object_defineProperty,
@@ -10,13 +10,13 @@ import {
 	String_startsWith,
 } from "@/shared/snapshot";
 
-export function createWrapFn(client: IonjetClient, self: GlobalThis) {
+export function createWrapFn(client: SableClient, self: GlobalThis) {
 	let wrappedParent: Window | null = null;
 	let wrappedTop: Window | null = null;
 	if (iswindow) {
 		const win = self as Self;
 		try {
-			if (IONJETCLIENT in self.parent) {
+			if (SABLECLIENT in self.parent) {
 				// ... then we're in a subframe, and the parent frame is also in a relay context, so we should return its relay
 				wrappedParent = self.parent;
 			} else {
@@ -27,7 +27,7 @@ export function createWrapFn(client: IonjetClient, self: GlobalThis) {
 			// accessing self.parent can throw if it's cross-origin, in which case we should also pretend we aren't nested
 			wrappedParent = win;
 		}
-		// instead of returning top, we need to return the uppermost parent that's inside a ionjet context
+		// instead of returning top, we need to return the uppermost parent that's inside a sable context
 		let current: Window = win;
 		for (;;) {
 			const test = current.parent.self;
@@ -35,7 +35,7 @@ export function createWrapFn(client: IonjetClient, self: GlobalThis) {
 
 			try {
 				// ... then `test` represents a window outside of the relay context, and therefore `current` is the topmost window in the relay context
-				if (!(IONJETCLIENT in test)) break;
+				if (!(SABLECLIENT in test)) break;
 			} catch {
 				// accessing test can throw if it's cross-origin, in which case we should also break
 				break;
@@ -63,7 +63,7 @@ export function createWrapFn(client: IonjetClient, self: GlobalThis) {
 }
 
 export const order = 4;
-export default function (client: IonjetClient, self: GlobalThis) {
+export default function (client: SableClient, self: GlobalThis) {
 	// a temporary slot that $call can use to store the receiver
 	Object_defineProperty(self, client.config.globals.tempreceiverid, {
 		value: undefined,
@@ -213,7 +213,7 @@ export default function (client: IonjetClient, self: GlobalThis) {
 	// already broken under a relay that claims the name. The one symbol on the
 	// global, the client's own, goes the same way
 	const isShimKey = (k: unknown) =>
-		k === IONJETCLIENT ||
+		k === SABLECLIENT ||
 		(typeof k === "string" && String_startsWith(k, "$yebese"));
 	// they are only ever defined on the global and on Object.prototype, and
 	// every other object's keys are the page's own, whatever they are called

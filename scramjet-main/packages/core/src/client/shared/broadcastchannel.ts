@@ -1,14 +1,14 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Constructor, Type } from "@client/webidl";
 import { String_indexOf, String_substring } from "@/shared/snapshot";
 
-export const enabled = (client: IonjetClient, self: Self) =>
+export const enabled = (client: SableClient, self: Self) =>
 	"BroadcastChannel" in self;
 
 /**
  * https://html.spec.whatwg.org/multipage/web-messaging.html#broadcastchannel
  */
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	client.Intercept(
 		class extends BroadcastChannel {
 			@Constructor("DOMString")

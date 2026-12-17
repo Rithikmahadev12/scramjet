@@ -14,16 +14,16 @@ import {
 	TypeError,
 	drain,
 } from "@/shared/snapshot";
-import { IonjetClient } from "@client/client";
+import { SableClient } from "@client/client";
 import {
 	readCookieInit,
 	readCookieStoreDeleteOptions,
 	readCookieStoreGetOptions,
 } from "@client/helpers";
 
-export const enabled = (_client: IonjetClient, self: Self) =>
+export const enabled = (_client: SableClient, self: Self) =>
 	"CookieStore" in self;
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: SableClient, _self: Self) {
 	/**
 	 * A stored cookie as the Cookie Store API reports it.
 	 *

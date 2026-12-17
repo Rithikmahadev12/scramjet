@@ -12,12 +12,12 @@
 	"author": "",
 	"license": "AGPL-3.0-only",
 	"dependencies": {
-		"@mercuryworkshop/proxy-bootstrap": "*",
+		"@m/proxy-bootstrap": "*",
 		"express": "^4.21.2"
 	},
 	"devDependencies": {
-		"@mercuryworkshop/scramjet-utils": "*",
-		"@mercuryworkshop/scramjet-controller": "*",
-		"@mercuryworkshop/scramjet": "*"
+		"@m/sable-utils": "*",
+		"@m/sable-controller": "*",
+		"@m/sable": "*"
 	}
 }

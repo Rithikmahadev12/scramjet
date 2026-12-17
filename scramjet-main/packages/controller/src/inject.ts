@@ -2,9 +2,9 @@ import type {
 	RawHeaders,
 	ProxyTransport,
 	TransferrableResponse,
-} from "@mercuryworkshop/proxy-transports";
+} from "@m/proxy-transports";
 
-import { RpcHelper } from "@mercuryworkshop/rpc";
+import { RpcHelper } from "@m/rpc";
 import type { Config } from ".";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
@@ -15,14 +15,14 @@ import type {
 } from "./types";
 import {
 	CookieJar,
-	IONJETCLIENT,
-	IonjetClient,
+	SABLECLIENT,
+	SableClient,
 	setWasm,
 	Tap,
 	type CookieSyncOptions,
-	type IonjetConfig,
-	type IonjetContext,
-} from "@mercuryworkshop/ionjet";
+	type SableConfig,
+	type SableContext,
+} from "@m/sable";
 
 const MessagePort_postMessage = MessagePort.prototype.postMessage;
 const postMessage = (
@@ -166,12 +166,12 @@ const sw = navigator.serviceWorker?.controller;
 
 type Init = {
 	config: Config;
-	sjconfig: IonjetConfig;
+	sjconfig: SableConfig;
 	prefix: URL;
 	cookies: string;
 	yieldGetInjectScripts: (
 		config: Config,
-		sjconfig: IonjetConfig,
+		sjconfig: SableConfig,
 		prefix: URL,
 		cookieJar: CookieJar,
 		codecEncode: (input: string) => string,
@@ -185,8 +185,8 @@ type Init = {
 };
 
 export function load(init: Init) {
-	if (IONJETCLIENT in globalThis) {
-		((globalThis as any)[IONJETCLIENT] as IonjetClient).syncDocumentInit({
+	if (SABLECLIENT in globalThis) {
+		((globalThis as any)[SABLECLIENT] as SableClient).syncDocumentInit({
 			initHeaders: init.initHeaders,
 			referrer: init.referrer,
 			cookies: init.cookies,
@@ -206,7 +206,7 @@ export function load(init: Init) {
 }
 
 class ExecutionContextWrapper {
-	client!: IonjetClient;
+	client!: SableClient;
 	cookieJar: CookieJar;
 	transport: RemoteTransport;
 	private handleServiceWorkerCookieMessage: (event: MessageEvent) => void;
@@ -280,10 +280,10 @@ class ExecutionContextWrapper {
 			this.handleServiceWorkerCookieMessage,
 		);
 
-		this.injectIonjet();
+		this.injectSable();
 	}
 
-	injectIonjet() {
+	injectSable() {
 		const frame = this.global.frameElement as HTMLIFrameElement | null;
 		let controllerFrame = frame?.[CONTROLLERFRAME];
 		let isTopLevel = true;
@@ -291,7 +291,7 @@ class ExecutionContextWrapper {
 			isTopLevel = false;
 			let currentwin = this.global.window;
 			while (currentwin.parent !== currentwin) {
-				const currentclient = currentwin[IONJETCLIENT];
+				const currentclient = currentwin[SABLECLIENT];
 				if (!currentclient) {
 					currentwin = currentwin.parent.window;
 					continue;
@@ -305,7 +305,7 @@ class ExecutionContextWrapper {
 				currentwin = currentwin.parent.window;
 			}
 		}
-		const context: IonjetContext = {
+		const context: SableContext = {
 			config: this.init.sjconfig,
 			prefix: this.init.prefix,
 			cookieJar: this.cookieJar,
@@ -322,7 +322,7 @@ class ExecutionContextWrapper {
 				codecDecode: this.init.codecDecode,
 			},
 		};
-		this.client = new IonjetClient(this.global, {
+		this.client = new SableClient(this.global, {
 			context,
 			transport: this.transport,
 			sendSetCookie: async (cookies, options) => {

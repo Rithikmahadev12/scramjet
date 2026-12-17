@@ -172,7 +172,7 @@ export default [
 	serverTest({
 		name: "rv5-storage-iframe-variants",
 		autoPass: true,
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
 			localStorage.setItem("parentkey", "pv");
 			const mk = (attrs) => new Promise((res) => { const f = document.createElement("iframe"); Object.assign(f, attrs); f.onload = () => res(f); document.body.appendChild(f); });
@@ -200,7 +200,7 @@ export default [
 	serverTest({
 		name: "rv5-storage-event-from-child",
 		autoPass: true,
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
 			localStorage.removeItem("evk");
 			const got = new Promise((res, rej) => { addEventListener("storage", (e) => res(e)); setTimeout(() => rej(new Error("no storage event")), 4000); });

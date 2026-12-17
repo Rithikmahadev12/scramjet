@@ -10,9 +10,9 @@ import {
 	isJavascriptMimeType,
 	isXmlMimeType,
 	parseMimeType,
-	Plugin as IonjetPlugin,
-} from "@mercuryworkshop/ionjet";
-import type { Frame } from "@mercuryworkshop/ionjet-controller";
+	Plugin as SablePlugin,
+} from "@m/sable";
+import type { Frame } from "@m/sable-controller";
 import { demoSettingsStore } from "../store";
 import Monaco from "../components/Monaco";
 import { browserState } from "./BrowserView";
@@ -815,7 +815,7 @@ const RequestViewer: Component<
 	const initPlugin = (frame: Frame) => {
 		if (this.pluginReady) return;
 		this.pluginReady = true;
-		const plugin = new IonjetPlugin("demo-request-viewer");
+		const plugin = new SablePlugin("demo-request-viewer");
 		plugin.tap(frame.hooks.fetch.request, (context, props) => {
 			const id = `${Date.now()}-${++this.requestSeq}`;
 			const url = props.url?.toString?.() ?? context.parsed.url.toString();

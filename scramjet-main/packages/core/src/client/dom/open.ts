@@ -1,8 +1,8 @@
-import { GlobalScope, IonjetClient } from "@client/index";
+import { GlobalScope, SableClient } from "@client/index";
 import { openWindowSteps } from "@client/helpers";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: SableClient, _self: Self) {
 	client.Intercept(
 		class extends GlobalScope {
 			// https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-open
@@ -65,7 +65,7 @@ export default function (client: IonjetClient, _self: Self) {
 				if (!embedder) return null;
 
 				// step 5, made against the sites' origins rather than the relay's.
-				// Every document ionjet serves is genuinely same-origin, so the
+				// Every document sable serves is genuinely same-origin, so the
 				// check the native makes here always passes, and a cross-origin
 				// embed was handed a live element in its embedder's document -
 				// enough to detect being framed where a browser reports nothing, and

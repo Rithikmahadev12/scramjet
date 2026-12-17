@@ -3,7 +3,7 @@ import { basicTest, serverTest } from "../../../../testcommon.ts";
 /* eslint-disable quotes -- browser snippets are clearer as template literals */
 
 // OPFS is per-origin storage, and under a relay every site shares the relay's
-// one origin. Ionjet hands each site a subdirectory of the real root instead,
+// one origin. Sable hands each site a subdirectory of the real root instead,
 // which has to be indistinguishable from the root itself:
 //
 //  - its `name` is `""`, and `name` is a *prototype* getter, so the stand-in

@@ -1,9 +1,9 @@
-import { BareResponse } from "@mercuryworkshop/proxy-transports";
+import { BareResponse } from "@m/proxy-transports";
 import {
 	BodyType,
-	IonjetFetchHandler,
-	IonjetFetchParsed,
-	IonjetFetchRequest,
+	SableFetchHandler,
+	SableFetchParsed,
+	SableFetchRequest,
 } from ".";
 import {
 	flagEnabled,
@@ -23,9 +23,9 @@ import {
 } from "@/shared/snapshot";
 
 export async function rewriteBody(
-	handler: IonjetFetchHandler,
-	request: IonjetFetchRequest,
-	parsed: IonjetFetchParsed,
+	handler: SableFetchHandler,
+	request: SableFetchRequest,
+	parsed: SableFetchParsed,
 	response: BareResponse,
 ): Promise<BodyType> {
 	switch (parsed.destination) {

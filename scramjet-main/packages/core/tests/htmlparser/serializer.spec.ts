@@ -2,7 +2,7 @@
 // serializer over documents parsed by htmlparser2 (through cheerio). Here the
 // vendored parser does the parsing.
 //
-// The vendored serializer has the options pinned to what ionjet passes
+// The vendored serializer has the options pinned to what sable passes
 // (`encodeEntities: "utf8"`), so the cases for the other option values -
 // `decodeEntities: false`, `emptyAttrs`, `selfClosingTags`, the non-utf8
 // default - are left out; the rest keep upstream's inputs and expectations.

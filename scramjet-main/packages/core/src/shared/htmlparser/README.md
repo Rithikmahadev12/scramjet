@@ -27,14 +27,14 @@ depend on htmlparser2.
 - `dom.ts`: node classes and `DomBuilder`, the parser handler that builds
   the tree. It replaces domhandler and domelementtype.
 - `serializer.ts`: dom-serializer's `render`, reduced to the options
-  ionjet uses.
+  sable uses.
 - `safe.ts`: the null-prototype containers everything above is built on.
 - `index.ts`: `parseDocument`, `render`, and re-exports.
 
 ## Behaviour differences from upstream
 
 The parser is meant to be indistinguishable from stock htmlparser2 12.0.0
-with ionjet's patch. It was fuzzed against that (600k generated documents
+with sable's patch. It was fuzzed against that (600k generated documents
 over every parser option, written in random chunk sizes), comparing every
 parser event including start/end indices, plus the serialized output. Nothing
 differed except:
@@ -45,7 +45,7 @@ differed except:
   parser, because attribute records have no prototype.
 
 Also carried over from `patches/htmlparser2@12.0.0.patch`, and marked
-`Ionjet` in the source:
+`Sable` in the source:
 
 - the `startingForeignContext` option (fragment parsing inside `<svg>` or
   `<math>`)
@@ -56,7 +56,7 @@ Also carried over from `patches/htmlparser2@12.0.0.patch`, and marked
 The patch's other `noscript` branch in `stateBeforeTagName` was dropped: it
 compared against a sequence `specialStartSequences` can never return.
 
-Removed because ionjet never used it:
+Removed because sable never used it:
 
 - Parser: the `Tokenizer` option (custom tokenizer class).
 - entities: the string decoders (`decodeHTML` & co.), the encode trie and
@@ -110,7 +110,7 @@ htmlparser2.
 
    ```sh
    git apply --ignore-whitespace -p2 \
-       --directory=packages/ionjet/packages/core/src/shared/htmlparser fix.diff
+       --directory=packages/sable/packages/core/src/shared/htmlparser fix.diff
    ```
 
    Most hunks apply cleanly. Checked against htmlparser2's five most
@@ -137,5 +137,5 @@ htmlparser2.
   stream wrapper, against upstream's snapshots (renamed).
 - `serializer.spec.ts`: dom-serializer's spec, minus the cases for options
   that were removed.
-- `dom.spec.ts`: the DOM builder and the ionjet parser options.
+- `dom.spec.ts`: the DOM builder and the sable parser options.
 - `hardening.spec.ts`: prototype-pollution checks.

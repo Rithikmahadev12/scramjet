@@ -10,11 +10,11 @@
  * https://html.spec.whatwg.org/multipage/iframe-embed-object.html
  */
 
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
-import { IONJETCLIENT } from "@/symbols";
+import { SABLECLIENT } from "@/symbols";
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	/**
 	 * The child's window, hooked on the way out.
 	 *
@@ -26,7 +26,7 @@ export default function (client: IonjetClient, self: Self) {
 		if (!realwin) return realwin;
 
 		try {
-			if (!(IONJETCLIENT in realwin)) {
+			if (!(SABLECLIENT in realwin)) {
 				client.init.hookSubcontext(realwin as Self, frame as HTMLIFrameElement);
 			}
 		} catch {

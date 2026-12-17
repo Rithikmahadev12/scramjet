@@ -1,6 +1,6 @@
-import { IonjetHeaders } from "@mercuryworkshop/ionjet";
-import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
-import type { Frame } from "@mercuryworkshop/ionjet-controller";
+import { SableHeaders } from "@m/sable";
+import { ManagedPlugin } from "@m/sable-controller";
+import type { Frame } from "@m/sable-controller";
 
 /**
  * Intercepts top-level navigation requests (triggered by clicking "open in new tab" on a link, or window.open)
@@ -23,7 +23,7 @@ export class CatchEscapedLinksPlugin extends ManagedPlugin {
 					body: "",
 					status: 302,
 					statusText: "Found",
-					headers: IonjetHeaders.fromRawHeaders([
+					headers: SableHeaders.fromRawHeaders([
 						["Location", String(location)],
 					]),
 				};

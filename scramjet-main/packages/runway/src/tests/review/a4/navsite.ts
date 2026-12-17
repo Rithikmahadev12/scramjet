@@ -54,7 +54,7 @@ export default [
 			await input.waitFor({
 				timeout: 20000,
 			});
-			await input.fill("ionjet relay");
+			await input.fill("sable relay");
 			await input.press("Enter");
 			try {
 				await frame.locator(".result__a, .result").first().waitFor({

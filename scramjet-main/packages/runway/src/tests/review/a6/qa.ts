@@ -109,7 +109,7 @@ tests.push(
 			});
 			await page.evaluate(() => {
 				const w: any = window;
-				const hooks = w.__runwayIonjetFrame.hooks.fetch;
+				const hooks = w.__runwaySableFrame.hooks.fetch;
 				const push = (hook: any, cb: any) => {
 					const l = (hook.tap.callbacks[hook.key] ||= []);
 					l.push({
@@ -127,7 +127,7 @@ tests.push(
 						body: "hello",
 						status: 200,
 						statusText: "OK",
-						headers: w.$yebese.IonjetHeaders.fromRawHeaders([
+						headers: w.$yebese.SableHeaders.fromRawHeaders([
 							["content-type", "text/plain"],
 							["x-rv6", "yes"],
 						]),
@@ -421,7 +421,7 @@ tests.push(
 		document.body.appendChild(f);
 		const w = window.frames[window.frames.length - 1];
 		try { setup(w); } catch (e) { out[label] = "setup threw " + e.message; continue; }
-		try { const cw = f.contentWindow; const loc = cw.eval("location.href"); out[label] = "hooked loc=" + loc; } catch (e) { out[label] = "UNHOOKED? " + e.message; try { out[label] += " rawFnLocation=" + new f.contentWindow.Function("return location.href")() + " rawFetchTypeofClient=" + (typeof f.contentWindow[Symbol.for("ionjet client global")]); } catch (e2) { out[label] += " fn threw " + e2.message; } }
+		try { const cw = f.contentWindow; const loc = cw.eval("location.href"); out[label] = "hooked loc=" + loc; } catch (e) { out[label] = "UNHOOKED? " + e.message; try { out[label] += " rawFnLocation=" + new f.contentWindow.Function("return location.href")() + " rawFetchTypeofClient=" + (typeof f.contentWindow[Symbol.for("sable client global")]); } catch (e2) { out[label] += " fn threw " + e2.message; } }
 		f.remove();
 	}
 	throw new Error("RESULT " + JSON.stringify(out));
@@ -468,7 +468,7 @@ tests.push(
 	`,
 	});
 	(fe as any).incumbencyMode = false;
-	fe.ionjetOnly = true;
+	fe.sableOnly = true;
 	tests.push(fe);
 }
 {

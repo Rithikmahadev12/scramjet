@@ -1,11 +1,11 @@
 import { rewriteJs } from "@rewriters/js";
-import { IonjetClient, RelayCtx, Relay } from "@client/index";
+import { SableClient, RelayCtx, Relay } from "@client/index";
 import { assertEvalAllowed } from "@client/csp";
 import { String } from "@/shared/snapshot";
 
 function rewriteFunction<T extends string, U extends "construct" | "apply">(
 	ctx: RelayCtx<T, U>,
-	client: IonjetClient,
+	client: SableClient,
 ) {
 	// CreateDynamicFunction converts arguments before the host CSP check, but
 	// parses them afterwards. Letting the native constructor parse first would
@@ -35,7 +35,7 @@ function rewriteFunction<T extends string, U extends "construct" | "apply">(
 	ctx.return(ctx.fn(content)());
 }
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: SableClient, _self: Self) {
 	const handler: Relay = {
 		apply(ctx: RelayCtx) {
 			rewriteFunction(ctx, client);

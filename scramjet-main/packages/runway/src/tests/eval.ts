@@ -8,7 +8,7 @@ import { basicTest, htmlTest } from "../testcommon.ts";
 //   1. escapes  - eval'd code that wasn't rewritten, so it can see the real
 //                 `top`/`parent`/`location`/`eval`. Covered with checkglobal().
 //   2. divergences - eval behaving differently than it does on the open web.
-//                 Anything without checkglobal() runs in both the ionjet and
+//                 Anything without checkglobal() runs in both the sable and
 //                 the bare harness and must agree.
 
 export default [
@@ -692,7 +692,7 @@ export default [
 			// rewritten source
 			const f = eval("(function evalFn() { return typeof top; })");
 			const s = f.toString();
-			assert(!s.includes("ionjet"), "eval'd function source must not leak rewriter internals: " + s);
+			assert(!s.includes("sable"), "eval'd function source must not leak rewriter internals: " + s);
 			assert(s.includes("typeof top"), "eval'd function source must round-trip: " + s);
 		`,
 	}),

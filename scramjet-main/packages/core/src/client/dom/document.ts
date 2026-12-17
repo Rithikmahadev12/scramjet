@@ -1,6 +1,6 @@
 import { IncrementalHtmlRewriter, rewriteHtml } from "@rewriters/html";
 import { rewriteBlob } from "@rewriters/url";
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import {
 	Array_join,
 	String,
@@ -9,12 +9,12 @@ import {
 	String_toLowerCase,
 	_URL,
 } from "@/shared/snapshot";
-import { IONJETCLIENT } from "@/symbols";
+import { SABLECLIENT } from "@/symbols";
 import { openWindowSteps } from "@client/helpers";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { rewriteAttributeSelectors } from "@client/selectors";
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const nativeGlobal = new client.native.window(self);
 
 	function resetDocumentWriter(document: Document) {
@@ -262,7 +262,7 @@ export default function (client: IonjetClient, self: Self) {
 
 				// the relay worked it out when it served the document, and the
 				// document may be another frame's
-				const owner: IonjetClient | undefined = (view as any)[IONJETCLIENT];
+				const owner: SableClient | undefined = (view as any)[SABLECLIENT];
 				const served = (owner ?? client).documentReferrer;
 				if (served !== undefined) return served;
 

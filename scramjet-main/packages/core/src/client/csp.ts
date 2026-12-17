@@ -1,4 +1,4 @@
-import type { IonjetClient } from "@client/index";
+import type { SableClient } from "@client/index";
 import {
 	_Map as Map,
 	_WeakSet as WeakSet,
@@ -26,7 +26,7 @@ function parse(value: string): Policy {
 }
 
 /** The enforced policy container; it survives removal of a delivering meta. */
-export function initializeCsp(client: IonjetClient): CspState {
+export function initializeCsp(client: SableClient): CspState {
 	const existing = client.box.cspStates.get(client);
 	if (existing) return existing;
 	const state: CspState = {
@@ -105,13 +105,13 @@ export function initializeCsp(client: IonjetClient): CspState {
 	return state;
 }
 
-export function policiesFor(client: IonjetClient): Policy[] {
+export function policiesFor(client: SableClient): Policy[] {
 	const state = initializeCsp(client);
 	state.flush();
 	return state.policies;
 }
 
-export function assertEvalAllowed(client: IonjetClient): void {
+export function assertEvalAllowed(client: SableClient): void {
 	// script-src-elem/attr do not control string compilation. Every enforced
 	// policy must allow it, with default-src as the fallback for script-src.
 	// https://w3c.github.io/webappsec-csp/#can-compile-strings

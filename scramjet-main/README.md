@@ -1,26 +1,26 @@
-<h1 align="center">Ionjet</h1>
+<h1 align="center">Sable</h1>
 <div align="center">
-  <img src="assets/ionjet.png" height="200" />
+  <img src="assets/sable.png" height="200" />
 </div>
 
 <div align="center">
-  <a href="https://www.npmjs.com/package/@mercuryworkshop/ionjet"><img src="https://img.shields.io/npm/v/@mercuryworkshop/ionjet.svg?maxAge=3600" alt="npm version" /></a>
-  <img src="https://img.shields.io/github/issues/MercuryWorkshop/scramjet?style=flat&color=orange" />
-  <img src="https://img.shields.io/github/stars/MercuryWorkshop/scramjet?style=flat&color=orange" />
+  <a href="https://www.npmjs.com/package/@m/sable"><img src="https://img.shields.io/npm/v/@m/sable.svg?maxAge=3600" alt="npm version" /></a>
+  <img src="https://img.shields.io/github/issues/m/sable?style=flat&color=orange" />
+  <img src="https://img.shields.io/github/stars/m/sable?style=flat&color=orange" />
 </div>
 
 ---
 
-Ionjet is an experimental interception-based web relay designed to evade internet censorship and bypass arbitrary browser restrictions.<br><br>
-Ionjet allows you to sandbox arbitrary web content, bypass CORS restrictions on loading websites, and instrument and debug websites inside the browser itself. This is accomplished through a combination of interception, rewriting, and sandboxing techniques. You can learn more about the technical details <a href="https://developer.puter.com/blog/how-I-ported-the-web-to-the-web/"><strong>here</strong></a>.<br><br>
+Sable is an experimental interception-based web relay designed to evade internet censorship and bypass arbitrary browser restrictions.<br><br>
+Sable allows you to sandbox arbitrary web content, bypass CORS restrictions on loading websites, and instrument and debug websites inside the browser itself. This is accomplished through a combination of interception, rewriting, and sandboxing techniques. You can learn more about the technical details <a href="https://developer.puter.com/blog/how-I-ported-the-web-to-the-web/"><strong>here</strong></a>.<br><br>
 
 <div align="center">
- <a href="https://github.com/MercuryWorkshop/scramjet/wiki">Documentation</a> | <a href="https://ionjet.mercurywork.shop">Playground</a> | <a href="https://discord.gg/tmApqGqfX2">Discord</a>
+ <a href="https://github.com/m/sable/wiki">Documentation</a> | <a href="https://sable.m.shop">Playground</a> | <a href="https://discord.gg/tmApqGqfX2">Discord</a>
 </div>
 
 ## Supported Sites
 
-Some popular websites supported by Ionjet include:
+Some popular websites supported by Sable include:
 
 - [Google](https://google.com)
 - [YouTube](https://youtube.com)
@@ -45,17 +45,17 @@ Some popular websites supported by Ionjet include:
 
 #### Building
 
-- Clone the repository with `git clone --recursive https://github.com/MercuryWorkshop/scramjet`
+- Clone the repository with `git clone --recursive https://github.com/m/sable`
 - Build all packages with `./cv build` (`.\cv.ps1` on Windows). This installs the
   dependencies, offers to install the Rust tools above through Cargo, and
   only rebuilds what has changed. `./cv build wasm` builds just the rewriter.
 
-### Running Ionjet Locally
+### Running Sable Locally
 
-You can run the Ionjet dev server by running the following command at the repository root:
+You can run the Sable dev server by running the following command at the repository root:
 
 ```sh
 ./cv dev
 ```
 
-The demo page for Ionjet should now be running at <http://localhost:4141> and should rebuild upon a file being changed, excluding the rewriter.
+The demo page for Sable should now be running at <http://localhost:4141> and should rebuild upon a file being changed, excluding the rewriter.

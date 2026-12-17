@@ -13,7 +13,7 @@
  * https://html.spec.whatwg.org/multipage/parsing.html#html-fragment-parsing-algorithm
  */
 
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { nodeClient, trustedString } from "@client/trustedtypes";
 import { rewriteHtml, unrewriteHtml } from "@rewriters/html";
@@ -44,7 +44,7 @@ const SVG_HTML_INTEGRATION_POINTS = ["foreignObject", "desc", "title"];
  * https://html.spec.whatwg.org/multipage/parsing.html#mathml-text-integration-point
  */
 export function foreignContextForElement(
-	client: IonjetClient,
+	client: SableClient,
 	element: Element,
 ): ForeignContext {
 	const nElement = new client.native.Element(element);
@@ -80,7 +80,7 @@ export function foreignContextForElement(
  * which is what a fragment replacing or sitting beside it is parsed in.
  */
 export function insideForeignContext(
-	client: IonjetClient,
+	client: SableClient,
 	element: Element | null,
 ): ForeignContext {
 	if (!element) return "html";
@@ -90,7 +90,7 @@ export function insideForeignContext(
 	return parent ? foreignContextForElement(client, parent) : "html";
 }
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: SableClient, _self: Self) {
 	const text = client.text;
 
 	const parse = (
@@ -263,7 +263,7 @@ export default function (client: IonjetClient, _self: Self) {
 			// not URLs, so everything it leaves behind still has to be rewritten
 			@Arguments("DOMString", "optional SetHTMLOptions")
 			@Returns("undefined")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- calls super.setHTML on every path; setHTML is missing from lib.dom
+			// eslint-disable-next-line sable-core/intercept-brand-check -- calls super.setHTML on every path; setHTML is missing from lib.dom
 			setHTML(html: string, options?: SetHTMLOptions): void {
 				// https://wicg.github.io/sanitizer-api/#set-and-filter-html - a
 				// script context is refused outright, and a style's text survives the

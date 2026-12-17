@@ -60,13 +60,13 @@ jobs:
             create-relay-app-v*)
               PKG=create-relay-app; DIR=packages/create-relay-app; ARTIFACT=create-relay-app-package; TGZ_PREFIX=create-relay-app-; VERSION_PART="${GITHUB_REF_NAME#create-relay-app-v}" ;;
             controller-v*)
-              PKG=controller; DIR=packages/controller; ARTIFACT=ionjet-controller-package; TGZ_PREFIX=mercuryworkshop-ionjet-controller-; VERSION_PART="${GITHUB_REF_NAME#controller-v}" ;;
+              PKG=controller; DIR=packages/controller; ARTIFACT=sable-controller-package; TGZ_PREFIX=m-sable-controller-; VERSION_PART="${GITHUB_REF_NAME#controller-v}" ;;
             utils-v*)
-              PKG=utils; DIR=packages/utils; ARTIFACT=ionjet-utils-package; TGZ_PREFIX=mercuryworkshop-ionjet-utils-; VERSION_PART="${GITHUB_REF_NAME#utils-v}" ;;
+              PKG=utils; DIR=packages/utils; ARTIFACT=sable-utils-package; TGZ_PREFIX=m-sable-utils-; VERSION_PART="${GITHUB_REF_NAME#utils-v}" ;;
             bootstrap-v*)
-              PKG=bootstrap; DIR=packages/bootstrap; ARTIFACT=relay-bootstrap-package; TGZ_PREFIX=mercuryworkshop-relay-bootstrap-; VERSION_PART="${GITHUB_REF_NAME#bootstrap-v}" ;;
+              PKG=bootstrap; DIR=packages/bootstrap; ARTIFACT=relay-bootstrap-package; TGZ_PREFIX=m-relay-bootstrap-; VERSION_PART="${GITHUB_REF_NAME#bootstrap-v}" ;;
             v*)
-              PKG=core; DIR=packages/core; ARTIFACT=ionjet-package; TGZ_PREFIX=mercuryworkshop-ionjet-; VERSION_PART="${GITHUB_REF_NAME#v}" ;;
+              PKG=core; DIR=packages/core; ARTIFACT=sable-package; TGZ_PREFIX=m-sable-; VERSION_PART="${GITHUB_REF_NAME#v}" ;;
             *)
               echo "Unrecognized tag '$GITHUB_REF_NAME'; expected v<version>, controller-v<version>, utils-v<version>, bootstrap-v<version> or create-relay-app-v<version>" >&2
               exit 1 ;;
@@ -92,7 +92,7 @@ jobs:
           echo "release_name=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build Ionjet
+    name: Build Sable
     runs-on: ubuntu-latest
 
     steps:
@@ -121,47 +121,47 @@ jobs:
       - name: Build and pack every package (release rewriter, core, controller, utils, bootstrap, create-relay-app)
         run: ./cv npm --yes
 
-      - name: Upload Artifact (ionjet/core)
+      - name: Upload Artifact (sable/core)
         uses: actions/upload-artifact@v4
         with:
-          name: ionjet
+          name: sable
           path: packages/core/dist/*
 
-      - name: Upload Artifact (ionjet/core) (packaged)
+      - name: Upload Artifact (sable/core) (packaged)
         uses: actions/upload-artifact@v4
         with:
-          name: ionjet-package
-          path: packages/core/mercuryworkshop-ionjet-*.tgz
+          name: sable-package
+          path: packages/core/m-sable-*.tgz
 
-      - name: Upload Artifact (ionjet/controller)
+      - name: Upload Artifact (sable/controller)
         uses: actions/upload-artifact@v4
         with:
-          name: ionjet-controller
+          name: sable-controller
           path: packages/controller/dist/*
 
-      - name: Upload Artifact (ionjet/controller) (packaged)
+      - name: Upload Artifact (sable/controller) (packaged)
         uses: actions/upload-artifact@v4
         with:
-          name: ionjet-controller-package
-          path: packages/controller/mercuryworkshop-ionjet-controller-*.tgz
+          name: sable-controller-package
+          path: packages/controller/m-sable-controller-*.tgz
 
-      - name: Upload Artifact (ionjet/utils)
+      - name: Upload Artifact (sable/utils)
         uses: actions/upload-artifact@v4
         with:
-          name: ionjet-utils
+          name: sable-utils
           path: packages/utils/dist/*
 
-      - name: Upload Artifact (ionjet/utils) (packaged)
+      - name: Upload Artifact (sable/utils) (packaged)
         uses: actions/upload-artifact@v4
         with:
-          name: ionjet-utils-package
-          path: packages/utils/mercuryworkshop-ionjet-utils-*.tgz
+          name: sable-utils-package
+          path: packages/utils/m-sable-utils-*.tgz
 
       - name: Upload Artifact (relay-bootstrap) (packaged)
         uses: actions/upload-artifact@v4
         with:
           name: relay-bootstrap-package
-          path: packages/bootstrap/mercuryworkshop-relay-bootstrap-*.tgz
+          path: packages/bootstrap/m-relay-bootstrap-*.tgz
 
       - name: Upload Artifact (create-relay-app) (packaged)
         uses: actions/upload-artifact@v4
@@ -193,18 +193,18 @@ jobs:
       - name: Get artifacts
         uses: actions/download-artifact@v4
         with:
-          name: ionjet-package
+          name: sable-package
           path: packages/core
 
       - name: Extract package
-        run: tar xvf mercuryworkshop-ionjet-*.tgz package --strip-components=1
+        run: tar xvf m-sable-*.tgz package --strip-components=1
         working-directory: packages/core
 
       - name: Run package validation tests
         run: ./cv validate
 
   tests:
-    name: Run Ionjet Tests
+    name: Run Sable Tests
     runs-on: ubuntu-latest
     needs: [build, package-validation]
 
@@ -226,16 +226,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Get artifacts (ionjet/core)
+      - name: Get artifacts (sable/core)
         uses: actions/download-artifact@v4
         with:
-          name: ionjet
+          name: sable
           path: packages/core/dist
 
-      - name: Get artifacts (ionjet/controller)
+      - name: Get artifacts (sable/controller)
         uses: actions/download-artifact@v4
         with:
-          name: ionjet-controller
+          name: sable-controller
           path: packages/controller/dist
 
       - name: Install Playwright Chromium
@@ -287,14 +287,14 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: actions/download-artifact@v4
         with:
-          name: ionjet-package
+          name: sable-package
           path: .
 
       - name: Get artifacts
         if: github.ref == 'refs/heads/main'
         uses: actions/download-artifact@v4
         with:
-          name: ionjet-controller-package
+          name: sable-controller-package
           path: .
 
       - name: Release unstable build to GitHub
@@ -305,7 +305,7 @@ jobs:
           tag: latest
           commit: main
           body: "${{ github.event.head_commit.url }} ${{ github.event.head_commit.message }}"
-          artifacts: "mercuryworkshop-ionjet-*.tgz,mercuryworkshop-ionjet-controller-*.tgz,mercuryworkshop-ionjet-utils-*.tgz"
+          artifacts: "m-sable-*.tgz,m-sable-controller-*.tgz,m-sable-utils-*.tgz"
           prerelease: true
 
       - name: Get artifacts (tagged package)
@@ -327,7 +327,7 @@ jobs:
           draft: true
 
   publish:
-    name: Publish Ionjet to NPM
+    name: Publish Sable to NPM
     runs-on: ubuntu-latest
     needs: [release-info, build, package-validation, tests, rewritertests]
     permissions: write-all
@@ -378,26 +378,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Get artifacts (ionjet/core)
+      - name: Get artifacts (sable/core)
         uses: actions/download-artifact@v4
         with:
-          name: ionjet
+          name: sable
           path: packages/core/dist
 
-      - name: Get artifacts (ionjet/controller)
+      - name: Get artifacts (sable/controller)
         uses: actions/download-artifact@v4
         with:
-          name: ionjet-controller
+          name: sable-controller
           path: packages/controller/dist
 
-      - name: Get artifacts (ionjet/utils)
+      - name: Get artifacts (sable/utils)
         uses: actions/download-artifact@v4
         with:
-          name: ionjet-utils
+          name: sable-utils
           path: packages/utils/dist
 
       - name: Build Frontend
-        run: VITE_WISP_URL="wss://anura.pro/" CV_PREBUILT=core,controller,utils ./cv build demo
+        run: VITE_RELAY_URL="wss://anura.pro/" CV_PREBUILT=core,controller,utils ./cv build demo
 
       - name: Upload Artifact (frontend)
         uses: actions/upload-artifact@v4

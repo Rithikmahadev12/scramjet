@@ -1,9 +1,9 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Arguments, Constructor, Returns, Type } from "@client/webidl";
 import { readWorkerOptions, readWorkletOptions } from "@client/helpers";
 import { String_indexOf, String_substring } from "@/shared/snapshot";
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const scoped = (name: string) => `${client.scopeOrigin}@${name}`;
 
 	/**

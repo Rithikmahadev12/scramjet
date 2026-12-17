@@ -22,5 +22,5 @@ export PATH="$PWD/binaryen-${BINARYEN_VERSION}/bin:$PATH"
 
 # Build
 pnpm i
-pnpm --filter @mercuryworkshop/scramjet run rewriter:build
+pnpm --filter @m/sable run rewriter:build
 pnpm build

@@ -25,7 +25,7 @@ runTest(async () => {
 	const r = await fetch("/res.txt");
 	out.get = {}; for (const k of ${JSON.stringify(Object.keys(SEC))}) out.get[k] = r.headers.get(k);
 	out.keys = [...r.headers.keys()].sort();
-	out.hasCarrier = [...r.headers.keys()].filter(k => k.includes("ionjet"));
+	out.hasCarrier = [...r.headers.keys()].filter(k => k.includes("sable"));
 	const x = new XMLHttpRequest(); x.open("GET", "/res.txt"); await new Promise(res => { x.onload = res; x.send(); });
 	out.xhrAll = x.getAllResponseHeaders().split("\\r\\n").map(l => l.split(":")[0]).filter(Boolean).sort();
 	out.xhrCsp = x.getResponseHeader("content-security-policy");

@@ -1,11 +1,11 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Constructor, Type } from "@client/webidl";
 import { readEventSourceInit } from "@client/helpers";
 
-export const enabled = (client: IonjetClient, self: Self) =>
+export const enabled = (client: SableClient, self: Self) =>
 	"EventSource" in self;
 
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	client.Intercept(
 		class extends EventSource {
 			// https://html.spec.whatwg.org/multipage/server-sent-events.html#the-eventsource-interface

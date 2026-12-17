@@ -288,7 +288,7 @@ export default [
 	// neither may see the other's file.
 	multiFrameTest({
 		name: "storagescope-opfs-roots-do-not-cross-origins",
-		ionjetOnly: true,
+		sableOnly: true,
 		root: {
 			js: () => `
 				(async () => {
@@ -337,7 +337,7 @@ export default [
 
 	basicTest({
 		name: "storagescope-opfs-root-not-page-reachable",
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
 			if (!navigator.storage || !navigator.storage.getDirectory) {
 				pass();
@@ -347,7 +347,7 @@ export default [
 				let stolen = null;
 				proto.getDirectoryHandle = function (...args) {
 					// hand back the receiver - the real origin root - instead of
-					// the scoped child ionjet asked for
+					// the scoped child sable asked for
 					stolen = this;
 
 					return Promise.resolve(this);

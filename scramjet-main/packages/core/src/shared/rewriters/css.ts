@@ -4,14 +4,14 @@ import {
 	rewriteUrl,
 	unrewriteUrl,
 } from "@rewriters/url";
-import { IonjetContext } from "@/shared";
+import { SableContext } from "@/shared";
 import { RegExp_exec, String } from "@/shared/snapshot";
 
-export function rewriteCss(css: string, context: IonjetContext, meta: URLMeta) {
+export function rewriteCss(css: string, context: SableContext, meta: URLMeta) {
 	return handleCss("rewrite", css, context, meta);
 }
 
-export function unrewriteCss(css: string, context: IonjetContext) {
+export function unrewriteCss(css: string, context: SableContext) {
 	return handleCss("unrewrite", css, context);
 }
 
@@ -30,7 +30,7 @@ export function cssMayHoldUrl(css: string): boolean {
 function handleCss(
 	type: "rewrite" | "unrewrite",
 	css: string,
-	context: IonjetContext,
+	context: SableContext,
 	meta?: URLMeta,
 ) {
 	// regex from vk6 (https://github.com/ading2210)

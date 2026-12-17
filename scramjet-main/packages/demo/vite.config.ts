@@ -1,6 +1,6 @@
 import { viteStaticCopy } from "vite-plugin-static-copy";
-import { ionjetPath } from "@mercuryworkshop/ionjet/path";
-import { controllerPath } from "@mercuryworkshop/ionjet-controller/path";
+import { sablePath } from "@m/sable/path";
+import { controllerPath } from "@m/sable-controller/path";
 
 export default {
 	plugins: [
@@ -8,8 +8,8 @@ export default {
 			structured: false,
 			targets: [
 				{
-					src: ionjetPath + "/*",
-					dest: "ionjet",
+					src: sablePath + "/*",
+					dest: "sable",
 				},
 				{
 					src: controllerPath + "/*",

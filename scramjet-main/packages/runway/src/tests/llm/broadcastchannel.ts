@@ -10,7 +10,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-string-sanity",
 		js: `
-			const channel = "ionjet-bc-string-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-string-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
@@ -27,7 +27,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-object-sanity",
 		js: `
-			const channel = "ionjet-bc-object-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-object-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
@@ -48,7 +48,7 @@ export default [
 		js: `
 			// The relay wraps data in an envelope with $yebese$ keys.
 			// Page code must never see those keys on event.data.
-			const channel = "ionjet-bc-envelope-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-envelope-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
@@ -69,7 +69,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-onmessage-property",
 		js: `
-			const channel = "ionjet-bc-onmessage-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-onmessage-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.onmessage = (event) => {
@@ -87,7 +87,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-event-origin-string",
 		js: `
-			const channel = "ionjet-bc-origin-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-origin-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
@@ -106,7 +106,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-name-property",
 		js: `
-			const channel = "ionjet-bc-name-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-name-" + Date.now() + "-" + Math.random();
 			const bc = new BroadcastChannel(channel);
 			assertEqual(bc.name, channel, "BC name should equal constructor arg");
 			bc.close();
@@ -118,7 +118,7 @@ export default [
 		js: `
 			// Per BC spec, the sending BroadcastChannel instance does not
 			// dispatch the message back to itself. The relay must not break this.
-			const channel = "ionjet-bc-self-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-self-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			let selfReceived = false;
 			a.addEventListener("message", () => {
@@ -137,8 +137,8 @@ export default [
 	basicTest({
 		name: "broadcastchannel-different-channels-isolated",
 		js: `
-			const nameA = "ionjet-bc-isoA-" + Date.now() + "-" + Math.random();
-			const nameB = "ionjet-bc-isoB-" + Date.now() + "-" + Math.random();
+			const nameA = "sable-bc-isoA-" + Date.now() + "-" + Math.random();
+			const nameB = "sable-bc-isoB-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(nameA);
 			const b = new BroadcastChannel(nameB);
 			let bGot = false;
@@ -159,7 +159,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-multiple-listeners",
 		js: `
-			const channel = "ionjet-bc-multi-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-multi-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			const c = new BroadcastChannel(channel);
@@ -189,7 +189,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-closed-does-not-receive",
 		js: `
-			const channel = "ionjet-bc-closed-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-closed-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			let bGot = false;
@@ -210,7 +210,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-primitives-roundtrip",
 		js: `
-			const channel = "ionjet-bc-primitives-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-primitives-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			const sent = [42, true, false, null];
@@ -235,7 +235,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-array-roundtrip",
 		js: `
-			const channel = "ionjet-bc-array-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-array-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
@@ -257,7 +257,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-nested-object-roundtrip",
 		js: `
-			const channel = "ionjet-bc-nested-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-nested-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
@@ -276,7 +276,7 @@ export default [
 	basicTest({
 		name: "broadcastchannel-removeeventlistener",
 		js: `
-			const channel = "ionjet-bc-remove-" + Date.now() + "-" + Math.random();
+			const channel = "sable-bc-remove-" + Date.now() + "-" + Math.random();
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			let calls = 0;
@@ -301,7 +301,7 @@ export default [
 		// the harness happens to allocate.
 		hostname: "broadcastchannel-test.example",
 		js: `
-			const channel = "ionjet-bc-origin-fake";
+			const channel = "sable-bc-origin-fake";
 			const a = new BroadcastChannel(channel);
 			const b = new BroadcastChannel(channel);
 			b.addEventListener("message", (event) => {
@@ -321,13 +321,13 @@ export default [
 
 	multiFrameTest({
 		name: "broadcastchannel-cross-origin-isolated",
-		// BroadcastChannel is same-origin per spec. Since every ionjet
+		// BroadcastChannel is same-origin per spec. Since every sable
 		// document actually lives on the harness's real origin, the relay
 		// must filter delivery by the relayed origin or messages will leak
 		// between unrelated sites.
 		root: {
 			js: () => `
-				const bc = new BroadcastChannel("ionjet-bc-xorigin");
+				const bc = new BroadcastChannel("sable-bc-xorigin");
 				let leaked = false;
 				bc.addEventListener("message", (event) => {
 					leaked = true;
@@ -349,7 +349,7 @@ export default [
 						// Wait for the root to install its listener, then post
 						// from a different origin. The root must not receive it.
 						setTimeout(() => {
-							const bc = new BroadcastChannel("ionjet-bc-xorigin");
+							const bc = new BroadcastChannel("sable-bc-xorigin");
 							bc.postMessage("should-not-cross");
 							bc.close();
 						}, 100);
@@ -363,7 +363,7 @@ export default [
 		name: "broadcastchannel-multi-frame-same-origin",
 		root: {
 			js: () => `
-				const bc = new BroadcastChannel("ionjet-bc-mframe");
+				const bc = new BroadcastChannel("sable-bc-mframe");
 				bc.addEventListener("message", (event) => {
 					assertEqual(event.data, "from-child", "parent should receive unwrapped child message");
 					assert(
@@ -380,7 +380,7 @@ export default [
 					js: () => `
 						// Give the parent's frame script a tick to install its listener.
 						setTimeout(() => {
-							const bc = new BroadcastChannel("ionjet-bc-mframe");
+							const bc = new BroadcastChannel("sable-bc-mframe");
 							bc.postMessage("from-child");
 							bc.close();
 						}, 100);

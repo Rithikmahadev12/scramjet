@@ -6,7 +6,7 @@ import {
 	Error,
 } from "@/shared/snapshot";
 import { unrewriteUrl, URLMeta } from "@rewriters/url";
-import { IonjetFetchHandler, IonjetFetchParsed, IonjetFetchRequest } from ".";
+import { SableFetchHandler, SableFetchParsed, SableFetchRequest } from ".";
 
 export const QP = {
 	referrerPolicy: "$rfp",
@@ -61,7 +61,7 @@ export function parseQueryParams(searchParams: URLSearchParams): {
 /**
  * Whether a request with none of the relay's parameters is a module script.
  *
- * Every URL ionjet rewrites carries its parameters - `$io` at the least,
+ * Every URL sable rewrites carries its parameters - `$io` at the least,
  * since the page's origin is never the relay's. One that arrives with none was
  * built by the browser: an import map's prefix mapping extends a prefix that
  * cannot carry a query (see `rewriters/importmap`), so the `$module` a
@@ -69,7 +69,7 @@ export function parseQueryParams(searchParams: URLSearchParams): {
  * mode, and a classic script element only is when it asks to be.
  */
 function isUnmarkedModule(
-	request: IonjetFetchRequest,
+	request: SableFetchRequest,
 	params: QueryParams,
 ): boolean {
 	// a query the specifier carried past the prefix is the module's own, and
@@ -102,10 +102,10 @@ const ENVIRONMENT_DESTINATIONS = new _Set<RequestDestination>([
  * carry no query at all.
  */
 function subresourceInitiator(
-	request: IonjetFetchRequest,
+	request: SableFetchRequest,
 	params: QueryParams,
 	destination: RequestDestination,
-	handler: IonjetFetchHandler,
+	handler: SableFetchHandler,
 ): string | undefined {
 	if (ENVIRONMENT_DESTINATIONS.has(destination)) return undefined;
 	if (params.initiatorOrigin) return params.initiatorOrigin;
@@ -126,9 +126,9 @@ function subresourceInitiator(
 }
 
 export function parseRequest(
-	request: IonjetFetchRequest,
-	handler: IonjetFetchHandler,
-): IonjetFetchParsed {
+	request: SableFetchRequest,
+	handler: SableFetchHandler,
+): SableFetchParsed {
 	const strippedUrl = new _URL(request.rawUrl.href);
 	const { params, extras } = parseQueryParams(request.rawUrl.searchParams);
 	strippedUrl.search = "";
@@ -199,7 +199,7 @@ export function parseRequest(
 		),
 	};
 
-	const parsed: IonjetFetchParsed = {
+	const parsed: SableFetchParsed = {
 		meta,
 		url,
 		isModule: params.isModule === "module" || isUnmarkedModule(request, params),

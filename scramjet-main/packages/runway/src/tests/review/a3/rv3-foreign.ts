@@ -22,7 +22,7 @@ let body = "";
 snippets.forEach((s, i) => (body += `<div id="s${i}">${s}</div>\n`));
 const js = `<script>runTest(async () => {
   const c = (label, fn) => { let v; try { v = fn(); } catch (e) { v = "THROW " + e.message; } assertConsistent(label, v); };
-  const shape = (n) => { if (n.nodeType === 3) return "#" + n.data; if (n.nodeType !== 1) return "?" + n.nodeType; const ns = n.namespaceURI.split("/").pop(); return "<" + ns + ":" + n.localName + [...n.attributes].filter(a => !a.name.startsWith("ionjet")).map(a => " " + a.name).join("") + ">" + [...n.childNodes].map(shape).join("") + "</>"; };
+  const shape = (n) => { if (n.nodeType === 3) return "#" + n.data; if (n.nodeType !== 1) return "?" + n.nodeType; const ns = n.namespaceURI.split("/").pop(); return "<" + ns + ":" + n.localName + [...n.attributes].filter(a => !a.name.startsWith("sable")).map(a => " " + a.name).join("") + ">" + [...n.childNodes].map(shape).join("") + "</>"; };
   for (let i = 0; i < ${snippets.length}; i++) c("s" + i, () => [...document.getElementById("s" + i).childNodes].map(shape).join("") + " NEXT:" + (document.getElementById("s" + i).nextElementSibling || {}).id);
   c("svgscript", () => window.__svgs);
   // images that were rewritten load through the relay; count img/image elements whose effective URL still points at the page's own origin path

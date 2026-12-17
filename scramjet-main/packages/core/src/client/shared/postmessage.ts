@@ -1,5 +1,5 @@
 import { iswindow, isworker } from "@client/entry";
-import { GlobalScope, IonjetClient } from "@client/index";
+import { GlobalScope, SableClient } from "@client/index";
 import {
 	Math_random,
 	Object_hasOwn,
@@ -83,7 +83,7 @@ export type WindowMessageEnvelope = {
 	$yebese$data: any;
 	$yebese$clientid: string;
 	/**
-	 * The {@link IonjetClient.originKey} the recipient's document has to have
+	 * The {@link SableClient.originKey} the recipient's document has to have
 	 * for the message to be delivered, or null for `"*"`.
 	 */
 	$yebese$target: string | null;
@@ -105,7 +105,7 @@ export function serializeOriginKey(key: string): string {
 	return String_startsWith(key, "about-opaque://") ? "null" : key;
 }
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const getLegacyRealm = (args: any[]) => {
 		let pollutant: any;
 
@@ -142,7 +142,7 @@ export default function (client: IonjetClient, self: Self) {
 					// before anything below can run page code: converting the
 					// options runs getters, and a getter that posts a message of
 					// its own is not the caller of this one
-					let sender: IonjetClient | null | undefined = incumbentFor(
+					let sender: SableClient | null | undefined = incumbentFor(
 						client,
 						interceptDepth(client),
 					);

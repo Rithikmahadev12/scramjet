@@ -142,7 +142,7 @@ export default [
 		await cookieStore.set("chg", "1");
 		await new Promise(r => setTimeout(r, 300));
 		assert(changes.length > 0, "change event fired for cookieStore.set");
-		assert(!changes.some(c => /sj|ionjet/i.test(c)), "no relay cookies");
+		assert(!changes.some(c => /sj|sable/i.test(c)), "no relay cookies");
 	`,
 	),
 	t(

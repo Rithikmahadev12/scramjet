@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Arguments, Returns } from "@client/webidl";
 import {
 	Promise_all,
@@ -11,10 +11,10 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export const enabled = (_client: IonjetClient, self: Self) =>
+export const enabled = (_client: SableClient, self: Self) =>
 	"caches" in self && "Cache" in self && "CacheStorage" in self;
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const nGlobal = new client.native.window(self);
 	const scopePrefix = () => `${client.scopeOrigin}@`;
 	const scopedName = (name: string) => scopePrefix() + name;
@@ -226,7 +226,7 @@ export default function (client: IonjetClient, self: Self) {
 	// and a non-empty list fetched on the caller's behalf before the receiver
 	// was ever questioned. Both open with a lookup that cannot match, the
 	// cheapest member that brand-checks - inline rather than through a helper,
-	// because `ionjet-core/intercept-brand-check` only recognises a literal
+	// because `sable-core/intercept-brand-check` only recognises a literal
 	// `this`.
 	client.Intercept(
 		class extends Cache {

@@ -2,7 +2,7 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv9-probe-tt-meta",
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
 		const seen = [];
 		trustedTypes.createPolicy("default", { createHTML: (s) => { seen.push(s); return s.replace(/yebese-attr-[a-z-]+="[^"]*"/g, ""); }, createScript: s => s, createScriptURL: s => s });
@@ -14,7 +14,7 @@ export default [
 		d.innerHTML = '<div style="width:5px" id="k"><img src="/a.png"></div>';
 		const img = d.querySelector("img");
 		console.log("RV9TT " + JSON.stringify({ seen, style: d.firstChild.getAttribute("style"), imgSrc: img.src, imgAttr: img.getAttribute("src"), cssw: d.firstChild.style.width }));
-		assertEqual(seen.length, 0, "page TT default policy saw ionjet-internal HTML: " + JSON.stringify(seen));
+		assertEqual(seen.length, 0, "page TT default policy saw sable-internal HTML: " + JSON.stringify(seen));
 		`,
 	}),
 ];

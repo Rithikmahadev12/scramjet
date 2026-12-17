@@ -31,8 +31,8 @@
  * so they describe the browser that is actually running, and nothing has to be
  * kept in sync with the page.
  */
-import { IonjetHeaders } from "@/shared";
-import type { IonjetFetchParsed } from ".";
+import { SableHeaders } from "@/shared";
+import type { SableFetchParsed } from ".";
 import {
 	Array_isArray,
 	Navigator_userAgentData,
@@ -177,7 +177,7 @@ export function withoutUaHints(value: string): string {
  * REPLACES the origin's set, including with the empty set -- that is how an
  * origin stops being sent hints.
  */
-export function acceptClientHints(url: URL, headers: IonjetHeaders) {
+export function acceptClientHints(url: URL, headers: SableHeaders) {
 	const header = headers.get("accept-ch");
 	if (header === null || !hintsReachable(url)) return;
 
@@ -194,7 +194,7 @@ export function acceptClientHints(url: URL, headers: IonjetHeaders) {
  * A navigation of a top-level document: a popup's, or the emulated top-level
  * one, which the relay serves into an iframe.
  */
-export function isTopLevelNavigation(parsed: IonjetFetchParsed): boolean {
+export function isTopLevelNavigation(parsed: SableFetchParsed): boolean {
 	return (
 		parsed.destination === "document" ||
 		(parsed.destination === "iframe" && !parsed.isIframe)
@@ -227,7 +227,7 @@ export function isTopLevelNavigation(parsed: IonjetFetchParsed): boolean {
  * navigation, whose document is the `self` its own policy allows, wherever
  * the link to it was.
  */
-export function clientHintsAllowed(parsed: IonjetFetchParsed): boolean {
+export function clientHintsAllowed(parsed: SableFetchParsed): boolean {
 	if (isTopLevelNavigation(parsed)) return true;
 	// no initiator is one the browser started itself
 	if (!parsed.fetchInitiatorOrigin) return true;
@@ -239,7 +239,7 @@ export function clientHintsAllowed(parsed: IonjetFetchParsed): boolean {
  * The hints this origin has asked for, if they are known yet.
  */
 export function applyClientHints(
-	headers: IonjetHeaders,
+	headers: SableHeaders,
 	url: URL,
 	allowed = true,
 ) {
@@ -282,8 +282,8 @@ export function applyClientHints(
  * permissions policy never has a say here.
  */
 export function needsCriticalRestart(
-	responseHeaders: IonjetHeaders,
-	requestHeaders: IonjetHeaders,
+	responseHeaders: SableHeaders,
+	requestHeaders: SableHeaders,
 ): boolean {
 	const critical = responseHeaders.get("critical-ch");
 	const accept = responseHeaders.get("accept-ch");

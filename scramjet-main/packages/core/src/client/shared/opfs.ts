@@ -1,11 +1,11 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { encodeURIComponent } from "@/shared/snapshot";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export const enabled = (client: IonjetClient, self: Self) =>
+export const enabled = (client: SableClient, self: Self) =>
 	"StorageManager" in self && "FileSystemHandle" in self;
 
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	const scopeName = () => encodeURIComponent(client.scopeOrigin);
 
 	client.Intercept(
@@ -33,7 +33,7 @@ export default function (client: IonjetClient) {
 	client.Intercept(
 		class extends FileSystemHandle {
 			@Type("USVString")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- membership is itself the brand check: impossible to forge
+			// eslint-disable-next-line sable-core/intercept-brand-check -- membership is itself the brand check: impossible to forge
 			get name(): string {
 				// the scoped directory stands in for the origin's root, and a root's
 				// name is the empty string.

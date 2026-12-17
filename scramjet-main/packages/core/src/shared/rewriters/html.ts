@@ -15,11 +15,11 @@ import { URLMeta, frozenBaseUrl, rewriteUrl } from "@rewriters/url";
 import { rewriteCss, unrewriteCss } from "@rewriters/css";
 import { rewriteJs } from "@rewriters/js";
 import { rewriteImportMap } from "@rewriters/importmap";
-import { IonjetContext } from "@/shared";
+import { SableContext } from "@/shared";
 import { htmlRules } from "@/shared/htmlRules";
 import { base64Decode, bytesToBase64 } from "@/shared/util";
 import { Tap } from "@/Tap";
-import { RawHeaders } from "@mercuryworkshop/proxy-transports";
+import { RawHeaders } from "@m/proxy-transports";
 import {
 	Error,
 	Performance_now,
@@ -101,7 +101,7 @@ function replaceAttribute(
 }
 
 export type HtmlContext = {
-	// should we inject ionjet scripts at the top of the document?
+	// should we inject sable scripts at the top of the document?
 	loadScripts: boolean;
 	// did the document come from the service worker, or from document.write/innerHTML?
 	inline: boolean;
@@ -135,7 +135,7 @@ export class IncrementalHtmlRewriter {
 	private ended = false;
 
 	constructor(
-		private readonly context: IonjetContext,
+		private readonly context: SableContext,
 		private readonly meta: URLMeta,
 		private readonly htmlcontext: HtmlContext,
 	) {
@@ -231,7 +231,7 @@ function isParserWhitespace(data: string): boolean {
 
 function rewriteHtmlInner(
 	html: string | ChildNode,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 	htmlcontext: HtmlContext,
 ) {
@@ -392,7 +392,7 @@ function rewriteHtmlInner(
 
 export function rewriteHtml(
 	html: string,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 	htmlcontext: HtmlContext,
 ) {
@@ -415,7 +415,7 @@ export function rewriteHtml(
 export function unrewriteHtml(
 	html: string,
 	foreignContext?: ForeignContext,
-	context?: IonjetContext,
+	context?: SableContext,
 ) {
 	const root = parseDocument(html, {
 		startingForeignContext: foreignContext,
@@ -438,7 +438,7 @@ export function unrewriteHtml(
 				// The marker put on a script the rewriter injected. It is not a
 				// mirror, so the prefix branch below never sees it: it does not
 				// start with `yebese-attr-`. No browser has an attribute by
-				// that name and nothing outside ionjet should read it, but it
+				// that name and nothing outside sable should read it, but it
 				// survived into the serialised output, where anything
 				// fingerprinting an element by its attribute names can see it.
 				if (lower === "yebese-injected" && node.name === "script") {
@@ -512,7 +512,7 @@ function adoptBaseElement(href: string, meta: URLMeta) {
 
 function traverseParsedHtml(
 	node: AnyNode,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 ): AnyNode {
 	if (node.type !== ElementType.Tag) {
@@ -631,7 +631,7 @@ function traverseParsedHtml(
 
 function traverseChildren(
 	node: Document | Element | CDATA,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 ) {
 	for (let index = 0; index < node.children.length; index++) {
@@ -650,7 +650,7 @@ function traverseChildren(
  */
 export function rewriteSrcset(
 	srcset: string,
-	context: IonjetContext,
+	context: SableContext,
 	meta: URLMeta,
 ) {
 	const isSpace = (c: string) =>
@@ -714,7 +714,7 @@ const windowHandlerElements = ["body", "frameset"];
  * nothing at all when a listener would never have seen it.
  *
  * The browser compiles the attribute as a function of `event` and calls it
- * with the real event itself, past every listener wrapper ionjet has. So
+ * with the real event itself, past every listener wrapper sable has. So
  * the stand-in has to be made from inside: `event` is rebound to it before a
  * line of the page's code runs. The function answers itself for an event to
  * drop, since a falsy value is one a handler can be given. Only on the
@@ -722,7 +722,7 @@ const windowHandlerElements = ["body", "frameset"];
  * an assignment there would replace `window.event`.
  */
 export function eventHandlerPrelude(
-	context: IonjetContext,
+	context: SableContext,
 	element: string,
 	attribute: string,
 ): string {

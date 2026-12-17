@@ -9,7 +9,7 @@ import { basicTest } from "../../testcommon.ts";
 // Every value is compared against an unrelayed browser, so nothing here states
 // an expectation of its own: the bare harness is the oracle. What is
 // snapshotted is everything a page can observe about a member without knowing
-// what ionjet is:
+// what sable is:
 //
 //   - its shape: which prototype owns it and where in that prototype's key
 //     order, its descriptor flags, and the name / length / source text /

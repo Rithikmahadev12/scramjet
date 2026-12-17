@@ -32,7 +32,7 @@
  * script's `innerHTML` is its source) and `dom/fragments.ts` (ranges).
  */
 
-import type { IonjetClient } from "@client/index";
+import type { SableClient } from "@client/index";
 import { HTML_NAMESPACE, SCRIPT_SOURCE_ATTRIBUTE } from "@client/attributes";
 import {
 	getScriptBlockTypeString,
@@ -87,7 +87,7 @@ export class TextLayer {
 	private readonly importMaps: Element[] = [];
 	private readonly importMapSources = new _WeakMap<Element, string>();
 
-	constructor(private readonly client: IonjetClient) {}
+	constructor(private readonly client: SableClient) {}
 
 	private get attrs() {
 		return this.client.attributes;

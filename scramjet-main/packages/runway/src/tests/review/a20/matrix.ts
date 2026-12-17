@@ -84,7 +84,7 @@ async function probe(extra) {
 	await run("nested", () => new Promise((res) => { try { const w = new Worker("nested.js?n=1"); w.onmessage = (e) => { res(e.data); w.terminate(); }; w.onerror = (e) => res("nested error " + e.message); } catch (e) { res("ERR " + e.name + ": " + e.message); } }));
 	await run("nestedBlob", () => new Promise((res) => { try { const u = URL.createObjectURL(new Blob(["postMessage([location.protocol, self.origin, typeof fetch])"], { type: "text/javascript" })); const w = new Worker(u); w.onmessage = (e) => { res(e.data); w.terminate(); }; w.onerror = (e) => res("nestedBlob error " + e.message); } catch (e) { res("ERR " + e.name + ": " + e.message); } }));
 	await run("errEvent", () => new Promise((res) => { self.onerror = (msg, file, line, col, err) => { self.onerror = null; res([String(msg).replace(/^Uncaught /, ""), file, line > 0, typeof col, err && err.message]); return true; }; setTimeout(() => { throw new Error("boom-" + extra.kind); }, 1); }));
-	await run("errStack", () => { try { null.x; } catch (e) { return /probe|blob:|data:|nested/.test(e.stack) + ":" + /\/~\/sj\/|ionjet/.test(e.stack); } });
+	await run("errStack", () => { try { null.x; } catch (e) { return /probe|blob:|data:|nested/.test(e.stack) + ":" + /\/~\/sj\/|sable/.test(e.stack); } });
 	await run("globalThis", () => [self === globalThis, typeof window, typeof document, self.constructor.name, Object.getPrototypeOf(self) === self.constructor.prototype]);
 	await run("location", () => [typeof location, location.constructor.name, String(location) === location.href, location.pathname]);
 	await run("isSecure", () => self.isSecureContext + ":" + self.crossOriginIsolated);
@@ -93,7 +93,7 @@ async function probe(extra) {
 	await run("dynImport", async () => (await import(ORIGIN_BASE + "/mod.mjs")).default, 3000);
 	await run("dynImportRel", async () => (await import("./m2.mjs")).default, 3000);
 	await run("eventSource", () => typeof EventSource);
-	await run("keysDiff", () => Object.getOwnPropertyNames(self).filter((k) => /ionjet|^\$|^__/i.test(k)).sort());
+	await run("keysDiff", () => Object.getOwnPropertyNames(self).filter((k) => /sable|^\$|^__/i.test(k)).sort());
 	return R;
 }
 `;

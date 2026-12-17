@@ -1,4 +1,4 @@
-import type { Controller } from "@mercuryworkshop/ionjet-controller";
+import type { Controller } from "@m/sable-controller";
 declare global {
 	function initBootstrap(): Promise<Controller>;
 }

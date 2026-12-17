@@ -1,7 +1,7 @@
 import { Reflect_apply } from "@/shared/snapshot";
 // type-only: `client.ts` is what reaches this file, and a value import would
 // close the cycle at runtime
-import type { IonjetClient } from "./client";
+import type { SableClient } from "./client";
 
 /**
  * The IDL `EventHandler` - typed as its callback, though a non-callable
@@ -13,7 +13,7 @@ type EventHandler = ((event: Event) => any) | null;
  * https://html.spec.whatwg.org/multipage/webappapis.html#event-handlers
  *
  * One event handler IDL attribute - `onmessage`, `onopen`, ... - on an object
- * ionjet fakes, where there is no native slot to fall through to.
+ * sable fakes, where there is no native slot to fall through to.
  *
  * The handler is a real event listener on the target, as it is natively, and
  * that listener is added when the handler is first set, not when the object
@@ -31,7 +31,7 @@ export class EventHandlerSlot {
 	private listener: ((this: EventTarget, event: Event) => void) | null = null;
 
 	constructor(
-		private readonly client: IonjetClient,
+		private readonly client: SableClient,
 		private readonly target: EventTarget,
 		private readonly type: string,
 	) {}

@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import {
 	Object_getOwnPropertyDescriptor,
 	Reflect_apply,
@@ -6,7 +6,7 @@ import {
 	Array_includes,
 } from "@/shared/snapshot";
 
-export const enabled = (client: IonjetClient) =>
+export const enabled = (client: SableClient) =>
 	client.flagEnabled("captureErrors");
 export function argdbg(arg, recurse = []) {
 	switch (typeof arg) {
@@ -32,9 +32,9 @@ export function argdbg(arg, recurse = []) {
 	}
 }
 
-export default function (client: IonjetClient, self: GlobalThis) {
+export default function (client: SableClient, self: GlobalThis) {
 	// taken once, before page code can replace it
-	// eslint-disable-next-line ionjet-core/no-globals
+	// eslint-disable-next-line sable-core/no-globals
 	const warn = console.warn;
 	self.$scramerr = function scramerr(e) {
 		warn("CAUGHT ERROR", e);

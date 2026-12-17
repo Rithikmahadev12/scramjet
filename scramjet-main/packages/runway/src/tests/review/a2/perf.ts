@@ -6,7 +6,7 @@ import { basicTest } from "../../../testcommon.ts";
 const bench = (name: string, setup: string, body: string, n: number) =>
 	basicTest({
 		name: `rv2-perf-${name}`,
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
 			${setup}
 			// warm up

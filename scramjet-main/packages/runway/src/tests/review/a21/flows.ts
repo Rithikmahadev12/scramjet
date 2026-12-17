@@ -219,7 +219,7 @@ export default [
 			],
 		}),
 		{
-			ionjetOnly: false,
+			sableOnly: false,
 		},
 	),
 ] as Test[];

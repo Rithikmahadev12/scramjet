@@ -244,7 +244,7 @@ export interface ParserOptions {
 	 * `"html"` (the default, equivalent to omitting the option) parses as
 	 * regular HTML with no foreign context.
 	 *
-	 * Ionjet addition: fragment parsing (`innerHTML` on an SVG element).
+	 * Sable addition: fragment parsing (`innerHTML` on an SVG element).
 	 * @default "html"
 	 */
 	startingForeignContext?: "svg" | "math" | "html";
@@ -252,7 +252,7 @@ export interface ParserOptions {
 	/**
 	 * Whether HTML parsing treats `<noscript>` as a raw-text element.
 	 *
-	 * Ionjet addition: `DOMParser` parses with scripting disabled.
+	 * Sable addition: `DOMParser` parses with scripting disabled.
 	 * @default true
 	 */
 	scriptingEnabled?: boolean;
@@ -536,7 +536,7 @@ export class Parser implements Callbacks {
 		const name = this.readTagName(start, endIndex);
 
 		/*
-		 * Ionjet: HTML end tags for <p> and <br> break out of foreign
+		 * Sable: HTML end tags for <p> and <br> break out of foreign
 		 * content, per the foreign-content parsing rules in the HTML Standard.
 		 */
 		if (

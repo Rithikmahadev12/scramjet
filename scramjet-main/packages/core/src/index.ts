@@ -1,23 +1,23 @@
-// NOTE: this is the entrypoint for ionjet.bundle.js
-// as such it exports everything in ionjet
-// the entry point for ionjet.all.js (what most sites wil use) is entry.ts
+// NOTE: this is the entrypoint for sable.bundle.js
+// as such it exports everything in sable
+// the entry point for sable.all.js (what most sites wil use) is entry.ts
 
 import "./global.d";
 import { atob, _Uint8Array } from "@/shared/snapshot";
 import { setWasm } from "@rewriters/wasm";
 import { pstAvailable } from "@/shared/incumbency";
-import { IonjetVersionInfo, IonjetConfig } from "./types";
+import { SableVersionInfo, SableConfig } from "./types";
 
 declare const VERSION: string;
 declare const COMMITHASH: string;
 declare const BUILDDATE: string;
-export const versionInfo: IonjetVersionInfo = {
+export const versionInfo: SableVersionInfo = {
 	version: VERSION,
 	build: COMMITHASH,
 	date: BUILDDATE,
 };
 
-export const defaultConfig: IonjetConfig = {
+export const defaultConfig: SableConfig = {
 	globals: {
 		wrapfn: "$yebese$wrap",
 		wrappropertybase: "$yebese__",
@@ -53,7 +53,7 @@ export const defaultConfig: IonjetConfig = {
 	maskedfiles: [],
 };
 
-export const defaultConfigDev: IonjetConfig = {
+export const defaultConfigDev: SableConfig = {
 	...defaultConfig,
 	flags: {
 		...defaultConfig.flags,

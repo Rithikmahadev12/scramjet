@@ -1,4 +1,4 @@
-/* eslint-disable ionjet-core/no-globals */
+/* eslint-disable sable-core/no-globals */
 
 addEventListener(
 	"message",

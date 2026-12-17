@@ -15,12 +15,12 @@ export function site(
 	name: string,
 	files: Files,
 	opts: {
-		ionjetOnly?: boolean;
+		sableOnly?: boolean;
 	} = {},
 ) {
 	return serverTest({
 		name,
-		ionjetOnly: opts.ionjetOnly ?? false,
+		sableOnly: opts.sableOnly ?? false,
 		start: async (server) => {
 			server.on("request", (req, res) => {
 				const url = req.url || "/";

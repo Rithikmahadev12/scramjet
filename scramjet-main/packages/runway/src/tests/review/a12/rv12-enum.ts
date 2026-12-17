@@ -84,11 +84,11 @@ function instrument(w, parentClient) {
 export default [
 	serverTest({
 		name: "rv12-enum-window",
-		ionjetOnly: true,
+		sableOnly: true,
 		start: async (server) => reporter("enum-window")(server),
 		js: `
 ${INSTR}
-const SJ = Symbol.for("ionjet client global");
+const SJ = Symbol.for("sable client global");
 const parentClient = window[SJ];
 const f = document.createElement("iframe");
 document.body.appendChild(f);

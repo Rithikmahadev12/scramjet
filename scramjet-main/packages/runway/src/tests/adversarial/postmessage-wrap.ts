@@ -138,7 +138,7 @@ export default [
 	}),
 	basicTest({
 		// KNOWN FAILURE: detaching a method loses its receiver in real JS. The
-		// wrapper pre-binds it, so ionjet keeps working where the web throws -
+		// wrapper pre-binds it, so sable keeps working where the web throws -
 		// code that relies on the TypeError (feature detection, `this` guards)
 		// takes a different branch.
 		name: "pmwrap-detached-loses-receiver",

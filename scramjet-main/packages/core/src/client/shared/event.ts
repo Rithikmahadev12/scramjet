@@ -1,6 +1,6 @@
 import { iswindow } from "@client/entry";
 import { Arguments, Returns } from "@client/webidl";
-import { IonjetClient, type Trap } from "@client/index";
+import { SableClient, type Trap } from "@client/index";
 import {
 	readAddEventListenerOptions,
 	readEventListenerOptions,
@@ -22,7 +22,7 @@ import {
 	Array_includes,
 } from "@/shared/snapshot";
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const handlers = {
 		message: {
 			init(this: MessageEvent) {
@@ -106,7 +106,7 @@ export default function (client: IonjetClient, self: Self) {
 		},
 		storage: {
 			init(this: StorageEvent) {
-				// `clear()` fires one event with a null key. ionjet's own clear
+				// `clear()` fires one event with a null key. sable's own clear
 				// removes keys one at a time, so a null key is another origin's
 				// doing and cannot be attributed to this site
 				if (this.key === null) return false;
@@ -133,7 +133,7 @@ export default function (client: IonjetClient, self: Self) {
 	/**
 	 * https://dom.spec.whatwg.org/#dom-event-istrusted
 	 *
-	 * The props for an event ionjet dispatched on the platform's behalf - a
+	 * The props for an event sable dispatched on the platform's behalf - a
 	 * fake WebSocket is an EventTarget, so its `open`, `message`, `close` and
 	 * `error` all go out through `dispatchEvent` and read back as page-made,
 	 * which is the one bit an `if (!event.isTrusted) return` guard turns on.
@@ -222,7 +222,7 @@ export default function (client: IonjetClient, self: Self) {
 		}
 
 		if (event && client.box.trustedEvents.has(event)) {
-			// one ionjet dispatched standing in for the platform. It is
+			// one sable dispatched standing in for the platform. It is
 			// deliberately *not* run through `handlers`: a fake WebSocket's
 			// `message` is not a postMessage envelope, and unwrapping it as one
 			// would hand the page `$yebese$data`
@@ -475,7 +475,7 @@ export default function (client: IonjetClient, self: Self) {
 	 *
 	 * Checked per call against `box.standIns`, so an event that has no stand-in
 	 * - nearly all of them - is untouched but for the lookup. The view itself
-	 * stays on the stand-in and nowhere else: ionjet's own listeners, and the
+	 * stays on the stand-in and nowhere else: sable's own listeners, and the
 	 * embedder's, read the real events natively and must keep seeing the real
 	 * values.
 	 *
@@ -490,19 +490,19 @@ export default function (client: IonjetClient, self: Self) {
 		"MessageEvent",
 		"StorageEvent",
 		"HashChangeEvent",
-		// and the ones ionjet dispatches through `client.dispatchEvent`
+		// and the ones sable dispatches through `client.dispatchEvent`
 		"CloseEvent",
 	];
 
 	// every one of these only looks the receiver up, in maps keyed by
-	// ionjet's own stand-ins, and swaps it for the real event - nothing is
+	// sable's own stand-ins, and swaps it for the real event - nothing is
 	// read off it or called on it
 	const getter = (key: string | symbol): Trap<any>["get"] =>
 		function (ctx) {
-			// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+			// eslint-disable-next-line sable-core/no-poisoned-ctx-value
 			const real = client.box.standIns.get(ctx.this);
 			if (real) {
-				// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+				// eslint-disable-next-line sable-core/no-poisoned-ctx-value
 				const view = client.box.standInViews.get(ctx.this);
 				if (view && Object_hasOwn(view, key)) {
 					return Reflect_apply(view[key], real, []);
@@ -514,7 +514,7 @@ export default function (client: IonjetClient, self: Self) {
 			return ctx.get();
 		};
 	const setter: Trap<any>["set"] = (ctx, value) => {
-		// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+		// eslint-disable-next-line sable-core/no-poisoned-ctx-value
 		const real = client.box.standIns.get(ctx.this);
 		if (real) ctx.this = real;
 
@@ -547,7 +547,7 @@ export default function (client: IonjetClient, self: Self) {
 			key as string,
 			{
 				apply(ctx) {
-					// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+					// eslint-disable-next-line sable-core/no-poisoned-ctx-value
 					const real = client.box.standIns.get(ctx.this as Event);
 					if (real) ctx.this = real;
 				},
@@ -584,7 +584,7 @@ export default function (client: IonjetClient, self: Self) {
 		"dispatchEvent",
 		{
 			apply(ctx) {
-				// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+				// eslint-disable-next-line sable-core/no-poisoned-ctx-value
 				const real = client.box.standIns.get(ctx.args[0] as Event);
 				if (!real) return;
 
@@ -637,7 +637,7 @@ export default function (client: IonjetClient, self: Self) {
 
 	// every object carrying an `on<type>` for a type we rewrite.
 	//
-	// less the interfaces ionjet fakes outright. A fake WebSocket is an
+	// less the interfaces sable fakes outright. A fake WebSocket is an
 	// EventTarget wearing `WebSocket.prototype`, so its `onmessage` is not a
 	// native slot to wrap - `requests/WebSocket.ts` owns the member, and its
 	// events already reach us as synthetic ones through `client.dispatchEvent`.

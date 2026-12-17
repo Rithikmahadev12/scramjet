@@ -18,7 +18,7 @@
  * https://dom.spec.whatwg.org/#interface-attr
  */
 
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	isInternalAttribute,
@@ -56,7 +56,7 @@ function indexOf(prop: string | symbol): number {
 	return `${index}` === prop ? index : -1;
 }
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: SableClient, _self: Self) {
 	const attrs = client.attributes;
 
 	/**
@@ -272,7 +272,7 @@ export default function (client: IonjetClient, _self: Self) {
 
 	// https://dom.spec.whatwg.org/#interface-namednodemap
 	//
-	/* eslint-disable ionjet-core/intercept-brand-check --
+	/* eslint-disable sable-core/intercept-brand-check --
 	   none of these can call `super`: `this` is the wrapper whenever the method
 	   was reached through `el.attributes`, and a Relay fails every native's
 	   brand check. `brand(this)` runs the native `length` getter on the map
@@ -432,7 +432,7 @@ export default function (client: IonjetClient, _self: Self) {
 			}
 		},
 	);
-	/* eslint-enable ionjet-core/intercept-brand-check */
+	/* eslint-enable sable-core/intercept-brand-check */
 
 	// https://dom.spec.whatwg.org/#interface-attr
 	client.Intercept(

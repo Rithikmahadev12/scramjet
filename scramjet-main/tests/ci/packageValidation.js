@@ -9,16 +9,16 @@ import { glob } from "glob";
 import { existsSync } from "node:fs";
 
 /**
- * Expected distribution files for Ionjet's bundles.
+ * Expected distribution files for Sable's bundles.
  * All JS files listed must have corresponding source maps.
  * These aren't globs.
  */
 const EXPECTED_CORE_DIST_FILES = [
-	"packages/core/dist/ionjet.js",
-	"packages/core/dist/ionjet.mjs",
-	"packages/core/dist/ionjet_bundled.js",
-	"packages/core/dist/ionjet_bundled.mjs",
-	"packages/core/dist/ionjet.wasm",
+	"packages/core/dist/sable.js",
+	"packages/core/dist/sable.mjs",
+	"packages/core/dist/sable_bundled.js",
+	"packages/core/dist/sable_bundled.mjs",
+	"packages/core/dist/sable.wasm",
 ];
 
 /**

@@ -3,7 +3,7 @@ import { basicTest } from "../../testcommon.ts";
 // The attribute API over the attribute layer (#112): `client/attributes.ts`,
 // `client/dom/element.ts` and `client/dom/attr.ts`.
 //
-// Ionjet rewrites URL attributes, strips `nonce` / `sandbox` / `csp` /
+// Sable rewrites URL attributes, strips `nonce` / `sandbox` / `csp` /
 // `credentialless`, blanks `integrity`, CSS-rewrites `style`, JS-rewrites
 // `on*` handlers and HTML-rewrites `srcdoc` - keeping the page's own value in
 // a `yebese-attr-<name>` mirror. None of that may be observable, so almost
@@ -11,7 +11,7 @@ import { basicTest } from "../../testcommon.ts";
 // and the runner fails it when the bare browser and the relayed page disagree.
 //
 // The exception is the internal prefix. Natively `yebese-attr-src` is an
-// attribute like any other; under ionjet it is deliberately unreachable.
+// attribute like any other; under sable it is deliberately unreachable.
 // Differential tests over those names would only ever measure that choice, so
 // the prefix tests below assert invariants that hold both ways instead: a page
 // writing, reading or removing an internal name cannot change or see what it
@@ -644,7 +644,7 @@ export default [
 	invariant(
 		"prefix-writes-do-not-conjure-attributes",
 		`
-			for (const n of ["yebese-attr-src", "IONJET-ATTR-src", "yebese-attr-nonce"]) {
+			for (const n of ["yebese-attr-src", "SABLE-ATTR-src", "yebese-attr-nonce"]) {
 				const img = html("img");
 				img.setAttribute(n, "https://evil.test/x.png");
 				img.setAttributeNS(null, n.toLowerCase(), "https://evil.test/y.png");
@@ -665,7 +665,7 @@ export default [
 			const img = html("img");
 			img.setAttribute("src", "own.png");
 			img.setAttribute("nonce", "own");
-			for (const n of ["yebese-attr-src", "IONJET-ATTR-SRC", "yebese-attr-nonce", "yebese-attr", "yebese-attrx"]) {
+			for (const n of ["yebese-attr-src", "SABLE-ATTR-SRC", "yebese-attr-nonce", "yebese-attr", "yebese-attrx"]) {
 				img.removeAttribute(n);
 				img.removeAttributeNS(null, n);
 				img.toggleAttribute(n, false);
@@ -777,12 +777,12 @@ export default [
 			const d = html("div");
 			d.setAttribute("data-yebese-attr-src", "1");
 			d.setAttribute("x-yebese-attr", "2");
-			d.dataset.ionjetAttrHref = "3";
+			d.dataset.sableAttrHref = "3";
 			d.className = "yebese-attr-src";
 			const s = svg("use");
-			s.setAttribute("IONJET-ATTR-href", "#upper");
-			s.setAttribute("Ionjet-Attr-x", "y");
-			return { div: [state(d), d.dataset.ionjetAttrSrc, d.matches(".yebese-attr-src")], svg: [state(s), probe(s, "IONJET-ATTR-href"), s.getAttribute("href")] };
+			s.setAttribute("SABLE-ATTR-href", "#upper");
+			s.setAttribute("Sable-Attr-x", "y");
+			return { div: [state(d), d.dataset.sableAttrSrc, d.matches(".yebese-attr-src")], svg: [state(s), probe(s, "SABLE-ATTR-href"), s.getAttribute("href")] };
 		`,
 	),
 

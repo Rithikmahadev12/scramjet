@@ -1,6 +1,6 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	client.Relay("console.clear", {
 		apply(ctx) {
 			// fuck you
@@ -9,7 +9,7 @@ export default function (client: IonjetClient) {
 	});
 
 	// taken once, before page code can replace it
-	// eslint-disable-next-line ionjet-core/no-globals
+	// eslint-disable-next-line sable-core/no-globals
 	const log = console.log;
 	client.Trap("console.log", {
 		set(_ctx, _v) {

@@ -2,11 +2,11 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv9-probe-attr-leak",
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
 		const res = {};
 		const H = '<div style="width:1px" class="a"><svg viewBox="0 0 4 4"><path d="M0 0"></path></svg><img src="/x.png"></div>';
-		const t = (k, f) => { try { const v = f(); res[k] = /ionjet/.test(v) ? "LEAK " + v.slice(0, 200) : "ok"; } catch (e) { res[k] = "THROW " + e; } };
+		const t = (k, f) => { try { const v = f(); res[k] = /sable/.test(v) ? "LEAK " + v.slice(0, 200) : "ok"; } catch (e) { res[k] = "THROW " + e; } };
 		const d = document.createElement("div"); d.innerHTML = H;
 		t("innerHTML", () => d.innerHTML);
 		t("outerHTML", () => d.firstChild.outerHTML);

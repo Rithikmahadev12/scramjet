@@ -15,11 +15,11 @@ import { basicTest, multiFrameTest } from "../../testcommon.ts";
 //      the current settings object's origin, then return null.
 //   6. Return container.
 //
-// Under ionjet every relayed document genuinely *is* same-origin, so step 5
+// Under sable every relayed document genuinely *is* same-origin, so step 5
 // always passes in the engine and has to be re-made against the origins the
 // sites themselves have. Every test below asserts plain browser truth, so the
 // bare harness is the oracle: a case the interceptor gets wrong fails in the
-// ionjet harness and passes in bare.
+// sable harness and passes in bare.
 //
 // The three cases that inherit an origin rather than having one - about:blank,
 // about:srcdoc, and either of those nested inside a cross-origin frame - are
@@ -98,7 +98,7 @@ export default [
 	//
 	// Old logic: read the native `frameElement`, and hand it back whenever the
 	// container's document belonged to a yebese-controlled window. Under
-	// ionjet the embedder is always yebese-controlled, and the native
+	// sable the embedder is always yebese-controlled, and the native
 	// always answers with the element because the two documents really are
 	// same-origin - so the test above and this one took the same branch. A site
 	// embedded cross-origin could tell it was framed where a browser reports

@@ -1,5 +1,5 @@
 {
-	"name": "@mercuryworkshop/relay-bootstrap",
+	"name": "@m/relay-bootstrap",
 	"version": "0.0.5",
 	"type": "module",
 	"packageManager": "pnpm@10.12.1",
@@ -8,18 +8,18 @@
 	"license": "AGPL-3.0-only",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/MercuryWorkshop/scramjet.git",
+		"url": "https://github.com/m/sable.git",
 		"directory": "packages/bootstrap"
 	},
 	"dependencies": {
-		"@mercuryworkshop/wisp-js": "catalog:",
-		"@mercuryworkshop/ionjet-controller": "workspace:*",
+		"@m/relay-js": "catalog:",
+		"@m/sable-controller": "workspace:*",
 		"tar": "^7.5.1"
 	},
 	"devDependencies": {
-		"@mercuryworkshop/epoxy-transport": "catalog:",
-		"@mercuryworkshop/libcurl-transport": "catalog:",
-		"@mercuryworkshop/proxy-transports": "catalog:"
+		"@m/epoxy-transport": "catalog:",
+		"@m/libcurl-transport": "catalog:",
+		"@m/proxy-transports": "catalog:"
 	},
 	"files": [
 		"dist"

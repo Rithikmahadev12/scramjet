@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import {
 	Object_defineProperty,
 	Reflect_apply,
@@ -20,7 +20,7 @@ export type ScriptRealm = {
 	 * own global: a script resolving that identifier necessarily reaches its
 	 * own realm's copy, so the client this closure captured is the script's.
 	 */
-	client: IonjetClient;
+	client: SableClient;
 	/** the scramtag the rewriter stamped into this script's functions */
 	tag: string;
 };
@@ -29,7 +29,7 @@ export type ScriptRealm = {
  * Only the modes that install anything. `none` records nothing and gets no
  * globals - a global nothing calls is a surface for nothing.
  */
-export const enabled = (client: IonjetClient) => {
+export const enabled = (client: SableClient) => {
 	const mode = incumbencyMode(client.context);
 
 	return mode === "pst" || mode === "stamp" || mode === "lazystamp";
@@ -43,7 +43,7 @@ export const enabled = (client: IonjetClient) => {
  * the host invoked directly, where the answer is the backup incumbent settings
  * object and nothing has recorded one.
  */
-export function incumbentClient(client: IonjetClient): IonjetClient | null {
+export function incumbentClient(client: SableClient): SableClient | null {
 	const realm = client.box.incumbent;
 
 	return (realm && client.box.globals.get(realm)) ?? null;
@@ -54,14 +54,14 @@ export function incumbentClient(client: IonjetClient): IonjetClient | null {
  * itself, the slot's body and dispatch, `invoke`, the relay's `apply` - and
  * the trampoline, with `debugTrampolines` on.
  */
-export const interceptDepth = (client: IonjetClient) =>
+export const interceptDepth = (client: SableClient) =>
 	client.flagEnabled("debugTrampolines") ? 9 : 8;
 
 /**
  * The same for a `client.Relay` handler: the handler, the slot's dispatch and
  * layer, and the relay's `apply` - plus its debug trampoline when enabled.
  */
-const relayDepth = (client: IonjetClient) =>
+const relayDepth = (client: SableClient) =>
 	client.flagEnabled("debugTrampolines") ? 6 : 5;
 
 /**
@@ -78,9 +78,9 @@ const relayDepth = (client: IonjetClient) =>
  * Null in `none`, which records nothing, and when there is no answer at all.
  */
 export function incumbentFor(
-	client: IonjetClient,
+	client: SableClient,
 	depth: number,
-): IonjetClient | null {
+): SableClient | null {
 	const mode = incumbencyMode(client.context);
 
 	if (mode === "pst") {
@@ -121,7 +121,7 @@ export function incumbentFor(
  * bound sink called directly by a script of *another* realm names the realm
  * that bound it rather than the caller.
  */
-function installBind(client: IonjetClient) {
+function installBind(client: SableClient) {
 	const box = client.box;
 
 	client.Relay("Function.prototype.bind", {
@@ -160,8 +160,8 @@ function installBind(client: IonjetClient) {
  * callee makes records its own over it.
  */
 function callWithBackupIncumbent(
-	client: IonjetClient,
-	incumbent: IonjetClient,
+	client: SableClient,
+	incumbent: SableClient,
 	fn: (...args: any[]) => any,
 	that: any,
 	args: any[],
@@ -183,7 +183,7 @@ function callWithBackupIncumbent(
 	}
 }
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const mode = incumbencyMode(client.context);
 
 	installBind(client);
@@ -225,7 +225,7 @@ export default function (client: IonjetClient, self: Self) {
  * the client it ran in by its hash.
  */
 export function realmForFrame(
-	client: IonjetClient,
+	client: SableClient,
 	frame: CallSite,
 ): ScriptRealm | null {
 	try {
@@ -250,7 +250,7 @@ export function realmForFrame(
  * than narrowing anything here - by the time a call reaches this function it
  * has already been decided to be worth recording.
  */
-function installCallFn(client: IonjetClient, self: Self) {
+function installCallFn(client: SableClient, self: Self) {
 	const box = client.box;
 
 	Object_defineProperty(self, client.config.globals.callfn, {

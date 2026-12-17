@@ -92,11 +92,11 @@ type ExpectedFailingTestsFile = {
 	tests: string[];
 };
 
-type HarnessKind = "ionjet" | "bare";
+type HarnessKind = "sable" | "bare";
 
 type ConsistencyIssue = {
 	label: string;
-	ionjet?: any;
+	sable?: any;
 	bare?: any;
 	reason: string;
 };
@@ -137,14 +137,14 @@ function createConsistencyTracker(requireBoth: boolean) {
 		const entry = getEntry(safeLabel);
 		entry.values[source] = value;
 
-		if (!entry.settled && "ionjet" in entry.values && "bare" in entry.values) {
-			const ionjetValue = entry.values.ionjet;
+		if (!entry.settled && "sable" in entry.values && "bare" in entry.values) {
+			const sableValue = entry.values.sable;
 			const bareValue = entry.values.bare;
-			if (!isDeepStrictEqual(ionjetValue, bareValue)) {
+			if (!isDeepStrictEqual(sableValue, bareValue)) {
 				entry.settled = true;
 				issues.push({
 					label: safeLabel,
-					ionjet: ionjetValue,
+					sable: sableValue,
 					bare: bareValue,
 					reason: "Values differ",
 				});
@@ -182,7 +182,7 @@ function createConsistencyTracker(requireBoth: boolean) {
 				if (!entry.settled) {
 					issues.push({
 						label,
-						ionjet: entry.values.ionjet,
+						sable: entry.values.sable,
 						bare: entry.values.bare,
 						reason: "Timed out waiting for both values",
 					});
@@ -505,7 +505,7 @@ async function runTestOnHarness(
 	await page.evaluate(
 		({ mode, debugTrampolines }) => {
 			const harness = window as any;
-			const config = harness.__runwayController?.ionjetConfig;
+			const config = harness.__runwayController?.sableConfig;
 			if (!config) return;
 			if (!harness.__runwayIncumbencyDefaults) {
 				harness.__runwayIncumbencyDefaults = {
@@ -582,7 +582,7 @@ async function runTestOnHarness(
 		}
 
 		const runwayToken = crypto.randomUUID();
-		const testUrl = test.topLevelIonjet
+		const testUrl = test.topLevelSable
 			? runwayTestTargetUrl(test)
 			: appendRunwayToken(
 					runwayTestTargetUrl(test),
@@ -591,13 +591,13 @@ async function runTestOnHarness(
 				);
 		const harnessResultPromise = waitForResult(
 			timeout,
-			test.topLevelIonjet ? undefined : runwayToken,
+			test.topLevelSable ? undefined : runwayToken,
 		);
 		let result: TestResult;
 		let topLevelPage: Page | null = null;
 		let stopWatchingTopLevelPage: (() => void) | null = null;
 		let topLevelNavigationPromise: Promise<void> | null = null;
-		if (test.topLevelIonjet) {
+		if (test.topLevelSable) {
 			const relayedUrl = await page.evaluate((url) => {
 				if (typeof (window as any).__runwayGetRelayedUrl === "function") {
 					return (window as any).__runwayGetRelayedUrl(url);
@@ -720,7 +720,7 @@ async function runTestOnHarness(
 		if (!page.isClosed())
 			await page.evaluate(() => {
 				const harness = window as any;
-				const config = harness.__runwayController?.ionjetConfig;
+				const config = harness.__runwayController?.sableConfig;
 				const defaults = harness.__runwayIncumbencyDefaults;
 				if (!config || !defaults) return;
 				config.flags.incumbency = defaults.mode;
@@ -796,7 +796,7 @@ async function main() {
 	}
 	if (fastMode) {
 		console.log(
-			"⚡ Fast mode: reusing one ionjet harness instance per worker and skipping bare tests\n",
+			"⚡ Fast mode: reusing one sable harness instance per worker and skipping bare tests\n",
 		);
 	}
 	if (updateFailingTests) {
@@ -815,18 +815,18 @@ async function main() {
 
 	const needsHarness = tests.some((test) => !test.directFn);
 	const needsBareHarness =
-		runBareTests && tests.some((test) => !test.directFn && !test.ionjetOnly);
-	let ionjetUrl = "";
+		runBareTests && tests.some((test) => !test.directFn && !test.sableOnly);
+	let sableUrl = "";
 	let bareUrl = "";
 	let browser: Browser | null = null;
 	if (needsHarness) {
 		// Start the harness servers
 		const { startHarness, PORT: HARNESS_PORT } = await import(
-			"./harness/ionjet/index.ts"
+			"./harness/sable/index.ts"
 		);
 		await startHarness();
-		ionjetUrl = `http://localhost:${HARNESS_PORT}`;
-		console.log(`📡 Ionjet harness running at ${ionjetUrl}`);
+		sableUrl = `http://localhost:${HARNESS_PORT}`;
+		console.log(`📡 Sable harness running at ${sableUrl}`);
 		if (needsBareHarness) {
 			const { startBareHarness, BARE_PORT } = await import(
 				"./harness/bare/index.ts"
@@ -851,7 +851,7 @@ async function main() {
 		console.error("💥 uncaught exception in a test server:", error);
 	});
 
-	const coverageEnabled = process.env.IONJET_COVERAGE === "1";
+	const coverageEnabled = process.env.SABLE_COVERAGE === "1";
 	const coverageEntries: Array<{
 		url: string;
 		functions: any;
@@ -884,7 +884,7 @@ async function main() {
 			writeBlock(
 				[
 					`\n💥 FATAL: ${label} harness failed to initialize: ${statusText}`,
-					"   Check that ionjet is built and all dependencies are available.\n",
+					"   Check that sable is built and all dependencies are available.\n",
 					ghaError(`Harness failed to initialize: ${label}: ${statusText}`),
 				],
 				process.stderr,
@@ -907,17 +907,17 @@ async function main() {
 			value: any,
 		) => Promise<void> = async () => {};
 		const workerNeedsBare = needsBareHarness;
-		const createPages = async (installIonjetBindings: boolean) => {
+		const createPages = async (installSableBindings: boolean) => {
 			if (!browser) {
 				throw new Error("Browser is unavailable for harness-based tests");
 			}
 			return {
-				ionjet: await createTestPage(browser, {
-					name: "ionjet",
+				sable: await createTestPage(browser, {
+					name: "sable",
 					onConsistent: (source, label, value) =>
 						consistencyHandler(source, label, value),
 					collectCoverage: coverageEnabled,
-					installBindings: installIonjetBindings,
+					installBindings: installSableBindings,
 				}),
 				bare: workerNeedsBare
 					? await createTestPage(browser, {
@@ -928,12 +928,12 @@ async function main() {
 					: null,
 			};
 		};
-		let ionjetBindingsInstalled = true;
+		let sableBindingsInstalled = true;
 		let testPages = null as Awaited<ReturnType<typeof createPages>> | null;
 		let needsReload = true;
 
 		for (const test of takeTests()) {
-			const runBareForTest = runBareTests && !test.ionjetOnly;
+			const runBareForTest = runBareTests && !test.sableOnly;
 			const consistencyTracker = createConsistencyTracker(runBareForTest);
 			consistencyHandler = consistencyTracker.handle;
 			if (!test.directFn && !fastMode && test.reloadHarness) {
@@ -952,30 +952,24 @@ async function main() {
 						result = { status: "pass" };
 					} else {
 						// Reload pages if needed (first run or after failure)
-						const desiredIonjetBindings = fastMode
-							? true
-							: !test.topLevelIonjet;
+						const desiredSableBindings = fastMode ? true : !test.topLevelSable;
 						if (
 							!testPages ||
 							needsReload ||
-							desiredIonjetBindings !== ionjetBindingsInstalled
+							desiredSableBindings !== sableBindingsInstalled
 						) {
 							if (testPages) {
-								if (!testPages.ionjet.page.isClosed()) {
-									await flushCoverage(testPages.ionjet.page);
+								if (!testPages.sable.page.isClosed()) {
+									await flushCoverage(testPages.sable.page);
 								}
 								await Promise.all([
-									testPages.ionjet.cleanup(),
+									testPages.sable.cleanup(),
 									testPages.bare?.cleanup(),
 								]);
 							}
-							ionjetBindingsInstalled = desiredIonjetBindings;
-							testPages = await createPages(ionjetBindingsInstalled);
-							await ensureHarnessReady(
-								testPages.ionjet.page,
-								ionjetUrl,
-								"Ionjet",
-							);
+							sableBindingsInstalled = desiredSableBindings;
+							testPages = await createPages(sableBindingsInstalled);
+							await ensureHarnessReady(testPages.sable.page, sableUrl, "Sable");
 							if (testPages.bare) {
 								await ensureHarnessReady(testPages.bare.page, bareUrl, "Bare");
 							}
@@ -998,13 +992,13 @@ async function main() {
 							started = true;
 						}
 
-						const ionjetPromise = runTestOnHarness(
-							testPages.ionjet.page,
-							testPages.ionjet.context,
-							testPages.ionjet.waitForResult,
-							testPages.ionjet.cancelWaitForResult,
-							testPages.ionjet.getOkCount,
-							testPages.ionjet.watchPage,
+						const sablePromise = runTestOnHarness(
+							testPages.sable.page,
+							testPages.sable.context,
+							testPages.sable.waitForResult,
+							testPages.sable.cancelWaitForResult,
+							testPages.sable.getOkCount,
+							testPages.sable.watchPage,
 							test,
 							serverResult,
 							test.timeoutMs,
@@ -1023,21 +1017,21 @@ async function main() {
 								)
 							: null;
 
-						const [ionjetResult, bareResult] = runBareForTest
-							? await Promise.all([ionjetPromise, barePromise!])
-							: [await ionjetPromise, null];
+						const [sableResult, bareResult] = runBareForTest
+							? await Promise.all([sablePromise, barePromise!])
+							: [await sablePromise, null];
 
 						let computedResult: TestResult;
 						if (!runBareForTest) {
-							computedResult = ionjetResult;
+							computedResult = sableResult;
 						} else if (
-							ionjetResult.status !== "pass" ||
+							sableResult.status !== "pass" ||
 							bareResult!.status !== "pass"
 						) {
 							const failures: string[] = [];
-							if (ionjetResult.status !== "pass") {
+							if (sableResult.status !== "pass") {
 								failures.push(
-									`ionjet: ${ionjetResult.message || ionjetResult.status}`,
+									`sable: ${sableResult.message || sableResult.status}`,
 								);
 							}
 							if (bareResult!.status !== "pass") {
@@ -1048,7 +1042,7 @@ async function main() {
 							computedResult = {
 								status: "fail",
 								message: failures.join(" | "),
-								details: { ionjet: ionjetResult, bare: bareResult },
+								details: { sable: sableResult, bare: bareResult },
 							};
 						} else {
 							// Both sides have finished, so every value either will send is
@@ -1135,11 +1129,8 @@ async function main() {
 		}
 
 		if (testPages) {
-			await Promise.all([
-				testPages.ionjet.cleanup(),
-				testPages.bare?.cleanup(),
-			]);
-			await flushCoverage(testPages.ionjet.page);
+			await Promise.all([testPages.sable.cleanup(), testPages.bare?.cleanup()]);
+			await flushCoverage(testPages.sable.page);
 		}
 	};
 
@@ -1175,11 +1166,11 @@ async function main() {
 	await browser?.close();
 
 	if (coverageEnabled && needsHarness) {
-		const ionjetEntries = coverageEntries.filter((entry) =>
-			entry.url?.includes("/ionjet/ionjet.js"),
+		const sableEntries = coverageEntries.filter((entry) =>
+			entry.url?.includes("/sable/sable.js"),
 		);
-		const ionjetRoot = path.resolve(__dirname, "..", "..", "..");
-		const coreRoot = path.join(ionjetRoot, "packages", "core");
+		const sableRoot = path.resolve(__dirname, "..", "..", "..");
+		const coreRoot = path.join(sableRoot, "packages", "core");
 		const allowedRoots = [
 			path.join(coreRoot, "src"),
 			path.join(coreRoot, "rewriter", "src"),
@@ -1190,18 +1181,18 @@ async function main() {
 		const { createCoverageMap } = istanbulCoverage as typeof istanbulCoverage;
 		const coverageMap = createCoverageMap({});
 
-		if (ionjetEntries.length > 0) {
-			const ionjetBundlePath = path.join(
+		if (sableEntries.length > 0) {
+			const sableBundlePath = path.join(
 				__dirname,
 				"..",
 				"node_modules",
-				"@mercuryworkshop",
-				"ionjet",
+				"@m",
+				"sable",
 				"dist",
-				"ionjet.js",
+				"sable.js",
 			);
-			const mapPath = `${ionjetBundlePath}.map`;
-			const bundleSource = await readFile(ionjetBundlePath, "utf-8");
+			const mapPath = `${sableBundlePath}.map`;
+			const bundleSource = await readFile(sableBundlePath, "utf-8");
 			const rawMap = JSON.parse(await readFile(mapPath, "utf-8"));
 			rawMap.sourceRoot = "";
 			rawMap.sources = rawMap.sources.map((source: string) => {
@@ -1209,12 +1200,12 @@ async function main() {
 					.replace(/^webpack:\/\/\$?[^/]*\//, "")
 					.replace(/^\.?\//, "");
 				if (normalized.startsWith("packages/")) {
-					return path.join(ionjetRoot, normalized);
+					return path.join(sableRoot, normalized);
 				}
 				return normalized;
 			});
-			for (const entry of ionjetEntries) {
-				const converter = v8toIstanbul(ionjetBundlePath, 0, {
+			for (const entry of sableEntries) {
+				const converter = v8toIstanbul(sableBundlePath, 0, {
 					source: bundleSource,
 					originalSource: bundleSource,
 					sourceMap: { sourcemap: rawMap },
@@ -1235,7 +1226,7 @@ async function main() {
 			if (normalizedPosix.includes("node_modules/")) continue;
 			if (!normalizedPosix.includes("packages/core/")) continue;
 			const resolved = normalizedPosix.startsWith("packages/")
-				? path.join(ionjetRoot, normalizedPosix)
+				? path.join(sableRoot, normalizedPosix)
 				: filePath;
 			if (allowedRoots.some((root) => resolved.startsWith(root))) {
 				filteredCoverage[resolved] = data;
@@ -1243,7 +1234,7 @@ async function main() {
 		}
 
 		await writeFile(
-			path.join(coverageDir, "ionjet-coverage.json"),
+			path.join(coverageDir, "sable-coverage.json"),
 			JSON.stringify(filteredCoverage, null, 2),
 			"utf-8",
 		);
@@ -1252,7 +1243,7 @@ async function main() {
 		const formatSummary = (item: typeof summary.lines) =>
 			`${item.pct.toFixed(1)}% (${item.covered}/${item.total})`;
 		console.log(
-			`\n📊 Ionjet TS coverage written to coverage/ionjet-coverage.json (${Object.keys(filteredCoverage).length} files)`,
+			`\n📊 Sable TS coverage written to coverage/sable-coverage.json (${Object.keys(filteredCoverage).length} files)`,
 		);
 		console.log(
 			`📈 Coverage summary: lines ${formatSummary(summary.lines)}, statements ${formatSummary(summary.statements)}, functions ${formatSummary(summary.functions)}, branches ${formatSummary(summary.branches)}`,
@@ -1291,12 +1282,12 @@ async function main() {
 		}
 
 		await writeFile(
-			path.join(coverageDir, "ionjet-uncovered-functions.json"),
+			path.join(coverageDir, "sable-uncovered-functions.json"),
 			JSON.stringify(uncoveredFunctions, null, 2),
 			"utf-8",
 		);
 		console.log(
-			`🧭 Uncovered functions written to coverage/ionjet-uncovered-functions.json (${uncoveredFunctions.length} entries)`,
+			`🧭 Uncovered functions written to coverage/sable-uncovered-functions.json (${uncoveredFunctions.length} entries)`,
 		);
 	} else if (coverageEnabled) {
 		console.log(
@@ -1325,7 +1316,7 @@ async function main() {
 					name: r.test.name,
 					status: r.result.status,
 					message: r.result.message,
-					ionjet: side((r.result as any).details?.ionjet),
+					sable: side((r.result as any).details?.sable),
 					bare: side((r.result as any).details?.bare),
 					duration: r.duration,
 				})),

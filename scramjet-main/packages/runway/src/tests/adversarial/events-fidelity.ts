@@ -263,7 +263,7 @@ export default [
 		name: "events-no-registry-symbol-leak",
 		js: `
 			window.onmessage = function keep(){};
-			const sym = Symbol.for("ionjet original onevent function");
+			const sym = Symbol.for("sable original onevent function");
 			assert(!Object.getOwnPropertySymbols(window).some((s) => s === sym),
 				"the bookkeeping symbol is not an own property of window");
 			assertEqual(window[sym], undefined, "and is not readable through the registry symbol");

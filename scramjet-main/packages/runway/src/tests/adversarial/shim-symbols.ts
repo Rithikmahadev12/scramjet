@@ -3,7 +3,7 @@ import { htmlTest } from "../../testcommon.ts";
 export default [
 	// the client's own symbol is on the global, where no browser has one
 	htmlTest({
-		name: "native-no-ionjet-symbols",
+		name: "native-no-sable-symbols",
 		html: `<script>runTest(async () => {
 			assertEqual(JSON.stringify(Reflect.ownKeys(window).filter((k) => typeof k === "symbol").map(String)), "[]");
 			assertEqual(JSON.stringify(Object.getOwnPropertySymbols(window).map(String)), "[]");
@@ -12,11 +12,11 @@ export default [
 	}),
 	// the global's enumerable keys hold nothing of the relay's either
 	htmlTest({
-		name: "native-no-ionjet-enumerable-globals",
+		name: "native-no-sable-enumerable-globals",
 		html: `<script>runTest(async () => {
-			const keys = Object.keys(window).filter((k) => /ionjet/i.test(k));
+			const keys = Object.keys(window).filter((k) => /sable/i.test(k));
 			const forIn = [];
-			for (const k in window) if (/ionjet/i.test(k)) forIn.push(k);
+			for (const k in window) if (/sable/i.test(k)) forIn.push(k);
 			assertEqual(JSON.stringify([keys, forIn]), "[[],[]]");
 		}, true);</script>`,
 	}),

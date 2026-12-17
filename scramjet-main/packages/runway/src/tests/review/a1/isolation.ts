@@ -3,7 +3,7 @@ import { serverTest } from "../../../testcommon.ts";
 export default [
 	serverTest({
 		name: "rv1-storage-scope-spoof-url-origin",
-		ionjetOnly: true,
+		sableOnly: true,
 		async start(server, port, { pass, fail }) {
 			server.on("request", (req, res) => {
 				if (req.url === "/") {

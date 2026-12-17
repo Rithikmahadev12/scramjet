@@ -16,7 +16,7 @@ export default [
 	// the native constructor, and nothing touches `X.prototype.constructor` -
 	// which still names the native. So `X.prototype.constructor === X`, which
 	// holds for every interface in every engine, is false for exactly the set
-	// of interfaces ionjet constructs through. That is a one-expression
+	// of interfaces sable constructs through. That is a one-expression
 	// enumeration of what the relay patches.
 	basicTest({
 		name: "ifaceidentity-prototype-constructor-is-the-interface-object",

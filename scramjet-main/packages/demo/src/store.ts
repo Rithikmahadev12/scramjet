@@ -9,7 +9,7 @@ export const AVAILABLE_TRANSPORTS: ReadonlyArray<{
 	{ value: "libcurl", label: "Libcurl" },
 	{ value: "epoxy", label: "Epoxy" },
 ];
-const DEFAULT_WISP_URL = import.meta.env.VITE_WISP_URL;
+const DEFAULT_RELAY_URL = import.meta.env.VITE_RELAY_URL;
 const DEFAULT_TRANSPORT: AvailableTransports = "libcurl";
 const DEFAULT_HOME_URL = "https://google.com";
 const DEFAULT_MAX_REQUESTS = 200;
@@ -17,21 +17,21 @@ const DEFAULT_MAX_REQUESTS = 200;
 export const demoSettingsStore = createStore(
 	{
 		transport: DEFAULT_TRANSPORT as AvailableTransports,
-		wispUrl: DEFAULT_WISP_URL,
+		relayUrl: DEFAULT_RELAY_URL,
 		homeUrl: DEFAULT_HOME_URL,
 		maxRequests: DEFAULT_MAX_REQUESTS,
 	},
 	{
-		ident: "ionjet-demo-settings",
+		ident: "sable-demo-settings",
 		backing: "localstorage",
 		autosave: "auto",
 	},
 );
 
-export function normalizeWispUrl(value: string) {
+export function normalizeRelayUrl(value: string) {
 	const trimmed = value.trim();
 	if (!trimmed) {
-		throw new TypeError("Wisp URL is required.");
+		throw new TypeError("Relay URL is required.");
 	}
 
 	let normalized = trimmed;
@@ -85,7 +85,7 @@ export function normalizeMaxRequests(value: string | number) {
 }
 
 export const demoSettingsDefaults = {
-	wispUrl: normalizeWispUrl(DEFAULT_WISP_URL),
+	relayUrl: normalizeRelayUrl(DEFAULT_RELAY_URL),
 	transport: DEFAULT_TRANSPORT,
 	homeUrl: normalizeHomeUrl(DEFAULT_HOME_URL),
 	maxRequests: DEFAULT_MAX_REQUESTS,

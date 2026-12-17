@@ -459,7 +459,7 @@ export default [
 		js: `
 			const before = await caches.keys();
 			assert(!before.some((n) => n.includes("@")), "no origin-scoping visible in caches.keys(): " + before.join(","));
-			assert(!before.some((n) => n.toLowerCase().includes("ionjet")), "no relay caches visible: " + before.join(","));
+			assert(!before.some((n) => n.toLowerCase().includes("sable")), "no relay caches visible: " + before.join(","));
 
 			await caches.open("ck-visible");
 			try {

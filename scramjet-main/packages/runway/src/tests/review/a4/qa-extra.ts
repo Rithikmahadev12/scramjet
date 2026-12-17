@@ -1,14 +1,14 @@
 import { basicTest } from "../../../testcommon.ts";
 
-// QA for report item 1: packages/inject/src/context.ts calls loadIonjet()
+// QA for report item 1: packages/inject/src/context.ts calls loadSable()
 // (which ends in client.hook()) BEFORE setupHistoryEmulation/setupWindowOpen/
 // setupAlwaysLastBubble. Mirror that real order: hook first, emulators after.
 export default [
 	basicTest({
 		name: "rv4qa-inject-real-order-hook-then-emulators",
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
-  const SJ = Symbol.for("ionjet client global");
+  const SJ = Symbol.for("sable client global");
   const parentClient = window[SJ];
   const f = document.createElement("iframe");
   document.body.appendChild(f);

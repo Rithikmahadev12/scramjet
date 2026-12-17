@@ -1,8 +1,8 @@
 /**
- * Version information for the current Ionjet build.
+ * Version information for the current Sable build.
  * Contains both the semantic version string and the git commit hash for build identification.
  */
-export interface IonjetVersionInfo {
+export interface SableVersionInfo {
 	/** The semantic version */
 	version: string;
 	/** The git commit hash that this build was created from */
@@ -12,7 +12,7 @@ export interface IonjetVersionInfo {
 }
 
 /**
- * Ionjet Feature Flags, configured at build time
+ * Sable Feature Flags, configured at build time
  */
 /**
  * How a stack frame is traced back to the script that owns it, which is what
@@ -38,7 +38,7 @@ export interface IonjetVersionInfo {
  */
 export type IncumbencyMode = "pst" | "stamp" | "lazystamp" | "none";
 
-export type IonjetFlags = {
+export type SableFlags = {
 	syncxhr: boolean;
 	disableComputedWrap: boolean;
 	rewriterLogs: boolean;
@@ -53,7 +53,7 @@ export type IonjetFlags = {
 	encapsulateWorkers: boolean;
 };
 
-export interface IonjetConfig {
+export interface SableConfig {
 	globals: {
 		wrapfn: string;
 		wrappropertybase: string;
@@ -72,16 +72,15 @@ export interface IonjetConfig {
 		tempcalleeid: string;
 		tempunusedid: string;
 	};
-	flags: IonjetFlags;
+	flags: SableFlags;
 	maskedfiles: string[];
 }
 
 /**
- * The config for Ionjet initialization.
+ * The config for Sable initialization.
  */
-export interface IonjetInitConfig
-	extends Omit<IonjetConfig, "codec" | "flags"> {
-	flags: Partial<IonjetFlags>;
+export interface SableInitConfig extends Omit<SableConfig, "codec" | "flags"> {
+	flags: Partial<SableFlags>;
 	codec: {
 		encode: (url: string) => string;
 		decode: (url: string) => string;

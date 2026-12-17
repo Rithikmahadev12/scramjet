@@ -309,7 +309,7 @@ export default [
 						name: e.name,
 						ctor: e.constructor && e.constructor.name,
 						isTypeError: e instanceof TypeError,
-						mentionsRelay: /~\\/sj\\/|ionjet/i.test(String(e.message)),
+						mentionsRelay: /~\\/sj\\/|sable/i.test(String(e.message)),
 					};
 				}
 			}
@@ -327,20 +327,20 @@ export default [
 			let stack = null;
 			h.forEach(() => { if (stack === null) stack = new Error().stack || ""; });
 			assert(stack !== null, "forEach ran the callback");
-			assert(!/ionjet/i.test(stack), "no relay frames in a forEach callback stack:\\n" + stack);
+			assert(!/sable/i.test(stack), "no relay frames in a forEach callback stack:\\n" + stack);
 			assert(!stack.includes("/~/sj/"), "no relay URL in the stack:\\n" + stack);
 
 			let promiseStack = null;
 			await caches.open("native-stack").then(() => { promiseStack = new Error().stack || ""; });
 			await caches.delete("native-stack");
-			assert(!/ionjet/i.test(promiseStack), "no relay frames in a promise continuation:\\n" + promiseStack);
+			assert(!/sable/i.test(promiseStack), "no relay frames in a promise continuation:\\n" + promiseStack);
 		`,
 	}),
 
 	// Nothing on these prototypes may be an own property of the global, and no
-	// ionjet-shaped name may be reachable from the interfaces we touch.
+	// sable-shaped name may be reachable from the interfaces we touch.
 	basicTest({
-		name: "native-no-ionjet-shaped-names",
+		name: "native-no-sable-shaped-names",
 		js: `
 			const suspicious = [];
 			for (const n of ["Headers", "Request", "Response", "Cache", "CacheStorage"]) {
@@ -350,12 +350,12 @@ export default [
 					...Object.getOwnPropertyNames(self[n].prototype),
 				];
 				for (const k of names) {
-					if (/ionjet|\\$yebese|__sj/i.test(k)) suspicious.push(n + "." + k);
+					if (/sable|\\$yebese|__sj/i.test(k)) suspicious.push(n + "." + k);
 				}
 			}
 			assertEqual(suspicious.length, 0, "relay-shaped members exposed: " + suspicious.join(", "));
 
-			const globals = Object.getOwnPropertyNames(self).filter((k) => /ionjet/i.test(k));
+			const globals = Object.getOwnPropertyNames(self).filter((k) => /sable/i.test(k));
 			assertEqual(globals.length, 0, "relay-shaped globals exposed: " + globals.join(", "));
 		`,
 	}),

@@ -1,4 +1,4 @@
-import { flagValue, IonjetContext } from "@/shared";
+import { flagValue, SableContext } from "@/shared";
 import { IncumbencyMode } from "@/types";
 import {
 	Array_isArray,
@@ -117,7 +117,7 @@ export function rawCallSites(frames: number): CallSite[] | null {
  * Probed once while the bundle is still evaluating, which is before any client
  * module traps `Error.prepareStackTrace` and before the page has run.
  *
- * It measures the bundle's own script, so a deployment that injects ionjet
+ * It measures the bundle's own script, so a deployment that injects sable
  * somewhere a hash is not computed for - CDP evaluation, where the hash comes
  * back empty - reads as unavailable even though the page's own scripts would
  * have had one. The defaults select `lazystamp` when this probe fails.
@@ -141,6 +141,6 @@ export const pstAvailable: boolean = (() => {
  * built ({@link pstAvailable}), and a `pst` handed to an engine without the
  * two V8-only pieces it needs simply does not attribute anything.
  */
-export function incumbencyMode(context: IonjetContext): IncumbencyMode {
+export function incumbencyMode(context: SableContext): IncumbencyMode {
 	return flagValue("incumbency", context);
 }

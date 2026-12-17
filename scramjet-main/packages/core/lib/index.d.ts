@@ -1,8 +1,8 @@
 /**
  * @fileoverview
- * Ionjet path export for routing functionality
+ * Sable path export for routing functionality
  */
 
-declare const ionjetPath: string;
+declare const sablePath: string;
 
-export { ionjetPath };
+export { sablePath };

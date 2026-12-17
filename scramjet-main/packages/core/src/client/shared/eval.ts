@@ -1,10 +1,10 @@
 import { rewriteJs } from "@rewriters/js";
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { Object_defineProperty } from "@/shared/snapshot";
 import { isTrustedScript, trustedEvalString } from "@client/trustedtypes";
 import { assertEvalAllowed } from "@client/csp";
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	// used for relaying *direct eval*
 	// eval("...") -> eval($yebese$rewrite("..."))
 	Object_defineProperty(self, client.config.globals.rewritefn, {
@@ -31,7 +31,7 @@ export default function (client: IonjetClient, self: Self) {
 	});
 }
 
-export function createIndirectEval(client: IonjetClient) {
+export function createIndirectEval(client: SableClient) {
 	const indirection = client.global.eval;
 	const relay = new Proxy(client.global.eval, {
 		apply(_target, _thisArg, args) {

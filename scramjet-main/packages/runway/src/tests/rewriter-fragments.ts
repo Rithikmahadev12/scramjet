@@ -7,7 +7,7 @@ import {
 	splitFragment,
 	unrewriteCss,
 	unrewriteUrl,
-} from "@mercuryworkshop/ionjet/bundled";
+} from "@m/sable/bundled";
 import { directTest, type Test } from "../testcommon.ts";
 
 /**

@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import {
 	String,
 	String_endsWith,
@@ -7,7 +7,7 @@ import {
 } from "@/shared/snapshot";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	const visibleName = (name: string): string =>
 		String_startsWith(name, client.context.prefix.href)
 			? client.unrewriteUrl(name)
@@ -29,7 +29,7 @@ export default function (client: IonjetClient) {
 	};
 
 	/**
-	 * Ionjet's own script files are hidden from resource timing.
+	 * Sable's own script files are hidden from resource timing.
 	 *
 	 * From *resource* timing only. The filter used to apply to every entry type,
 	 * so a page that called `performance.mark("inject.js")` could never see its

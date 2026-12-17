@@ -1,7 +1,7 @@
-import { GlobalScope, IonjetClient } from "@client/index";
+import { GlobalScope, SableClient } from "@client/index";
 import { Type } from "@client/webidl";
 
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	// https://html.spec.whatwg.org/multipage/webappapis.html#dom-origin
 	client.Intercept(
 		class extends GlobalScope {

@@ -1,4 +1,4 @@
-import { GlobalScope, IonjetClient } from "@client/index";
+import { GlobalScope, SableClient } from "@client/index";
 import {
 	Arguments,
 	Constructor,
@@ -40,7 +40,7 @@ function rewriteUrlOptionsForFetch(init: Record<string, unknown>) {
 	};
 }
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: SableClient, self: Self) {
 	const nativeGlobal = new client.native.window(self);
 
 	const toNativeHeaders = (headers: Headers) => {
@@ -524,7 +524,7 @@ export default function (client: IonjetClient, self: Self) {
 		new client.native.Headers(headers).has(name);
 	};
 
-	/* eslint-disable ionjet-core/intercept-brand-check --
+	/* eslint-disable sable-core/intercept-brand-check --
 	   `keys`, `values`, `entries` and `forEach` both reach the native: the
 	   untagged path through `super`, and the tagged path inside
 	   `toNativeHeaders`, which calls `new client.native.Headers(this).forEach`.

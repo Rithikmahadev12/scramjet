@@ -3,7 +3,7 @@ import { basicTest } from "../../testcommon.ts";
 /**
  * `JSON.stringify` with every non-ASCII character escaped. The test page is
  * served without a charset, so a native run decodes raw non-ASCII in the
- * script as windows-1252 while ionjet decodes it as UTF-8 - a difference
+ * script as windows-1252 while sable decodes it as UTF-8 - a difference
  * in document encoding, not in anything under test here.
  */
 const asciiJSON = (value: unknown) =>
@@ -27,9 +27,9 @@ const asciiJSON = (value: unknown) =>
 //
 // Two kinds of test:
 //
-//   - differential: the snippet runs in bare Chromium and through ionjet at
+//   - differential: the snippet runs in bare Chromium and through sable at
 //     the same URL, and `assertConsistent` fails if the JSON differs
-//   - escapes (ionjet only): each payload is one the browser *does* run
+//   - escapes (sable only): each payload is one the browser *does* run
 //     natively. Rewritten, `checkglobal(top)` sees the wrapped top; landed
 //     raw, it sees the real one and fails
 
@@ -117,7 +117,7 @@ function escapeTest(name: string, js: string) {
 		name: `elmarkup-escape-${name}`,
 		js,
 		autoPass: false,
-		ionjetOnly: true,
+		sableOnly: true,
 	});
 }
 

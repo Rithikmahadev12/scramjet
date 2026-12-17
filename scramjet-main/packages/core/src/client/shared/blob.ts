@@ -1,9 +1,9 @@
 import { rewriteBlob, unrewriteBlob } from "@rewriters/url";
-import { IonjetClient } from "@client/index";
+import { SableClient } from "@client/index";
 import { String_startsWith } from "@/shared/snapshot";
 import { Arguments, Returns } from "@client/webidl";
 
-export default function (client: IonjetClient) {
+export default function (client: SableClient) {
 	client.Intercept(
 		class extends URL {
 			@Arguments("(Blob or MediaSource)")
@@ -29,7 +29,7 @@ export default function (client: IonjetClient) {
 					}
 				}
 
-				// ionjet rewrites blob urls to pass through the service worker first
+				// sable rewrites blob urls to pass through the service worker first
 				// this is neccesary if rewrites need to be applied to the blob
 				// the issue is that if you call revokeObjectURL immediately after using the blob
 				// the service worker will not have had time to download the blob

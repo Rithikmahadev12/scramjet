@@ -1,7 +1,7 @@
 import { htmlTest, basicTest } from "../../../testcommon.ts";
 
 // Parsed-page fidelity: the served HTML goes through the SW rewriter; the DOM
-// (read back through ionjet's hooks) must match bare Chrome.
+// (read back through sable's hooks) must match bare Chrome.
 const tricky = String.raw`<!DOCTYPE html>
 <html><head><title>T &amp; &lt;t&gt;</title>
 <meta charset="utf-8">

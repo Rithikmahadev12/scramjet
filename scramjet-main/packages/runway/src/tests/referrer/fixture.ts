@@ -12,7 +12,7 @@ import type { Test } from "../../testcommon.ts";
  * - `ALT`   `http://localhost:Q` - cross-origin, same-site
  * - `XSITE` `http://127.0.0.1:P` - cross-site
  *
- * An `https` test is served as `https://site.test` instead (ionjet only, via
+ * An `https` test is served as `https://site.test` instead (sable only, via
  * the runway cleartext transport), with `https://alt.site.test` as `ALT`,
  * `https://other.test` as `XSITE` and `http://localhost:P` as `INSECURE`, the
  * target of a downgrade.
@@ -30,9 +30,9 @@ import type { Test } from "../../testcommon.ts";
  * - `/doc/<id>` records the same way and serves a document that posts
  *   `{ __ref: id, referrer: document.referrer, ... }` to its opener or parent,
  *   after running `?js=`. `?head=` goes into its head, `?rp=` as above.
- * - `/seen?id=<id>` answers `{ found, referer, count, ionjetHeaders,
+ * - `/seen?id=<id>` answers `{ found, referer, count, sableHeaders,
  *   cookie, origin }`, `referer` being null when the request had no Referer
- *   header, `ionjetHeaders` naming any `x-yebese-` header that reached the
+ *   header, `sableHeaders` naming any `x-yebese-` header that reached the
  *   site, and `cookie` and `origin` the headers of those names, or null.
  * - `/lib.js` the page-side helpers, see {@link LIB}.
  */
@@ -54,9 +54,9 @@ export type ReferrerTestProps = {
 	head?: string;
 	/** Markup placed in `PAGE`'s body before the test script. */
 	body?: string;
-	/** Serve `PAGE` as `https://site.test` (ionjet only). */
+	/** Serve `PAGE` as `https://site.test` (sable only). */
 	https?: boolean;
-	ionjetOnly?: boolean;
+	sableOnly?: boolean;
 	timeoutMs?: number;
 };
 
@@ -245,7 +245,7 @@ export function referrerTest(props: ReferrerTestProps): Test {
 		{
 			referer: string | null;
 			count: number;
-			ionjetHeaders: string[];
+			sableHeaders: string[];
 			cookie: string | null;
 			origin: string | null;
 		}
@@ -257,7 +257,7 @@ export function referrerTest(props: ReferrerTestProps): Test {
 		path: PAGE_PATH,
 		hostname: props.https ? "site.test" : undefined,
 		cleartextHosts: props.https ? ["other.test"] : undefined,
-		ionjetOnly: props.ionjetOnly ?? !!props.https,
+		sableOnly: props.sableOnly ?? !!props.https,
 		timeoutMs: props.timeoutMs,
 		async start() {
 			seen.clear();
@@ -294,7 +294,7 @@ export function referrerTest(props: ReferrerTestProps): Test {
 						referer,
 						count: (prev?.count ?? 0) + 1,
 						// anything of the relay's own that reached the site
-						ionjetHeaders: Object.keys(req.headers).filter((name) =>
+						sableHeaders: Object.keys(req.headers).filter((name) =>
 							name.startsWith("x-yebese-"),
 						),
 						cookie: req.headers.cookie ?? null,
@@ -331,7 +331,7 @@ export function referrerTest(props: ReferrerTestProps): Test {
 							found: !!entry,
 							referer: entry?.referer ?? null,
 							count: entry?.count ?? 0,
-							ionjetHeaders: entry?.ionjetHeaders ?? [],
+							sableHeaders: entry?.sableHeaders ?? [],
 							cookie: entry?.cookie ?? null,
 							origin: entry?.origin ?? null,
 						}),

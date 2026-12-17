@@ -1,10 +1,10 @@
 import LoadInterstitial from "./components/LoadInterstitial";
 import App from "./App";
-import LibcurlClient from "@mercuryworkshop/libcurl-transport";
-import EpoxyClient from "@mercuryworkshop/epoxy-transport";
-import { defaultConfigDev } from "@mercuryworkshop/ionjet";
-import { Controller } from "@mercuryworkshop/ionjet-controller";
-import { HttpCachePlugin } from "@mercuryworkshop/ionjet-utils";
+import LibcurlClient from "@m/libcurl-transport";
+import EpoxyClient from "@m/epoxy-transport";
+import { defaultConfigDev } from "@m/sable";
+import { Controller } from "@m/sable-controller";
+import { HttpCachePlugin } from "@m/sable-utils";
 import { demoSettingsStore } from "./store";
 
 let app = document.getElementById("app")!;
@@ -13,13 +13,13 @@ let controller: InstanceType<typeof Controller>;
 const cachePlugin = new HttpCachePlugin();
 
 export function getTransport(): LibcurlClient | EpoxyClient {
-	const wispUrl = demoSettingsStore.wispUrl;
+	const relayUrl = demoSettingsStore.relayUrl;
 	switch (demoSettingsStore.transport) {
 		case "epoxy":
-			return new EpoxyClient({ wisp: wispUrl });
+			return new EpoxyClient({ relay: relayUrl });
 		case "libcurl":
 		default:
-			return new LibcurlClient({ wisp: wispUrl });
+			return new LibcurlClient({ relay: relayUrl });
 	}
 }
 
@@ -96,7 +96,7 @@ async function init() {
 		controller = new Controller({
 			serviceworker: readySw,
 			transport: getTransport(),
-			ionjetConfig: defaultConfigDev,
+			sableConfig: defaultConfigDev,
 		});
 		await controller.wait();
 		console.log(controller);

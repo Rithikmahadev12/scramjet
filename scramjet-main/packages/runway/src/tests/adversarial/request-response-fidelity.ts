@@ -147,7 +147,7 @@ export default [
 			const r = await fetch("/script.js");
 			assertEqual(r.url, location.origin + "/script.js", "fetched Response.url is the site's");
 			assert(!r.url.includes("/~/sj/"), "no relay prefix");
-			assert(!r.url.includes("$"), "no ionjet query params: " + r.url);
+			assert(!r.url.includes("$"), "no sable query params: " + r.url);
 			assertEqual(r.clone().url, r.url, "clone preserves url");
 		`,
 	}),

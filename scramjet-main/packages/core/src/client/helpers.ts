@@ -6,10 +6,10 @@ import {
 	String_toLowerCase,
 	_Uint8Array,
 } from "@/shared/snapshot";
-import { IONJETCLIENT } from "@/symbols";
+import { SABLECLIENT } from "@/symbols";
 // type-only: `client.ts` imports from here, and a value import would close the
 // cycle at runtime
-import type { IonjetClient } from "./client";
+import type { SableClient } from "./client";
 import { dictionaryReader } from "./webidl";
 
 const GENERATED_NAME_PREFIX = "yebese-frame-";
@@ -52,7 +52,7 @@ export function getOwnPropertyDescriptorHandler(target, prop) {
  *
  */
 export function openWindowSteps(
-	client: IonjetClient,
+	client: SableClient,
 	nativeOpen: (
 		url?: string,
 		target?: string,
@@ -90,8 +90,8 @@ export function openWindowSteps(
 	const realwin = nativeOpen(href, target, features);
 	if (!realwin) return realwin;
 
-	// i don't believe it's possible for a just-opened window to already have ionjet loaded but guard just in case
-	if (!(IONJETCLIENT in realwin)) {
+	// i don't believe it's possible for a just-opened window to already have sable loaded but guard just in case
+	if (!(SABLECLIENT in realwin)) {
 		client.init.hookSubcontext(realwin as Self);
 	}
 

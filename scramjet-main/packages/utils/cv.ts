@@ -6,7 +6,7 @@ export default definePackage(import.meta.dirname, {
 	name: "utils",
 	tasks: {
 		build: {
-			desc: "bundle ionjet-utils",
+			desc: "bundle sable-utils",
 			deps: ["core:build", "controller:build"],
 			inputs: [
 				"src/**",
@@ -14,11 +14,11 @@ export default definePackage(import.meta.dirname, {
 				"tsconfig*.json",
 				"../../rspack.config.ts",
 			],
-			outputs: ["dist/ionjet-utils.js", "dist/ionjet-utils.mjs"],
+			outputs: ["dist/sable-utils.js", "dist/sable-utils.mjs"],
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					["ionjet-utils-iife", "ionjet-utils-esmodule"],
+					["sable-utils-iife", "sable-utils-esmodule"],
 					{ mode: "production", log: ctx.log },
 				),
 		},

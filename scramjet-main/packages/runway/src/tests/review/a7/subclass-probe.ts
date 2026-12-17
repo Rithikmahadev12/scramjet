@@ -99,7 +99,7 @@ const P: Record<string, string> = {
 	desc_shape_element: `const ds=Object.getOwnPropertyDescriptors(Element.prototype); return ['setAttribute','getAttribute','innerHTML','outerHTML','attributes','insertAdjacentHTML','id'].map(k=>{ const d=ds[k]; return k+':'+(d? [typeof d.get, typeof d.set, typeof d.value, d.enumerable, d.configurable, d.writable].join('/') : 'none'); });`,
 	desc_shape_img: `const ds=Object.getOwnPropertyDescriptors(HTMLImageElement.prototype); return ['src','srcset','currentSrc','decode'].map(k=>{ const d=ds[k]; return k+':'+(d? [typeof d.get, typeof d.set, typeof d.value, d.enumerable, d.configurable].join('/') : 'none'); });`,
 	window_names: `return Object.getOwnPropertyNames(window).length;`,
-	window_names_scram: `return Object.getOwnPropertyNames(window).filter(n=>/ionjet|\\$sj|^__/.test(n));`,
+	window_names_scram: `return Object.getOwnPropertyNames(window).filter(n=>/sable|\\$sj|^__/.test(n));`,
 	window_new_names: `const f=document.createElement('iframe'); document.body.appendChild(f); const a=new Set(Object.getOwnPropertyNames(f.contentWindow)); return Object.getOwnPropertyNames(window).filter(n=>!a.has(n) && !n.startsWith('__') && !['assert','assertEqual','assertDeepEqual','ok','pass','fail','runTest','assertConsistent','checkglobal'].includes(n)).slice(0,30);`,
 	in_checks: `const i=document.createElement('img'); return ['src' in i, i.hasOwnProperty('src'), 'onload' in i, 'style' in i, Object.hasOwn(i,'style'), 'setAttribute' in i];`,
 	fn_meta: `const fs={setAttribute:Element.prototype.setAttribute, getAttribute:Element.prototype.getAttribute, appendChild:Node.prototype.appendChild, fetch, setTimeout, pushState:History.prototype.pushState, addEventListener:EventTarget.prototype.addEventListener, querySelector:Document.prototype.querySelector, open:window.open, write:Document.prototype.write, insertRule:CSSStyleSheet.prototype.insertRule, createObjectURL:URL.createObjectURL, postMessage:window.postMessage, sendBeacon:Navigator.prototype.sendBeacon, getEntriesByType:Performance.prototype.getEntriesByType}; return Object.entries(fs).map(([k,f])=>k+':'+f.name+'/'+f.length+'/'+Function.prototype.toString.call(f).replace(/\\s+/g,' '));`,
@@ -109,7 +109,7 @@ const P: Record<string, string> = {
 	fn_identity: `const f=document.createElement('iframe'); document.body.appendChild(f); return [Element.prototype.setAttribute===Element.prototype.setAttribute, document.body.setAttribute===Element.prototype.setAttribute, f.contentWindow.Element.prototype.setAttribute===Element.prototype.setAttribute, Object.getPrototypeOf(Element.prototype.setAttribute)===Function.prototype];`,
 	toString_tostring: `return [Function.prototype.toString.call(Function.prototype.toString), String(Element.prototype.setAttribute), Element.prototype.setAttribute.toString()];`,
 	relay_detect: `let msg; try { Element.prototype.setAttribute.call(1); } catch(e){ msg=e.message; } let m2; try { Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML').get.call({}); } catch(e){ m2=e.message; } return [msg, m2];`,
-	stack_leak: `let st; try { Element.prototype.setAttribute.call({}, 'a', 'b'); } catch(e){ st=e.stack; } return st.split('\\n').length+':'+(/ionjet|\\/~\\/|client/.test(st));`,
+	stack_leak: `let st; try { Element.prototype.setAttribute.call({}, 'a', 'b'); } catch(e){ st=e.stack; } return st.split('\\n').length+':'+(/sable|\\/~\\/|client/.test(st));`,
 };
 
 export default [

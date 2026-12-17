@@ -38,7 +38,7 @@ globalThis.fixture = {
 	idl: require('./webidl'),
 	installErrorFormatter: require('./error').default,
 	makeClient() {
-		const client = Object.create(require('./client').IonjetClient.prototype);
+		const client = Object.create(require('./client').SableClient.prototype);
 		client.global = globalThis;
 		client.patched = new WeakMap();
 		client.box = {

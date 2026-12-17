@@ -291,7 +291,7 @@ export default [
 		// integrity is never enforced: natively the checked import is refused
 		name: "elementlayer-review112-import-map-integrity",
 		autoPass: true,
-		ionjetOnly: true,
+		sableOnly: true,
 		js: `
 			const checked = location.origin + "/review112-integrity.js?checked";
 			const map = document.createElement("script");
