@@ -349,13 +349,17 @@
 				<label class="check"
 					><input id="guard" type="checkbox" /> Ask before closing</label
 				>
-				<label>Decoy address (press ` to jump there)<input id="decoy" /></label>
+				<label
+					>Decoy address (press ` to jump there, opened through the proxy)<input
+						id="decoy"
+						placeholder="https://www.bing.com/"
+				/></label>
 				<label
 					>Open cloaked tab on launch
 					<select id="auto">
+						<option value="off">Off</option>
 						<option value="blank">about:blank</option>
 						<option value="blob">blob:</option>
-						<option value="off">Off</option>
 					</select>
 				</label>
 				<div class="row">
