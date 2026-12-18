@@ -68,5 +68,5 @@ export function createServer({ relay, password }) {
   return server;
 }
 
-const server = createServer({ relay: (await import("@mercuryworkshop/ionjet-bootstrap/server")).server, password: process.env.SITE_PASSWORD ?? "" });
+const server = createServer({ relay: (await import("../packages/bootstrap/dist/bootstrap-server.js")).server, password: process.env.SITE_PASSWORD ?? "" });
 server.listen(process.env.PORT || 8080, () => console.log(`http://localhost:${process.env.PORT || 8080}/`));
