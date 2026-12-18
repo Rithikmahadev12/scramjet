@@ -21,6 +21,6 @@ curl -sSfL https://github.com/WebAssembly/binaryen/releases/download/version_123
 sed -i 's/^\(\s*\)bufferutil: true/\1bufferutil: false/' pnpm-workspace.yaml
 
 npm install -g pnpm@12.17.0 --prefix "$HOME/.npm-global"
-pnpm install --frozen-lockfile
+pnpm install --no-frozen-lockfile
 RELEASE=1 ./cv build --yes
 node dename.mjs
