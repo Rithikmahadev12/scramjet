@@ -5,6 +5,6 @@ addEventListener("\x61\x63\x74\x69\x76\x61\x74\x65", (e) =>
 	e.waitUntil(self.clients.claim()),
 );
 addEventListener("\x66\x65\x74\x63\x68", (e) => {
-	const c = self.$plkmzCore;
+	const c = self.$q7;
 	if (c && c.shouldRoute(e)) e.respondWith(c.route(e));
 });
