@@ -1,6 +1,6 @@
 import { viteStaticCopy } from "vite-plugin-static-copy";
-import { kPath } from "@m/k/path";
-import { controllerPath } from "@m/k-controller/path";
+import { kPath } from "@m/sable/path";
+import { controllerPath } from "@m/sable-controller/path";
 
 export default {
 	plugins: [

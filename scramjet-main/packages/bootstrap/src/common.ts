@@ -1,10 +1,10 @@
 export const REGISTRY_URL = "https://registry.npmjs.org/";
-export const K_PACKAGE_NAME = "@m/k";
+export const K_PACKAGE_NAME = "@m/sable";
 
-export const K_CONTROLLER_PACKAGE_NAME = "@m/k-controller";
+export const K_CONTROLLER_PACKAGE_NAME = "@m/sable-controller";
 export const K_CONTROLLER_PINNED_MAJOR_VERSION = "0";
 
-export const K_UTILS_PACKAGE_NAME = "@m/k-utils";
+export const K_UTILS_PACKAGE_NAME = "@m/sable-utils";
 export const K_UTILS_PINNED_MAJOR_VERSION = "0";
 
 export const EPOXY_TRANSPORT_PACKAGE_NAME = "@m/epoxy-transport";

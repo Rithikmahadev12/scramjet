@@ -2,9 +2,9 @@ import LoadInterstitial from "./components/LoadInterstitial";
 import App from "./App";
 import LibcurlClient from "@m/libcurl-transport";
 import EpoxyClient from "@m/epoxy-transport";
-import { defaultConfigDev } from "@m/k";
-import { Controller } from "@m/k-controller";
-import { HttpCachePlugin } from "@m/k-utils";
+import { defaultConfigDev } from "@m/sable";
+import { Controller } from "@m/sable-controller";
+import { HttpCachePlugin } from "@m/sable-utils";
 import { demoSettingsStore } from "./store";
 
 let app = document.getElementById("app")!;

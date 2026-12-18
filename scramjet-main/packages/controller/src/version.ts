@@ -1,4 +1,4 @@
-import { versionInfo as kVersionInfo } from "@m/k";
+import { versionInfo as kVersionInfo } from "@m/sable";
 import parse from "semver/functions/parse";
 
 declare const K_EXPECTED_VERSION: string;
@@ -51,8 +51,8 @@ function assertVersionCompatible(
 
 export function assertRuntimeKVersion() {
 	if (typeof kVersionInfo === "undefined") {
-		throw new Error("@m/k is not loaded. Load k before the controller.");
+		throw new Error("@m/sable is not loaded. Load k before the controller.");
 	}
 
-	assertVersionCompatible("@m/k", K_EXPECTED_VERSION, kVersionInfo.version);
+	assertVersionCompatible("@m/sable", K_EXPECTED_VERSION, kVersionInfo.version);
 }

@@ -158,7 +158,7 @@ async function getDownloadedPackageVersion(
 }
 
 async function updateK(controllerMeta: any) {
-	const kVersion = controllerMeta.devDependencies["@m/k"];
+	const kVersion = controllerMeta.devDependencies["@m/sable"];
 
 	console.log(`Fetching k version: ${kVersion}`);
 	const kRes = await fetch(`${REGISTRY_URL}${K_PACKAGE_NAME}/${kVersion}`);

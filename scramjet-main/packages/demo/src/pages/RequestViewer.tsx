@@ -11,8 +11,8 @@ import {
 	isXmlMimeType,
 	parseMimeType,
 	Plugin as KPlugin,
-} from "@m/k";
-import type { Frame } from "@m/k-controller";
+} from "@m/sable";
+import type { Frame } from "@m/sable-controller";
 import { demoSettingsStore } from "../store";
 import Monaco from "../components/Monaco";
 import { browserState } from "./BrowserView";

@@ -4,12 +4,12 @@ import {
 	type Component,
 	createState,
 } from "dreamland/core";
-import { CatchEscapedLinksPlugin, UrlWatcherPlugin } from "@m/k-utils";
-import { versionInfo } from "@m/k";
+import { CatchEscapedLinksPlugin, UrlWatcherPlugin } from "@m/sable-utils";
+import { versionInfo } from "@m/sable";
 import { cachePlugin, controller } from "..";
 import { demoSettingsStore, normalizeHomeUrl } from "../store";
 import homepage from "./homepage.html?raw";
-import type { Frame } from "@m/k-controller";
+import type { Frame } from "@m/sable-controller";
 
 export const browserState = createState({
 	url: demoSettingsStore.homeUrl,

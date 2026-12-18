@@ -2,7 +2,7 @@ import {
 	readAddEventListenerOptions,
 	readEventListenerOptions,
 	type KClient,
-} from "@m/k";
+} from "@m/sable";
 
 export function setupAlwaysLastBubble(
 	client: KClient,

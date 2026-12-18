@@ -1,7 +1,7 @@
 import { assertDependencyVersions } from "./version";
 
 export { versionInfo } from "./version";
-export { ManagedPlugin } from "@m/k-controller";
+export { ManagedPlugin } from "@m/sable-controller";
 export {
 	HttpCachePlugin,
 	CACHE_NAME,

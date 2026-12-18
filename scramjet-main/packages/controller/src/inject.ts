@@ -22,7 +22,7 @@ import {
 	type CookieSyncOptions,
 	type KConfig,
 	type KContext,
-} from "@m/k";
+} from "@m/sable";
 
 const MessagePort_postMessage = MessagePort.prototype.postMessage;
 const postMessage = (

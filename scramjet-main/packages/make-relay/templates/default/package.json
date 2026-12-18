@@ -16,8 +16,8 @@
 		"express": "^4.21.2"
 	},
 	"devDependencies": {
-		"@m/k-utils": "*",
-		"@m/k-controller": "*",
-		"@m/k": "*"
+		"@m/sable-utils": "*",
+		"@m/sable-controller": "*",
+		"@m/sable": "*"
 	}
 }

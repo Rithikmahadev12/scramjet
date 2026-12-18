@@ -44,9 +44,9 @@
 // come later.
 
 import { BareResponse } from "@m/proxy-transports";
-import { type KFetchRequest, type KHeaders } from "@m/k";
-import { ManagedPlugin } from "@m/k-controller";
-import type { Frame } from "@m/k-controller";
+import { type KFetchRequest, type KHeaders } from "@m/sable";
+import { ManagedPlugin } from "@m/sable-controller";
+import type { Frame } from "@m/sable-controller";
 
 export const CACHE_NAME = "yebese-http-cache-v2";
 

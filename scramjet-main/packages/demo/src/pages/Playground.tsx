@@ -6,8 +6,8 @@ import {
 	KFetchHandler,
 	KHeaders,
 	type KFetchRequest,
-} from "@m/k";
-import type { Frame } from "@m/k-controller";
+} from "@m/sable";
+import type { Frame } from "@m/sable-controller";
 import { cachePlugin, controller } from "..";
 import Monaco from "../components/Monaco";
 

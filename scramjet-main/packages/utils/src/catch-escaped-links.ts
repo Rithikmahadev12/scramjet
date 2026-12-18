@@ -1,6 +1,6 @@
-import { KHeaders } from "@m/k";
-import { ManagedPlugin } from "@m/k-controller";
-import type { Frame } from "@m/k-controller";
+import { KHeaders } from "@m/sable";
+import { ManagedPlugin } from "@m/sable-controller";
+import type { Frame } from "@m/sable-controller";
 
 /**
  * Intercepts top-level navigation requests (triggered by clicking "open in new tab" on a link, or window.open)

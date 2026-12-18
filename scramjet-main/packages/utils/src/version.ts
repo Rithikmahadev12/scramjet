@@ -1,5 +1,5 @@
-import { versionInfo as kVersionInfo } from "@m/k";
-import { versionInfo as controllerVersionInfo } from "@m/k-controller";
+import { versionInfo as kVersionInfo } from "@m/sable";
+import { versionInfo as controllerVersionInfo } from "@m/sable-controller";
 import parse from "semver/functions/parse";
 
 declare const K_EXPECTED_VERSION: string;
@@ -53,19 +53,19 @@ function assertVersionCompatible(
 
 export function assertDependencyVersions() {
 	if (typeof kVersionInfo === "undefined") {
-		console.error("@m/k is not loaded. Load k before k-utils.");
+		console.error("@m/sable is not loaded. Load k before k-utils.");
 	}
 
-	assertVersionCompatible("@m/k", K_EXPECTED_VERSION, kVersionInfo.version);
+	assertVersionCompatible("@m/sable", K_EXPECTED_VERSION, kVersionInfo.version);
 
 	if (typeof controllerVersionInfo === "undefined") {
 		console.error(
-			"@m/k-controller is not loaded. Load the controller before k-utils.",
+			"@m/sable-controller is not loaded. Load the controller before k-utils.",
 		);
 	}
 
 	assertVersionCompatible(
-		"@m/k-controller",
+		"@m/sable-controller",
 		CONTROLLER_EXPECTED_VERSION,
 		controllerVersionInfo.version,
 	);

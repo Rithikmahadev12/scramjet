@@ -18,7 +18,7 @@ import {
 	type KInterface,
 	Plugin,
 	unrewriteUrl,
-} from "@m/k";
+} from "@m/sable";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
 	FrameInitHooks,

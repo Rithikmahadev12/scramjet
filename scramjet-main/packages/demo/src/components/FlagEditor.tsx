@@ -1,6 +1,6 @@
 import { createStore, css, type Component } from "dreamland/core";
-import type { IncumbencyMode, KFlags } from "@m/k";
-import { defaultConfigDev } from "@m/k";
+import type { IncumbencyMode, KFlags } from "@m/sable";
+import { defaultConfigDev } from "@m/sable";
 import { cachePlugin, controller } from "..";
 
 const flagStore = createStore<KFlags>(

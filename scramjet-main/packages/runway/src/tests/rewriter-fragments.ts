@@ -7,7 +7,7 @@ import {
 	splitFragment,
 	unrewriteCss,
 	unrewriteUrl,
-} from "@m/k/bundled";
+} from "@m/sable/bundled";
 import { directTest, type Test } from "../testcommon.ts";
 
 /**

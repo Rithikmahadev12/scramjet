@@ -3,7 +3,7 @@ import { BootstrapOptions } from "./common";
 import type { ProxyTransport } from "@m/proxy-transports";
 import type EpoxyClient from "@m/epoxy-transport";
 import type LibcurlClient from "@m/libcurl-transport";
-import * as ControllerApi from "@m/k-controller";
+import * as ControllerApi from "@m/sable-controller";
 
 export async function init(cfg: BootstrapOptions) {
 	const sw = await registerSw(cfg.swPath);
