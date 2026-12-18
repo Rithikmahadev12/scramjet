@@ -9,16 +9,16 @@ import { glob } from "glob";
 import { existsSync } from "node:fs";
 
 /**
- * Expected distribution files for Sable's bundles.
+ * Expected distribution files for K's bundles.
  * All JS files listed must have corresponding source maps.
  * These aren't globs.
  */
 const EXPECTED_CORE_DIST_FILES = [
-	"packages/core/dist/sable.js",
-	"packages/core/dist/sable.mjs",
-	"packages/core/dist/sable_bundled.js",
-	"packages/core/dist/sable_bundled.mjs",
-	"packages/core/dist/sable.wasm",
+	"packages/core/dist/k.js",
+	"packages/core/dist/k.mjs",
+	"packages/core/dist/k_bundled.js",
+	"packages/core/dist/k_bundled.mjs",
+	"packages/core/dist/k.wasm",
 ];
 
 /**

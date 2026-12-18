@@ -8,7 +8,7 @@ import { incumbenceMatrix, type Realm } from "../incumbence.ts";
  * incumbent: both come out as the realm the API itself belongs to, whatever
  * realm was running when it was reached. So this sheet is exactly "the realm of
  * `win`", and it is worth having precisely because it is boring - it is the
- * shape that sable's one-client-per-realm interceptors already produce, and
+ * shape that k's one-client-per-realm interceptors already produce, and
  * it pins which APIs are supposed to keep producing it. A fix that makes
  * everything answer with the entry realm breaks these and nothing else says so.
  */

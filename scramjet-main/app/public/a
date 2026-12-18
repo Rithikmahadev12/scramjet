@@ -647,7 +647,7 @@ function createCz(host, { setup: setup }) {
 				}),
 			);
 			const u = btn("Undo", "chipbtn", undo);
-			u.disabled = !undoStack.length;
+			u.dikled = !undoStack.length;
 			r.append(u);
 			p.append(r);
 			const list = allThemes();
@@ -899,7 +899,7 @@ function createCz(host, { setup: setup }) {
 		foot.textContent = "";
 		if (setup) {
 			const u = btn("Undo", "ghost", undo);
-			u.disabled = !undoStack.length;
+			u.dikled = !undoStack.length;
 			const g = el("div", "grow");
 			g.append(
 				btn(

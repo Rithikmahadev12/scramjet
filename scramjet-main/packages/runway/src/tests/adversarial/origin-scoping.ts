@@ -1,12 +1,12 @@
 import { basicTest, multiFrameTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // An `about:blank` or `about:srcdoc` document has no origin of its own - it
 // inherits its creator's - while its own URL serializes to the opaque "null"
 // and has no host at all.
 //
-// Everything sable keys per site therefore has two ways to go wrong, and
+// Everything k keys per site therefore has two ways to go wrong, and
 // both are asserted here against plain browser truth, so the bare harness is
 // the oracle:
 //

@@ -1,6 +1,6 @@
 import { viteStaticCopy } from "vite-plugin-static-copy";
-import { sablePath } from "@m/sable/path";
-import { controllerPath } from "@m/sable-controller/path";
+import { kPath } from "@m/k/path";
+import { controllerPath } from "@m/k-controller/path";
 
 export default {
 	plugins: [
@@ -8,8 +8,8 @@ export default {
 			structured: false,
 			targets: [
 				{
-					src: sablePath + "/*",
-					dest: "sable",
+					src: kPath + "/*",
+					dest: "k",
 				},
 				{
 					src: controllerPath + "/*",

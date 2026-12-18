@@ -1,8 +1,8 @@
-import type * as SableController from "@m/sable-controller";
+import type * as KController from "@m/k-controller";
 
 declare global {
-	const $yebese: typeof import("@m/sable");
-	const $yebeseController: typeof SableController;
+	const $yebese: typeof import("@m/k");
+	const $yebeseController: typeof KController;
 }
 
 export {};

@@ -11,11 +11,11 @@ import {
 	LIBCURL_TRANSPORT_PACKAGE_NAME,
 	LIBCURL_TRANSPORT_PINNED_MAJOR_VERSION,
 	REGISTRY_URL,
-	SABLE_CONTROLLER_PACKAGE_NAME,
-	SABLE_CONTROLLER_PINNED_MAJOR_VERSION,
-	SABLE_PACKAGE_NAME,
-	SABLE_UTILS_PACKAGE_NAME,
-	SABLE_UTILS_PINNED_MAJOR_VERSION,
+	K_CONTROLLER_PACKAGE_NAME,
+	K_CONTROLLER_PINNED_MAJOR_VERSION,
+	K_PACKAGE_NAME,
+	K_UTILS_PACKAGE_NAME,
+	K_UTILS_PINNED_MAJOR_VERSION,
 	BootstrapOptions,
 } from "./common";
 
@@ -47,7 +47,7 @@ function routeRequest(
 
 	if (req.url === config.swPath) {
 		res.writeHead(200, { "Content-Type": "application/javascript" });
-		res.end(`importScripts("${config.sableControllerSwPath}");
+		res.end(`importScripts("${config.kControllerSwPath}");
 addEventListener("fetch", (e) => {
 	if ($yebeseController.shouldRoute(e)) {
 		e.respondWith($yebeseController.route(e));
@@ -67,19 +67,17 @@ addEventListener("fetch", (e) => {
 	}
 
 	const pathsToFiles = {
-		[config.sableControllerApiPath]:
+		[config.kControllerApiPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.api.js",
-		[config.sableControllerInjectPath]:
+		[config.kControllerInjectPath]:
 			config.downloadedFilesDir +
 			"controller/package/dist/controller.inject.js",
-		[config.sableControllerSwPath]:
+		[config.kControllerSwPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.sw.js",
-		[config.sableBundlePath]:
-			config.downloadedFilesDir + "sable/package/dist/sable.js",
-		[config.sableWasmPath]:
-			config.downloadedFilesDir + "sable/package/dist/sable.wasm",
-		[config.sableUtilsBundlePath]:
-			config.downloadedFilesDir + "sable-utils/package/dist/sable-utils.js",
+		[config.kBundlePath]: config.downloadedFilesDir + "k/package/dist/k.js",
+		[config.kWasmPath]: config.downloadedFilesDir + "k/package/dist/k.wasm",
+		[config.kUtilsBundlePath]:
+			config.downloadedFilesDir + "k-utils/package/dist/k-utils.js",
 
 		[config.libcurlClientPath]:
 			config.downloadedFilesDir + "libcurl-transport/package/dist/index.js",
@@ -159,16 +157,14 @@ async function getDownloadedPackageVersion(
 	}
 }
 
-async function updateSable(controllerMeta: any) {
-	const sableVersion = controllerMeta.devDependencies["@m/sable"];
+async function updateK(controllerMeta: any) {
+	const kVersion = controllerMeta.devDependencies["@m/k"];
 
-	console.log(`Fetching sable version: ${sableVersion}`);
-	const sableRes = await fetch(
-		`${REGISTRY_URL}${SABLE_PACKAGE_NAME}/${sableVersion}`,
-	);
-	const sableMeta = await sableRes.json();
+	console.log(`Fetching k version: ${kVersion}`);
+	const kRes = await fetch(`${REGISTRY_URL}${K_PACKAGE_NAME}/${kVersion}`);
+	const kMeta = await kRes.json();
 
-	await unpack(sableMeta.dist.tarball, "sable");
+	await unpack(kMeta.dist.tarball, "k");
 	await unpack(controllerMeta.dist.tarball, "controller");
 }
 
@@ -230,7 +226,7 @@ export async function bootstrap(
 		await getDownloadedPackageVersion("controller");
 	if (downloadedControllerVersion) {
 		console.log(
-			`Found downloaded Sable Controller version: ${downloadedControllerVersion}`,
+			`Found downloaded K Controller version: ${downloadedControllerVersion}`,
 		);
 	}
 
@@ -253,34 +249,31 @@ export async function bootstrap(
 	}
 
 	const controllerMeta = await findLatestVersionOfPackage(
-		SABLE_CONTROLLER_PACKAGE_NAME,
-		SABLE_CONTROLLER_PINNED_MAJOR_VERSION,
+		K_CONTROLLER_PACKAGE_NAME,
+		K_CONTROLLER_PINNED_MAJOR_VERSION,
 	);
 
 	if (downloadedControllerVersion === controllerMeta.version) {
 		console.log(
-			`Sable Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`,
+			`K Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`,
 		);
 	} else {
-		await updateSable(controllerMeta);
-		console.log(
-			`Downloaded Sable Controller version: ${controllerMeta.version}`,
-		);
+		await updateK(controllerMeta);
+		console.log(`Downloaded K Controller version: ${controllerMeta.version}`);
 	}
 
-	const downloadedUtilsVersion =
-		await getDownloadedPackageVersion("sable-utils");
+	const downloadedUtilsVersion = await getDownloadedPackageVersion("k-utils");
 	const utilsMeta = await findLatestVersionOfPackage(
-		SABLE_UTILS_PACKAGE_NAME,
-		SABLE_UTILS_PINNED_MAJOR_VERSION,
+		K_UTILS_PACKAGE_NAME,
+		K_UTILS_PINNED_MAJOR_VERSION,
 	);
 	if (downloadedUtilsVersion === utilsMeta.version) {
 		console.log(
-			`Sable Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`,
+			`K Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`,
 		);
 	} else {
-		await unpack(utilsMeta.dist.tarball, "sable-utils");
-		console.log(`Downloaded Sable Utils version: ${utilsMeta.version}`);
+		await unpack(utilsMeta.dist.tarball, "k-utils");
+		console.log(`Downloaded K Utils version: ${utilsMeta.version}`);
 	}
 
 	return {

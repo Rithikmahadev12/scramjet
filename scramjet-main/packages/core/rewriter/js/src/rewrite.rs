@@ -78,7 +78,7 @@ pub(crate) enum RewriteType<'alloc: 'data, 'data> {
 	/// `cfg.wrapprop({})`
 	WrapProperty,
 
-	// dead code only if debug is disabled
+	// dead code only if debug is dikled
 	#[allow(dead_code)]
 	/// `$scramerr(name)`
 	ScramErr {

@@ -3,7 +3,7 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv5-misc-cache-in-about-blank-frame",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			const f = document.createElement("iframe"); document.body.appendChild(f);
 			const w = f.contentWindow;
@@ -16,7 +16,7 @@ export default [
 	}),
 	basicTest({
 		name: "rv5-misc-worker-subclass",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			class MyWorker extends Worker { hello() { return "hi"; } }
 			const u = URL.createObjectURL(new Blob(["onmessage = () => postMessage(1)"], { type: "text/javascript" }));
@@ -28,7 +28,7 @@ export default [
 	}),
 	basicTest({
 		name: "rv5-misc-broadcastchannel-subclass",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			class MyBC extends BroadcastChannel { tag() { return "t"; } }
 			const b = new MyBC("x");
@@ -38,7 +38,7 @@ export default [
 	}),
 	basicTest({
 		name: "rv5-misc-worker-options-variants",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			const u = URL.createObjectURL(new Blob(["onmessage = () => postMessage(self.name)"], { type: "text/javascript" }));
 			for (const opt of [undefined, null, {}, { type: "classic" }, { credentials: "omit" }]) {
@@ -51,7 +51,7 @@ export default [
 	}),
 	basicTest({
 		name: "rv5-misc-storage-perf",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			localStorage.clear();
 			for (let i = 0; i < 1500; i++) localStorage.setItem("perf" + i, "v" + i);
@@ -68,7 +68,7 @@ export default [
 	}),
 	basicTest({
 		name: "rv5-misc-storage-in-srcdoc-and-blank-events",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			localStorage.setItem("sd", "1");
 			const f = document.createElement("iframe"); f.srcdoc = "<p>x</p>";
@@ -95,7 +95,7 @@ export default [
 	}),
 	basicTest({
 		name: "rv5-misc-synthetic-storage-event",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			let got = null;
 			addEventListener("storage", (e) => { got = e; });

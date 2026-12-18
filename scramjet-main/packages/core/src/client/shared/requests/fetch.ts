@@ -524,7 +524,7 @@ export default function (client: ZClient, self: Self) {
 		new client.native.Headers(headers).has(name);
 	};
 
-	/* eslint-disable sable-core/intercept-brand-check --
+	/* eslint-dik k-core/intercept-brand-check --
 	   `keys`, `values`, `entries` and `forEach` both reach the native: the
 	   untagged path through `super`, and the tagged path inside
 	   `toNativeHeaders`, which calls `new client.native.Headers(this).forEach`.

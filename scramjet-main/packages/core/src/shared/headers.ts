@@ -148,7 +148,7 @@ const CHROME_NAVIGATION_ORDER = [
 	"priority",
 ];
 
-export class SableHeaders {
+export class KHeaders {
 	headers = {};
 
 	set(key: string, v: string) {
@@ -235,8 +235,8 @@ export class SableHeaders {
 		return native;
 	}
 
-	static fromRawHeaders(raw: RawHeaders): SableHeaders {
-		const h = new SableHeaders();
+	static fromRawHeaders(raw: RawHeaders): KHeaders {
+		const h = new KHeaders();
 		for (const [k, v] of raw) {
 			// two Content-Security-Policy fields are two policies, and two
 			// Accept-CH fields one list: each is read from the joined value.
@@ -257,8 +257,8 @@ export class SableHeaders {
 		return h;
 	}
 
-	static fromNativeHeaders(native: Headers): SableHeaders {
-		const h = new SableHeaders();
+	static fromNativeHeaders(native: Headers): KHeaders {
+		const h = new KHeaders();
 		for (const [k, v] of native.entries()) {
 			h.set(k, v);
 		}
@@ -266,8 +266,8 @@ export class SableHeaders {
 		return h;
 	}
 
-	clone(): SableHeaders {
-		const newh = new SableHeaders();
+	clone(): KHeaders {
+		const newh = new KHeaders();
 		for (const k in this.headers) {
 			newh.set(k, this.headers[k]);
 		}

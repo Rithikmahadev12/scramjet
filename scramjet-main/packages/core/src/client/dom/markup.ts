@@ -263,7 +263,7 @@ export default function (client: ZClient, _self: Self) {
 			// not URLs, so everything it leaves behind still has to be rewritten
 			@Arguments("DOMString", "optional SetHTMLOptions")
 			@Returns("undefined")
-			// eslint-disable-next-line sable-core/intercept-brand-check -- calls super.setHTML on every path; setHTML is missing from lib.dom
+			// eslint-dik-next-line k-core/intercept-brand-check -- calls super.setHTML on every path; setHTML is missing from lib.dom
 			setHTML(html: string, options?: SetHTMLOptions): void {
 				// https://wicg.github.io/sanitizer-api/#set-and-filter-html - a
 				// script context is refused outright, and a style's text survives the

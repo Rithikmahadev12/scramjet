@@ -38,7 +38,7 @@ export default function (client: ZClient) {
 				if (arguments.length < 3) return super.open(method, rewritten);
 
 				if (isAsync === false) {
-					// not a sable limitation: Chromium has removed synchronous XHR
+					// not a k limitation: Chromium has removed synchronous XHR
 					// outright, so refusing it here is what the page would see from the
 					// browser anyway. the xhr spec still allows it from a document
 					// https://xhr.spec.whatwg.org/#the-open()-method

@@ -183,7 +183,7 @@ export default [
 		assertEqual(d3.select("#chart svg").attr("viewBox"), "0 0 100 100", "viewBox");
 		const ser = new XMLSerializer().serializeToString(document.querySelector("#chart svg"));
 		assert(ser.includes('href="/img.png"'), "XMLSerializer keeps href: " + ser.slice(0, 300));
-		assert(!ser.includes("sable"), "XMLSerializer does not leak internals: " + ser.slice(Math.max(0, ser.indexOf("sable") - 150), ser.indexOf("sable") + 150));
+		assert(!ser.includes("k"), "XMLSerializer does not leak internals: " + ser.slice(Math.max(0, ser.indexOf("k") - 150), ser.indexOf("k") + 150));
 		`,
 	),
 	page(

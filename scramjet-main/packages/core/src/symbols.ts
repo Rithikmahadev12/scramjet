@@ -5,11 +5,11 @@
 
 import { Symbol_for } from "@/shared/snapshot";
 
-export const SABLECLIENTNAME = "sable client global";
-export const SABLECLIENT = Symbol_for(SABLECLIENTNAME);
+export const KLIENTNAAM = "k client global";
+export const KLIENT = Symbol_for(KLIENTNAAM);
 
 /**
- * Marks an error whose `stack` sable is reading for itself. The formatter
+ * Marks an error whose `stack` k is reading for itself. The formatter
  * `shared/error.ts` installs hands raw CallSites back for one of these instead
  * of the sanitised string a page gets, which is the only way to reach them
  * once that formatter is in place - it refuses a page's attempt to replace it,
@@ -18,4 +18,4 @@ export const SABLECLIENT = Symbol_for(SABLECLIENTNAME);
  * `Symbol_for` rather than a module-private symbol: the reader and the
  * formatter can end up in different bundles across realms.
  */
-export const RAWFRAMES = Symbol_for("sable raw frames");
+export const RAWFRAMES = Symbol_for("k raw frames");

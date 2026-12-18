@@ -138,8 +138,8 @@ export default [
 		},
 	}),
 	serverTest({
-		// one server serves both harnesses, so these count sable's requests alone
-		sableOnly: true,
+		// one server serves both harnesses, so these count k's requests alone
+		kOnly: true,
 		name: "linkheader-imagesrcset-preload-is-relayed",
 		start: async (server, port, { pass, fail }) => {
 			server.on("request", (req, res) => {
@@ -168,7 +168,7 @@ export default [
 		},
 	}),
 	serverTest({
-		sableOnly: true,
+		kOnly: true,
 		name: "linkheader-modulepreload-fetched-once",
 		start: async (server, port, { pass, fail }) => {
 			let hits = 0;

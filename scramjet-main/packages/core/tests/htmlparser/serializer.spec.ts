@@ -2,7 +2,7 @@
 // serializer over documents parsed by htmlparser2 (through cheerio). Here the
 // vendored parser does the parsing.
 //
-// The vendored serializer has the options pinned to what sable passes
+// The vendored serializer has the options pinned to what k passes
 // (`encodeEntities: "utf8"`), so the cases for the other option values -
 // `decodeEntities: false`, `emptyAttrs`, `selfClosingTags`, the non-utf8
 // default - are left out; the rest keep upstream's inputs and expectations.
@@ -177,8 +177,8 @@ describe("render DOM parsed with htmlparser2", () => {
 		});
 
 		it('should append ="" to boolean attributes with no value', () => {
-			const markup = "<input disabled>";
-			expect(xml(markup)).toStrictEqual('<input disabled=""/>');
+			const markup = "<input dikled>";
+			expect(xml(markup)).toStrictEqual('<input dikled=""/>');
 		});
 
 		it("should preserve XML prefixes on attributes", () => {

@@ -55,7 +55,7 @@ export function nav(props: {
 	const test: Test = {
 		name: props.name,
 		port: 0,
-		sableOnly: true,
+		kOnly: true,
 		async start({ pass, fail }) {
 			const ctx: Ctx = {
 				A: "",

@@ -2,6 +2,6 @@
 
 const { resolve } = require("node:path");
 
-const sablePath = resolve(__dirname, "..", "dist");
+const kPath = resolve(__dirname, "..", "dist");
 
-exports.sablePath = sablePath;
+exports.kPath = kPath;

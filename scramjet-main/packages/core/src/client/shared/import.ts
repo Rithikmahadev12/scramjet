@@ -18,7 +18,7 @@ export default function (client: ZClient, self: Self) {
 	 *
 	 * Resolved here rather than left to the browser, because the browser
 	 * resolves an `import()` against the *calling script's* URL - and every
-	 * dynamic import is called from `boundimport`, a function of sable's own,
+	 * dynamic import is called from `boundimport`, a function of k's own,
 	 * whose URL no scope the page wrote will ever match.
 	 *
 	 * Null in a worker, which has no import maps, and in a document with none.

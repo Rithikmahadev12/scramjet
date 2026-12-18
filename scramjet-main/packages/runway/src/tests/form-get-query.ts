@@ -4,8 +4,8 @@ import { serverTest } from "../testcommon.ts";
 // boxes with one name are two pairs, and the action's own query is replaced
 export default [
 	serverTest({
-		// one server serves both harnesses; this checks what sable sends
-		sableOnly: true,
+		// one server serves both harnesses; this checks what k sends
+		kOnly: true,
 		name: "form-get-repeated-names-and-action-query",
 		start: async (server, _port, { pass, fail }) => {
 			server.on("request", (req, res) => {

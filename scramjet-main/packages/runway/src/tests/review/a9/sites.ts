@@ -72,7 +72,7 @@ const SITES: Site[] = [
 		url: "https://www.google.com/",
 		sel: "textarea[name=q]",
 		steps: (f, p, r) =>
-			search(f, "textarea[name=q]", "sable web relay", "#search", r),
+			search(f, "textarea[name=q]", "k web relay", "#search", r),
 	},
 	{
 		name: "youtube-home",
@@ -105,12 +105,12 @@ const SITES: Site[] = [
 	},
 	{
 		name: "github-repo",
-		url: "https://github.com/m/sable",
+		url: "https://github.com/m/k",
 		sel: "article.markdown-body",
 	},
 	{
 		name: "github-file",
-		url: "https://github.com/m/sable/blob/main/package.json",
+		url: "https://github.com/m/k/blob/main/package.json",
 		sel: "#read-only-cursor-text-area, [data-testid=code-cell], .react-code-lines",
 	},
 	{
@@ -171,7 +171,7 @@ const SITES: Site[] = [
 			search(
 				f,
 				"#searchbox_input, input[name=q]",
-				"sable relay",
+				"k relay",
 				"[data-testid=result], article",
 				r,
 			),
@@ -180,8 +180,7 @@ const SITES: Site[] = [
 		name: "bing",
 		url: "https://www.bing.com/",
 		sel: "#sb_form_q",
-		steps: (f, p, r) =>
-			search(f, "#sb_form_q", "sable relay", "#b_results li", r),
+		steps: (f, p, r) => search(f, "#sb_form_q", "k relay", "#b_results li", r),
 	},
 	{
 		name: "instagram",
@@ -400,7 +399,7 @@ async function runOnce(
 			build: BUILD,
 			pageErrors: [],
 			consoleErrors: [],
-			sableConsole: [],
+			kConsole: [],
 			failedRequests: [],
 			badResponses: [],
 		};
@@ -421,7 +420,7 @@ async function runOnce(
 				loc: loc ? `${trunc(loc.url, 200)}:${loc.lineNumber}` : undefined,
 			};
 			if (m.type() === "error") rec.consoleErrors.push(entry);
-			if (/sable|\$sj|\[sj|__sj/i.test(text)) rec.sableConsole.push(entry);
+			if (/k|\$sj|\[sj|__sj/i.test(text)) rec.kConsole.push(entry);
 		};
 		const onReq = () => {
 			inflight++;

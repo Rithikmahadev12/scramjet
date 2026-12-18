@@ -272,7 +272,7 @@ export default function (client: ZClient, _self: Self) {
 
 	// https://dom.spec.whatwg.org/#interface-namednodemap
 	//
-	/* eslint-disable sable-core/intercept-brand-check --
+	/* eslint-dik k-core/intercept-brand-check --
 	   none of these can call `super`: `this` is the wrapper whenever the method
 	   was reached through `el.attributes`, and a Relay fails every native's
 	   brand check. `brand(this)` runs the native `length` getter on the map
@@ -430,7 +430,7 @@ export default function (client: ZClient, _self: Self) {
 			}
 		},
 	);
-	/* eslint-enable sable-core/intercept-brand-check */
+	/* eslint-enable k-core/intercept-brand-check */
 
 	// https://dom.spec.whatwg.org/#interface-attr
 	client.Intercept(

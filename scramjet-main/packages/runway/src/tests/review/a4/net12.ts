@@ -1,7 +1,7 @@
 import { serverTest } from "../../../testcommon.ts";
 import { WebSocketServer } from "ws";
 import { api, common } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 export default [
 	serverTest({
 		name: "rv4-l-zonejs",

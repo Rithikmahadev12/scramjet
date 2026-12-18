@@ -15,14 +15,14 @@ import type {
 } from "./types";
 import {
 	CookieJar,
-	SABLECLIENT,
+	KLIENT,
 	ZClient,
 	setWasm,
 	Tap,
 	type CookieSyncOptions,
-	type SableConfig,
-	type SableContext,
-} from "@m/sable";
+	type KConfig,
+	type KContext,
+} from "@m/k";
 
 const MessagePort_postMessage = MessagePort.prototype.postMessage;
 const postMessage = (
@@ -166,12 +166,12 @@ const sw = navigator.serviceWorker?.controller;
 
 type Init = {
 	config: Config;
-	sjconfig: SableConfig;
+	sjconfig: KConfig;
 	prefix: URL;
 	cookies: string;
 	yieldGetInjectScripts: (
 		config: Config,
-		sjconfig: SableConfig,
+		sjconfig: KConfig,
 		prefix: URL,
 		cookieJar: CookieJar,
 		codecEncode: (input: string) => string,
@@ -185,8 +185,8 @@ type Init = {
 };
 
 export function load(init: Init) {
-	if (SABLECLIENT in globalThis) {
-		((globalThis as any)[SABLECLIENT] as ZClient).syncDocumentInit({
+	if (KLIENT in globalThis) {
+		((globalThis as any)[KLIENT] as ZClient).syncDocumentInit({
 			initHeaders: init.initHeaders,
 			referrer: init.referrer,
 			cookies: init.cookies,
@@ -280,10 +280,10 @@ class ExecutionContextWrapper {
 			this.handleServiceWorkerCookieMessage,
 		);
 
-		this.injectSable();
+		this.injectK();
 	}
 
-	injectSable() {
+	injectK() {
 		const frame = this.global.frameElement as HTMLIFrameElement | null;
 		let controllerFrame = frame?.[CONTROLLERFRAME];
 		let isTopLevel = true;
@@ -291,7 +291,7 @@ class ExecutionContextWrapper {
 			isTopLevel = false;
 			let currentwin = this.global.window;
 			while (currentwin.parent !== currentwin) {
-				const currentclient = currentwin[SABLECLIENT];
+				const currentclient = currentwin[KLIENT];
 				if (!currentclient) {
 					currentwin = currentwin.parent.window;
 					continue;
@@ -305,7 +305,7 @@ class ExecutionContextWrapper {
 				currentwin = currentwin.parent.window;
 			}
 		}
-		const context: SableContext = {
+		const context: KContext = {
 			config: this.init.sjconfig,
 			prefix: this.init.prefix,
 			cookieJar: this.cookieJar,

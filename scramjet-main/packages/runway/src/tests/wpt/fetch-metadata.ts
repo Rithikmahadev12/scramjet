@@ -794,7 +794,7 @@ function metadataPageTest(entryPath: string): Test {
 		// port to keep same-origin classifications consistent.
 		useExplicitTargetPort: true,
 		path: basePath,
-		sableOnly: true,
+		kOnly: true,
 		reloadHarness: true,
 		timeoutMs: 15000,
 		async start({ pass, fail }) {

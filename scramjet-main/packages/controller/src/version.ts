@@ -1,7 +1,7 @@
-import { versionInfo as sableVersionInfo } from "@m/sable";
+import { versionInfo as kVersionInfo } from "@m/k";
 import parse from "semver/functions/parse";
 
-declare const SABLE_EXPECTED_VERSION: string;
+declare const K_EXPECTED_VERSION: string;
 declare const VERSION: string;
 declare const COMMITHASH: string;
 declare const BUILDDATE: string;
@@ -49,16 +49,10 @@ function assertVersionCompatible(
 	}
 }
 
-export function assertRuntimeSableVersion() {
-	if (typeof sableVersionInfo === "undefined") {
-		throw new Error(
-			"@m/sable is not loaded. Load sable before the controller.",
-		);
+export function assertRuntimeKVersion() {
+	if (typeof kVersionInfo === "undefined") {
+		throw new Error("@m/k is not loaded. Load k before the controller.");
 	}
 
-	assertVersionCompatible(
-		"@m/sable",
-		SABLE_EXPECTED_VERSION,
-		sableVersionInfo.version,
-	);
+	assertVersionCompatible("@m/k", K_EXPECTED_VERSION, kVersionInfo.version);
 }

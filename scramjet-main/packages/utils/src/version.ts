@@ -1,8 +1,8 @@
-import { versionInfo as sableVersionInfo } from "@m/sable";
-import { versionInfo as controllerVersionInfo } from "@m/sable-controller";
+import { versionInfo as kVersionInfo } from "@m/k";
+import { versionInfo as controllerVersionInfo } from "@m/k-controller";
 import parse from "semver/functions/parse";
 
-declare const SABLE_EXPECTED_VERSION: string;
+declare const K_EXPECTED_VERSION: string;
 declare const CONTROLLER_EXPECTED_VERSION: string;
 declare const VERSION: string;
 declare const COMMITHASH: string;
@@ -52,24 +52,20 @@ function assertVersionCompatible(
 }
 
 export function assertDependencyVersions() {
-	if (typeof sableVersionInfo === "undefined") {
-		console.error("@m/sable is not loaded. Load sable before sable-utils.");
+	if (typeof kVersionInfo === "undefined") {
+		console.error("@m/k is not loaded. Load k before k-utils.");
 	}
 
-	assertVersionCompatible(
-		"@m/sable",
-		SABLE_EXPECTED_VERSION,
-		sableVersionInfo.version,
-	);
+	assertVersionCompatible("@m/k", K_EXPECTED_VERSION, kVersionInfo.version);
 
 	if (typeof controllerVersionInfo === "undefined") {
 		console.error(
-			"@m/sable-controller is not loaded. Load the controller before sable-utils.",
+			"@m/k-controller is not loaded. Load the controller before k-utils.",
 		);
 	}
 
 	assertVersionCompatible(
-		"@m/sable-controller",
+		"@m/k-controller",
 		CONTROLLER_EXPECTED_VERSION,
 		controllerVersionInfo.version,
 	);

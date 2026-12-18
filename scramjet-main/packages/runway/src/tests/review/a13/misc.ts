@@ -149,7 +149,7 @@ runTest(async () => {
 	e.setAttribute("SABLE-ATTRX", "z");
 	assertConsistent("set-prefix-lookalike", [T(() => e.getAttribute("yebese-attribute")), T(() => e.getAttribute("yebese-attrx")), T(() => e.getAttributeNames().join()), T(() => e.outerHTML)].join(" | "));
 	const f = document.createElement("div");
-	f.dataset.sableAttrFoo = "1";
+	f.dataset.kAttrFoo = "1";
 	assertConsistent("dataset", [T(() => f.getAttributeNames().join()), T(() => f.outerHTML)].join(" | "));
 }, true);
 </script></body>`,

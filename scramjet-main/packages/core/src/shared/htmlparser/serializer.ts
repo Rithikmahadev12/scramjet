@@ -3,7 +3,7 @@
  * `foreign-names.ts`) and the three escapers it uses from `entities`'
  * `src/escape.ts`.
  *
- * The options are pinned to what sable always passed -
+ * The options are pinned to what k always passed -
  * `{ encodeEntities: "utf8", decodeEntities: false }` - which leaves
  * `xmlMode` as the only switch:
  *

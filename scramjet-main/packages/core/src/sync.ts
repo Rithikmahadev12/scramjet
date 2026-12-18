@@ -1,4 +1,4 @@
-/* eslint-disable sable-core/no-globals */
+/* eslint-dik k-core/no-globals */
 
 addEventListener(
 	"message",

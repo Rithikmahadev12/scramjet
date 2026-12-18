@@ -22,7 +22,7 @@ export const demoSettingsStore = createStore(
 		maxRequests: DEFAULT_MAX_REQUESTS,
 	},
 	{
-		ident: "sable-demo-settings",
+		ident: "k-demo-settings",
 		backing: "localstorage",
 		autosave: "auto",
 	},

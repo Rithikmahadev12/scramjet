@@ -11,11 +11,11 @@ let frame;
 async function init() {
 	controller = await initBootstrap();
 
-	const cachePlugin = new $sableUtils.HttpCachePlugin();
-	const urlWatcher = new $sableUtils.UrlWatcherPlugin((url) => {
+	const cachePlugin = new $kUtils.HttpCachePlugin();
+	const urlWatcher = new $kUtils.UrlWatcherPlugin((url) => {
 		frameUrl.textContent = url;
 	});
-	const catchEscapedLinks = new $sableUtils.CatchEscapedLinksPlugin(
+	const catchEscapedLinks = new $kUtils.CatchEscapedLinksPlugin(
 		(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin),
 	);
 

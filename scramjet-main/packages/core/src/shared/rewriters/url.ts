@@ -1,4 +1,4 @@
-import { SableContext } from "@/shared";
+import { KContext } from "@/shared";
 import { rewriteJs } from "@rewriters/js";
 import { QP } from "@/fetch/parse";
 
@@ -159,17 +159,13 @@ function blobTail(blob: _URL): string {
 	return String_substring(blob.href, blob.origin.length);
 }
 
-export function rewriteBlob(url: string, context: SableContext, meta: URLMeta) {
+export function rewriteBlob(url: string, context: KContext, meta: URLMeta) {
 	const blob = new _URL(url.substring("blob:".length));
 
 	return "blob:" + meta.origin.origin + blobTail(blob);
 }
 
-export function unrewriteBlob(
-	url: string,
-	context: SableContext,
-	_meta: URLMeta,
-) {
+export function unrewriteBlob(url: string, context: KContext, _meta: URLMeta) {
 	const blob = new _URL(url.substring("blob:".length));
 
 	return "blob:" + context.prefix.origin + blobTail(blob);
@@ -226,7 +222,7 @@ function dataToBlob(url: string) {
 
 export function rewriteUrl(
 	url: string | URL,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 	options?: RewriteUrlOptions,
 ) {
@@ -351,7 +347,7 @@ export function rewriteUrl(
  */
 export function rewriteHistoryUrl(
 	url: URL,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ): string {
 	const [withoutFragment, fragment] = splitFragment(url.href);
@@ -399,7 +395,7 @@ export function canHaveItsURLRewritten(document: URL, target: URL): boolean {
 	return splitFragment(target.href)[0] === splitFragment(document.href)[0];
 }
 
-export function unrewriteUrl(url: string | URL, context: SableContext) {
+export function unrewriteUrl(url: string | URL, context: KContext) {
 	url = String(url);
 	if (String_startsWith(url, "javascript:")) {
 		//TODO

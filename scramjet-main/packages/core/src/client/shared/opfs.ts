@@ -33,7 +33,7 @@ export default function (client: ZClient) {
 	client.Intercept(
 		class extends FileSystemHandle {
 			@Type("USVString")
-			// eslint-disable-next-line sable-core/intercept-brand-check -- membership is itself the brand check: impossible to forge
+			// eslint-dik-next-line k-core/intercept-brand-check -- membership is itself the brand check: impossible to forge
 			get name(): string {
 				// the scoped directory stands in for the origin's root, and a root's
 				// name is the empty string.

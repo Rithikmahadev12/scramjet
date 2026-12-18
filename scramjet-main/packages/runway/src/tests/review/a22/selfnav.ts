@@ -1,5 +1,5 @@
 import { nav, page, find, expect, chk } from "../a4/navlib.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 // A navigation to the document's own URL is converted to a replace natively,
 // so history.length stays the same (and forward entries survive).

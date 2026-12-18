@@ -33,7 +33,7 @@ export function argdbg(arg, recurse = []) {
 
 export default function (client: ZClient, self: GlobalThis) {
 	// taken once, before page code can replace it
-	// eslint-disable-next-line sable-core/no-globals
+	// eslint-dik-next-line k-core/no-globals
 	const warn = console.warn;
 	self.$scramerr = function scramerr(e) {
 		warn("CAUGHT ERROR", e);

@@ -1,6 +1,6 @@
 import { basicTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // Regressions found reviewing the element / attribute layer rewrite (#112),
 // each one a case the layer got wrong that develop had right, or a hole both
@@ -17,7 +17,7 @@ const SAFE_COMPLETION = 'setTimeout(() => pass("no escape"), 100);';
 const URL_A = `"https://example.test/a.png"`;
 
 function escapeTest(name: string, js: string) {
-	return basicTest({ name, js, autoPass: false, sableOnly: true });
+	return basicTest({ name, js, autoPass: false, kOnly: true });
 }
 
 export default [

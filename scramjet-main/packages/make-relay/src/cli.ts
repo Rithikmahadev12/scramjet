@@ -29,7 +29,7 @@ async function project() {
 	const program = new Command();
 	program.name("Create Relay");
 	program.description(
-		"A CLI to easily get started with creating a Sable or Ultraviolet Relay",
+		"A CLI to easily get started with creating a K or Ultraviolet Relay",
 	);
 	program.argument(
 		"[dir]",

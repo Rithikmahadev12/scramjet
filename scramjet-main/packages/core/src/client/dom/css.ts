@@ -499,7 +499,7 @@ export default function (client: ZClient, self: Self) {
 		client.Intercept(
 			class extends CSSMarginRule {
 				@Type("CSSMarginDescriptors")
-				// eslint-disable-next-line sable-core/intercept-brand-check -- reads super.style on every path; CSSMarginRule is missing from lib.dom
+				// eslint-dik-next-line k-core/intercept-brand-check -- reads super.style on every path; CSSMarginRule is missing from lib.dom
 				get style(): CSSStyleDeclaration {
 					return inlineStyle("CSSMarginDescriptors", super.style);
 				}
@@ -540,7 +540,7 @@ export default function (client: ZClient, self: Self) {
 		client.Intercept(
 			class extends CSSPositionTryRule {
 				@Type("CSSPositionTryDescriptors")
-				// eslint-disable-next-line sable-core/intercept-brand-check -- reads super.style on every path; CSSPositionTryRule is missing from lib.dom
+				// eslint-dik-next-line k-core/intercept-brand-check -- reads super.style on every path; CSSPositionTryRule is missing from lib.dom
 				get style(): CSSStyleDeclaration {
 					return inlineStyle("CSSPositionTryDescriptors", super.style);
 				}

@@ -118,8 +118,8 @@ export default function (client: ZClient, self: Self) {
 	 * The document base URL of `node`'s document, as the site's.
 	 *
 	 * The browser has already resolved the whole chain, so `baseURI` answers
-	 * this for free in the two cases that are not sable's business: a
-	 * `base` element with an absolute href, which sable leaves alone and
+	 * this for free in the two cases that are not k's business: a
+	 * `base` element with an absolute href, which k leaves alone and
 	 * which is therefore already the site's, and anything off the relay's
 	 * origin altogether. And when the native base *is* the document's own URL,
 	 * no base element is in effect and un-rewriting it is the whole answer -
@@ -1539,7 +1539,7 @@ export default function (client: ZClient, self: Self) {
 				// [SameObject], so one recording answers for every later read.
 				// the element is only ever stored, never read through, which is
 				// what the rule below is there to stop
-				// eslint-disable-next-line sable-core/no-poisoned-ctx-value
+				// eslint-dik-next-line k-core/no-poisoned-ctx-value
 				if (animated) client.box.svgHrefs.set(animated, ctx.this);
 
 				return animated;

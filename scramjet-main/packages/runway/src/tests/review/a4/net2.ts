@@ -2,7 +2,7 @@ import { serverTest } from "../../../testcommon.ts";
 import { WebSocketServer } from "ws";
 import { t } from "./net.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 function wsEcho(server: any) {
 	const wss = new WebSocketServer({

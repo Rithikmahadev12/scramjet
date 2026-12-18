@@ -1,6 +1,6 @@
 import { nav, page, find, req, expect, chk } from "./navlib.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const click = (id = "l") =>
 	`<script>setTimeout(() => document.getElementById(${JSON.stringify(id)}).click(), 50);</script>`;

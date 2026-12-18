@@ -1,6 +1,6 @@
 import { basicTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // Differential cover for every member the element layer intercepts
 // (`client/dom/{element,attr,node,reflect,markup,frames,fragments,css}.ts`),
@@ -9,7 +9,7 @@ import { basicTest } from "../../testcommon.ts";
 // Every value is compared against an unrelayed browser, so nothing here states
 // an expectation of its own: the bare harness is the oracle. What is
 // snapshotted is everything a page can observe about a member without knowing
-// what sable is:
+// what k is:
 //
 //   - its shape: which prototype owns it and where in that prototype's key
 //     order, its descriptor flags, and the name / length / source text /

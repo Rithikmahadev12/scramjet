@@ -60,13 +60,13 @@ jobs:
             create-relay-app-v*)
               PKG=create-relay-app; DIR=packages/create-relay-app; ARTIFACT=create-relay-app-package; TGZ_PREFIX=create-relay-app-; VERSION_PART="${GITHUB_REF_NAME#create-relay-app-v}" ;;
             controller-v*)
-              PKG=controller; DIR=packages/controller; ARTIFACT=sable-controller-package; TGZ_PREFIX=m-sable-controller-; VERSION_PART="${GITHUB_REF_NAME#controller-v}" ;;
+              PKG=controller; DIR=packages/controller; ARTIFACT=k-controller-package; TGZ_PREFIX=m-k-controller-; VERSION_PART="${GITHUB_REF_NAME#controller-v}" ;;
             utils-v*)
-              PKG=utils; DIR=packages/utils; ARTIFACT=sable-utils-package; TGZ_PREFIX=m-sable-utils-; VERSION_PART="${GITHUB_REF_NAME#utils-v}" ;;
+              PKG=utils; DIR=packages/utils; ARTIFACT=k-utils-package; TGZ_PREFIX=m-k-utils-; VERSION_PART="${GITHUB_REF_NAME#utils-v}" ;;
             bootstrap-v*)
               PKG=bootstrap; DIR=packages/bootstrap; ARTIFACT=relay-bootstrap-package; TGZ_PREFIX=m-relay-bootstrap-; VERSION_PART="${GITHUB_REF_NAME#bootstrap-v}" ;;
             v*)
-              PKG=core; DIR=packages/core; ARTIFACT=sable-package; TGZ_PREFIX=m-sable-; VERSION_PART="${GITHUB_REF_NAME#v}" ;;
+              PKG=core; DIR=packages/core; ARTIFACT=k-package; TGZ_PREFIX=m-k-; VERSION_PART="${GITHUB_REF_NAME#v}" ;;
             *)
               echo "Unrecognized tag '$GITHUB_REF_NAME'; expected v<version>, controller-v<version>, utils-v<version>, bootstrap-v<version> or create-relay-app-v<version>" >&2
               exit 1 ;;
@@ -92,7 +92,7 @@ jobs:
           echo "release_name=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build Sable
+    name: Build K
     runs-on: ubuntu-latest
 
     steps:
@@ -121,41 +121,41 @@ jobs:
       - name: Build and pack every package (release rewriter, core, controller, utils, bootstrap, create-relay-app)
         run: ./cv npm --yes
 
-      - name: Upload Artifact (sable/core)
+      - name: Upload Artifact (k/core)
         uses: actions/upload-artifact@v4
         with:
-          name: sable
+          name: k
           path: packages/core/dist/*
 
-      - name: Upload Artifact (sable/core) (packaged)
+      - name: Upload Artifact (k/core) (packaged)
         uses: actions/upload-artifact@v4
         with:
-          name: sable-package
-          path: packages/core/m-sable-*.tgz
+          name: k-package
+          path: packages/core/m-k-*.tgz
 
-      - name: Upload Artifact (sable/controller)
+      - name: Upload Artifact (k/controller)
         uses: actions/upload-artifact@v4
         with:
-          name: sable-controller
+          name: k-controller
           path: packages/controller/dist/*
 
-      - name: Upload Artifact (sable/controller) (packaged)
+      - name: Upload Artifact (k/controller) (packaged)
         uses: actions/upload-artifact@v4
         with:
-          name: sable-controller-package
-          path: packages/controller/m-sable-controller-*.tgz
+          name: k-controller-package
+          path: packages/controller/m-k-controller-*.tgz
 
-      - name: Upload Artifact (sable/utils)
+      - name: Upload Artifact (k/utils)
         uses: actions/upload-artifact@v4
         with:
-          name: sable-utils
+          name: k-utils
           path: packages/utils/dist/*
 
-      - name: Upload Artifact (sable/utils) (packaged)
+      - name: Upload Artifact (k/utils) (packaged)
         uses: actions/upload-artifact@v4
         with:
-          name: sable-utils-package
-          path: packages/utils/m-sable-utils-*.tgz
+          name: k-utils-package
+          path: packages/utils/m-k-utils-*.tgz
 
       - name: Upload Artifact (relay-bootstrap) (packaged)
         uses: actions/upload-artifact@v4
@@ -193,18 +193,18 @@ jobs:
       - name: Get artifacts
         uses: actions/download-artifact@v4
         with:
-          name: sable-package
+          name: k-package
           path: packages/core
 
       - name: Extract package
-        run: tar xvf m-sable-*.tgz package --strip-components=1
+        run: tar xvf m-k-*.tgz package --strip-components=1
         working-directory: packages/core
 
       - name: Run package validation tests
         run: ./cv validate
 
   tests:
-    name: Run Sable Tests
+    name: Run K Tests
     runs-on: ubuntu-latest
     needs: [build, package-validation]
 
@@ -226,16 +226,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Get artifacts (sable/core)
+      - name: Get artifacts (k/core)
         uses: actions/download-artifact@v4
         with:
-          name: sable
+          name: k
           path: packages/core/dist
 
-      - name: Get artifacts (sable/controller)
+      - name: Get artifacts (k/controller)
         uses: actions/download-artifact@v4
         with:
-          name: sable-controller
+          name: k-controller
           path: packages/controller/dist
 
       - name: Install Playwright Chromium
@@ -287,14 +287,14 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: actions/download-artifact@v4
         with:
-          name: sable-package
+          name: k-package
           path: .
 
       - name: Get artifacts
         if: github.ref == 'refs/heads/main'
         uses: actions/download-artifact@v4
         with:
-          name: sable-controller-package
+          name: k-controller-package
           path: .
 
       - name: Release unstable build to GitHub
@@ -305,7 +305,7 @@ jobs:
           tag: latest
           commit: main
           body: "${{ github.event.head_commit.url }} ${{ github.event.head_commit.message }}"
-          artifacts: "m-sable-*.tgz,m-sable-controller-*.tgz,m-sable-utils-*.tgz"
+          artifacts: "m-k-*.tgz,m-k-controller-*.tgz,m-k-utils-*.tgz"
           prerelease: true
 
       - name: Get artifacts (tagged package)
@@ -327,7 +327,7 @@ jobs:
           draft: true
 
   publish:
-    name: Publish Sable to NPM
+    name: Publish K to NPM
     runs-on: ubuntu-latest
     needs: [release-info, build, package-validation, tests, rewritertests]
     permissions: write-all
@@ -378,22 +378,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Get artifacts (sable/core)
+      - name: Get artifacts (k/core)
         uses: actions/download-artifact@v4
         with:
-          name: sable
+          name: k
           path: packages/core/dist
 
-      - name: Get artifacts (sable/controller)
+      - name: Get artifacts (k/controller)
         uses: actions/download-artifact@v4
         with:
-          name: sable-controller
+          name: k-controller
           path: packages/controller/dist
 
-      - name: Get artifacts (sable/utils)
+      - name: Get artifacts (k/utils)
         uses: actions/download-artifact@v4
         with:
-          name: sable-utils
+          name: k-utils
           path: packages/utils/dist
 
       - name: Build Frontend

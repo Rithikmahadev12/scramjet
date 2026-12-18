@@ -8,12 +8,12 @@
 	"license": "AGPL-3.0-only",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/m/sable.git",
+		"url": "https://github.com/m/k.git",
 		"directory": "packages/bootstrap"
 	},
 	"dependencies": {
 		"@m/relay-js": "catalog:",
-		"@m/sable-controller": "workspace:*",
+		"@m/k-controller": "workspace:*",
 		"tar": "^7.5.1"
 	},
 	"devDependencies": {

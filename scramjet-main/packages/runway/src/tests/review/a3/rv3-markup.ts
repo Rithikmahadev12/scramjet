@@ -10,7 +10,7 @@ const rt = (html, tag = "div") => { const d = document.createElement(tag); d.inn
 c("amp-attr", () => rt('<a href="/x?a=1&amp;b=2" title="&quot;q&quot; &lt;">x</a>'));
 c("nbsp", () => rt('a&nbsp;b <span title="c&nbsp;d">e</span>'));
 c("entities-noSemi", () => rt('<a href="/x?a=1&copy=2&not=3">&copy &not</a>'));
-c("valueless", () => rt('<input disabled><div hidden a="">x</div>'));
+c("valueless", () => rt('<input dikled><div hidden a="">x</div>'));
 c("svg-empty", () => rt('<svg><path d="M0"/><circle r="1"></circle><g></g></svg>'));
 c("svg-case", () => rt('<svg viewBox="0 0 1 1"><linearGradient gradientUnits="userSpaceOnUse"/><foreignObject><div>x</div></foreignObject></svg>'));
 c("math", () => rt('<math><mi>x</mi><annotation-xml encoding="text/html"><div>y</div></annotation-xml></math>'));

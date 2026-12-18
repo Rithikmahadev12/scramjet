@@ -1,14 +1,14 @@
 import { createStore, css, type Component } from "dreamland/core";
-import type { IncumbencyMode, SableFlags } from "@m/sable";
-import { defaultConfigDev } from "@m/sable";
+import type { IncumbencyMode, KFlags } from "@m/k";
+import { defaultConfigDev } from "@m/k";
 import { cachePlugin, controller } from "..";
 
-const flagStore = createStore<SableFlags>(
+const flagStore = createStore<KFlags>(
 	{
 		...defaultConfigDev.flags,
 	},
 	{
-		ident: "sable-flags",
+		ident: "k-flags",
 		backing: "localstorage",
 		autosave: "auto",
 	},
@@ -27,10 +27,10 @@ if (!Object.hasOwn(incumbencyModes, flagStore.incumbency as string)) {
 }
 
 // Flag descriptions for better UX
-const flagDescriptions: Record<keyof SableFlags, string> = {
+const flagDescriptions: Record<keyof KFlags, string> = {
 	syncxhr: "Enable synchronous XMLHttpRequest support",
-	disableComputedWrap: "Skip deep js interception for better runtime speed",
-	cleanErrors: "prevent sites from noticing sable stack frames",
+	dikComputedWrap: "Skip deep js interception for better runtime speed",
+	cleanErrors: "prevent sites from noticing k stack frames",
 	sourcemaps:
 		"prevent sites from noticing javascript transformations (at a performance cost)",
 	destructureRewrites:
@@ -61,19 +61,16 @@ const FlagEditor: Component<
 	this.isOpen = false;
 	this.cacheBustStatus = "";
 
-	const setFlag = <K extends keyof SableFlags>(
-		flag: K,
-		value: SableFlags[K],
-	) => {
-		(flagStore as SableFlags)[flag] = value;
-		Object.assign(controller.sableConfig.flags, flagStore);
+	const setFlag = <K extends keyof KFlags>(flag: K, value: KFlags[K]) => {
+		(flagStore as KFlags)[flag] = value;
+		Object.assign(controller.kConfig.flags, flagStore);
 	};
 
 	const resetToDefaults = () => {
 		Object.assign(flagStore, {
 			...defaultConfigDev.flags,
 		});
-		Object.assign(controller.sableConfig.flags, flagStore);
+		Object.assign(controller.kConfig.flags, flagStore);
 	};
 
 	const bustCache = async () => {
@@ -91,7 +88,7 @@ const FlagEditor: Component<
 	};
 	cx.mount = async () => {
 		await controller.wait();
-		Object.assign(controller.sableConfig.flags, flagStore);
+		Object.assign(controller.kConfig.flags, flagStore);
 	};
 
 	return (
@@ -111,7 +108,7 @@ const FlagEditor: Component<
 			{use(this.isOpen).andThen(
 				<div class="editor-panel">
 					<div class="header">
-						<h3>Sable Feature Flags</h3>
+						<h3>K Feature Flags</h3>
 						<div class="header-actions">
 							<button class="cache-bust-button" on:click={bustCache}>
 								Bust Cache
@@ -125,7 +122,7 @@ const FlagEditor: Component<
 						<div class="cache-bust-status">{use(this.cacheBustStatus)}</div>,
 					)}
 					<div class="flags-list">
-						{(Object.keys(flagStore) as Array<keyof SableFlags>).map((flag) =>
+						{(Object.keys(flagStore) as Array<keyof KFlags>).map((flag) =>
 							flag === "incumbency" ? (
 								<label class="flag-item">
 									<div class="flag-info">

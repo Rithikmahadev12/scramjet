@@ -1,5 +1,5 @@
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const extra = (server: any) => {
 	server.on("request", (req: any, res: any) => {
 		if (req.url.startsWith("/stream")) {

@@ -1,6 +1,6 @@
 import { basicTest, multiFrameTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // A BroadcastChannel is matched on the tuple (storage key, name), and every
 // relayed document shares the one real storage key - so the name is the only
@@ -17,7 +17,7 @@ import { basicTest, multiFrameTest } from "../../testcommon.ts";
 // its own - it inherits its creator's - while its own URL serializes to the
 // opaque "null". Scoping on `client.url.origin` would therefore file every
 // about:blank frame on every site under one shared "null" namespace, which is
-// the same cross-site channel one level down. `SableClient.siteOrigin`
+// the same cross-site channel one level down. `KClient.siteOrigin`
 // answers with the creator's origin, recorded once when the client was
 // constructed, and these hold that in place.
 

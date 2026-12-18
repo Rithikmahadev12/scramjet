@@ -219,7 +219,7 @@ export default [
 			],
 		}),
 		{
-			sableOnly: false,
+			kOnly: false,
 		},
 	),
 ] as Test[];

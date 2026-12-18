@@ -12,7 +12,7 @@
  * **Host allowlist** (`window.__runwayCleartextHttpsHosts`): cleartext https→http for
  * listed hosts without snap (legacy).
  *
- * `window.__runwayCleartextHttps = false` disables all rewriting.
+ * `window.__runwayCleartextHttps = false` diks all rewriting.
  */
 class RunwayCleartextHttpsTransport {
 	/** @param {any} inner */

@@ -1,13 +1,13 @@
 {
 	"name": "create-proxy-app",
 	"version": "0.0.4",
-	"description": "Scaffold a Sable or Ultraviolet proxy app",
+	"description": "Scaffold a K or Ultraviolet proxy app",
 	"type": "module",
 	"packageManager": "pnpm@10.12.1",
 	"license": "AGPL-3.0-only",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/m/sable.git",
+		"url": "git+https://github.com/m/k.git",
 		"directory": "packages/create-proxy-app"
 	},
 	"bin": {

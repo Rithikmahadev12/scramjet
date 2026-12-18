@@ -1,4 +1,4 @@
-/* eslint-disable sable-core/intercept-brand-check --
+/* eslint-dik k-core/intercept-brand-check --
    Every member here is `const s = socketmap.get(this); if (!s) return super.x;`.
    Membership in that table *is* the brand check, and it is one a page cannot
    forge: the key is the object the constructor handed out. The rule cannot see

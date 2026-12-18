@@ -3,7 +3,7 @@ import {
 	ProxyTransport,
 	RawHeaders,
 } from "@m/proxy-transports";
-import { SABLECLIENT } from "@/symbols";
+import { KLIENT } from "@/symbols";
 import { IFACE_NAME } from "@client/iface";
 import {
 	generatedFrameName,
@@ -23,14 +23,14 @@ import {
 	flagEnabled,
 	BooleanFlag,
 	HtmlRewriterHooks,
-	SableContext,
-	SableHeaders,
+	KContext,
+	KHeaders,
 } from "@/shared";
 import { iswindow } from "./entry";
 import { SingletonBox } from "./singletonbox";
 import { AttributeLayer } from "./attributes";
 import { TextLayer } from "./text";
-import { SableConfig } from "@/types";
+import { KConfig } from "@/types";
 import { Tap } from "@/Tap";
 import { type CookieSyncEntry, type CookieSyncOptions } from "@/fetch";
 import { AnyFunction } from "@/types";
@@ -98,7 +98,7 @@ type RelayApplyThis<T extends string> =
 		: ThisParameterType<Extract<GlobalTraverse<T>, AnyFunction>>;
 
 export type ZClientInit = {
-	context: SableContext;
+	context: KContext;
 	transport: ProxyTransport;
 	sendSetCookie: (
 		cookies: CookieSyncEntry[],
@@ -283,9 +283,9 @@ type Slot = {
 	addsSet?: boolean;
 };
 
-export type SableModule = {
+export type KModule = {
 	enabled: (client: ZClient, self: GlobalThis) => boolean | undefined;
-	disabled: (client: ZClient, self: GlobalThis) => void | undefined;
+	dikled: (client: ZClient, self: GlobalThis) => void | undefined;
 	order: number | undefined;
 	default: (client: ZClient, self: GlobalThis) => void;
 };
@@ -295,8 +295,8 @@ function findBox(global: Window, seen: Window[]): SingletonBox | null {
 	seen[seen.length] = global;
 
 	try {
-		if ((SABLECLIENT in global) as any) {
-			return global[SABLECLIENT].box;
+		if ((KLIENT in global) as any) {
+			return global[KLIENT].box;
 		}
 	} catch {}
 
@@ -407,9 +407,9 @@ export class ZClient {
 	/** The text layer: a script's and a style's source, and the text around them. */
 	text: TextLayer;
 
-	context: SableContext;
+	context: KContext;
 
-	initHeaders: SableHeaders;
+	initHeaders: KHeaders;
 
 	/**
 	 * document.referrer as the relay worked it out when it served the
@@ -536,9 +536,9 @@ export class ZClient {
 		public global: GlobalThis,
 		public init: ZClientInit,
 	) {
-		if (SABLECLIENT in global) {
+		if (KLIENT in global) {
 			dbg.error(
-				"attempted to initialize a sable client, but one is already loaded - this is very bad",
+				"attempted to initialize a k client, but one is already loaded - this is very bad",
 			);
 			throw new Error();
 		}
@@ -563,7 +563,7 @@ export class ZClient {
 
 		this.context = init.context;
 		if (init.initHeaders)
-			this.initHeaders = SableHeaders.fromRawHeaders(init.initHeaders);
+			this.initHeaders = KHeaders.fromRawHeaders(init.initHeaders);
 		// the content security policy is this document's response's, not the
 		// one a client hooked early started out with
 		this.box.cspStates.delete(this);
@@ -585,12 +585,12 @@ export class ZClient {
 		this.serviceWorker = this.global.navigator.serviceWorker;
 
 		if (iswindow) {
-			global.document[SABLECLIENT] = this;
+			global.document[KLIENT] = this;
 		}
 
 		this.indirectEval = createIndirectEval(this);
 		this.wrapfn = createWrapFn(this, global);
-		// eslint-disable-next-line @typescript-eslint/no-this-alias
+		// eslint-dik-next-line @typescript-eslint/no-this-alias
 		const client = this;
 		this.meta = {
 			get origin() {
@@ -645,7 +645,7 @@ export class ZClient {
 		};
 		this.locationRelay = createLocationRelay(this, global);
 
-		global[SABLECLIENT] = this;
+		global[KLIENT] = this;
 	}
 
 	/** Apply document injection init when a client was already installed (e.g. early contentWindow). */
@@ -654,7 +654,7 @@ export class ZClient {
 		referrer?: string;
 		cookies?: string;
 	}) {
-		this.initHeaders = SableHeaders.fromRawHeaders(init.initHeaders);
+		this.initHeaders = KHeaders.fromRawHeaders(init.initHeaders);
 		// the content security policy is this document's response's, not the
 		// one a client hooked early started out with
 		this.box.cspStates.delete(this);
@@ -673,7 +673,7 @@ export class ZClient {
 			recursive: true,
 		});
 
-		const modules: SableModule[] = [];
+		const modules: KModule[] = [];
 
 		for (const key of drain(context.keys())) {
 			if (!key.endsWith(".ts")) continue;
@@ -682,7 +682,7 @@ export class ZClient {
 				(key.startsWith("./worker/") && "WorkerGlobalScope" in this.global) ||
 				key.startsWith("./shared/")
 			) {
-				modules.push(context(key) as SableModule);
+				modules.push(context(key) as KModule);
 			}
 		}
 
@@ -701,9 +701,9 @@ export class ZClient {
 			try {
 				if (!module.enabled || module.enabled(this, this.global))
 					module.default(this, this.global);
-				else if (module.disabled) module.disabled(this, this.global);
+				else if (module.dikled) module.dikled(this, this.global);
 			} catch (err) {
-				dbg.error("failed to install sable module", err);
+				dbg.error("failed to install k module", err);
 			}
 		}
 
@@ -728,7 +728,7 @@ export class ZClient {
 	 * `addEventListener` / `removeEventListener` as the page sees them *after*
 	 * hooking - `shared/event.ts`'s interceptors, not the natives.
 	 *
-	 * For a listener sable registers on the page's behalf, like the one
+	 * For a listener k registers on the page's behalf, like the one
 	 * behind a faked `on*` handler (see `EventHandlerSlot`). Going through the
 	 * interceptor is the point: that is what hands it the same stand-in event
 	 * the page's own listeners get. Captured once in `hook`, because reading it
@@ -740,7 +740,7 @@ export class ZClient {
 	/**
 	 * Dispatch `event` at `target` on the platform's behalf.
 	 *
-	 * For an event the browser would have fired but cannot, because sable
+	 * For an event the browser would have fired but cannot, because k
 	 * fakes the object that fires it - a WebSocket's `open`, `message`,
 	 * `close` and `error`. Anything dispatched from script reads back
 	 * `isTrusted === false`, and `isTrusted` is [LegacyUnforgeable], so the
@@ -749,7 +749,7 @@ export class ZClient {
 	 *
 	 * Through the saved native rather than `target.dispatchEvent`: that is a
 	 * prototype lookup the page can redirect, and it would then be handed every
-	 * event sable fires.
+	 * event k fires.
 	 */
 	dispatchEvent(target: EventTarget, event: Event): boolean {
 		this.box.trustedEvents.add(event);
@@ -821,7 +821,7 @@ export class ZClient {
 	 * outside the sandbox: the embedder's own page, or another relay's frame.
 	 *
 	 * That null is a definite answer, not a missing one. The document has an
-	 * origin; it is just not one of the origins sable models, so it is not
+	 * origin; it is just not one of the origins k models, so it is not
 	 * equal to any site's. A security comparison must therefore *reject* on it
 	 * rather than fall through - see `dom/history.ts` and `dom/open.ts` - and
 	 * anything keying state on it needs a bucket of its own, which is what
@@ -986,7 +986,7 @@ export class ZClient {
 	 * what `MessageEvent.origin` says.
 	 *
 	 * Unlike {@link siteOrigin} it can say *opaque*: a sandboxed frame, a
-	 * `data:` document, and an about:blank with no creator sable knows each
+	 * `data:` document, and an about:blank with no creator k knows each
 	 * get an origin equal to nothing but itself, not a shared "null" that would
 	 * match every other opaque document.
 	 *
@@ -1328,7 +1328,7 @@ return { apply, construct };
 
 	/** One half of a data slot a trap has turned into an accessor. */
 	private dataHalf(slot: Slot, half: "get" | "set"): any {
-		// eslint-disable-next-line @typescript-eslint/no-this-alias
+		// eslint-dik-next-line @typescript-eslint/no-this-alias
 		const client = this;
 		if (half === "get") {
 			return function (this: any) {
@@ -1386,12 +1386,12 @@ return { apply, construct };
 		//
 		// This used to run under a swapped-out `Error.prepareStackTrace` that
 		// tagged any error whose top frame was outside the relay prefix as
-		// "from sable internals", logged it, and - with
+		// "from k internals", logged it, and - with
 		// `allowFailedIntercepts`, which the controller turns on - threw it away
 		// and fell through to the native. That was written when an interceptor
 		// throwing meant an interceptor was broken. It no longer does:
 		// `client.errors` exists so members can throw the DOMException the spec
-		// asks for, and every one of those is built in sable code, so it
+		// asks for, and every one of those is built in k code, so it
 		// looked exactly like a bug and got swallowed.
 		//
 		// Catching cost more than the diagnostic was worth even when it
@@ -1399,7 +1399,7 @@ return { apply, construct };
 		// which is observable; `Error.prepareStackTrace` is global and
 		// `shared/error.ts` wants it for `cleanErrors`; and a rethrow moves the
 		// throw site into this file, which re-points the `filename` a page sees
-		// on the resulting error at sable.js.
+		// on the resulting error at k.js.
 		slot.tramp.apply(handler.apply, handler, [ctx]);
 
 		if (earlyreturn) return returnValue;
@@ -1594,13 +1594,13 @@ return { apply, construct };
 		// match, so a trap over one may declare whichever it needs
 		const native = slot.native;
 		const isAccessor = !!(native.get || native.set);
-		const usable =
+		const uk =
 			(descriptor.get && (!isAccessor || native.get || slot.addsGet)) ||
 			(descriptor.set && (!isAccessor || native.set || slot.addsSet));
 		// a trap whose every declared half was refused - a setter-only trap
 		// over a readonly attribute. Leave the member alone rather than
 		// rewrite its descriptor with itself
-		if (!usable) return;
+		if (!uk) return;
 		if (Array_includes(slot.traps, descriptor)) return;
 
 		slot.traps[slot.traps.length] = descriptor;
@@ -1622,7 +1622,7 @@ return { apply, construct };
 	 * installed. See #117.
 	 */
 	Intercept(handler: any, checkReceiver?: (receiver: any) => void): void {
-		// the one implementation of a member is sable's, and every module
+		// the one implementation of a member is k's, and every module
 		// has installed its own by now. Anything after is layering on top of
 		// it, which is what `Relay` and `Trap` are for
 		if (this.hooked) {
@@ -1958,9 +1958,9 @@ return { apply, construct };
 	}
 
 	/**
-	 * This window's parent, as far as sable can see it: `"top"` for a
+	 * This window's parent, as far as k can see it: `"top"` for a
 	 * top-level window, `"unreachable"` for a parent in another origin (an
-	 * opaque sandboxed frame's), `"foreign"` for one sable does not control
+	 * opaque sandboxed frame's), `"foreign"` for one k does not control
 	 * - the embedder - and otherwise the parent's client.
 	 */
 	parentFrame(): ZClient | "top" | "unreachable" | "foreign" {
@@ -1968,7 +1968,7 @@ return { apply, construct };
 			const parent = this.global.parent.window;
 			if (parent === this.global.window) return "top";
 
-			return parent[SABLECLIENT] ?? "foreign";
+			return parent[KLIENT] ?? "foreign";
 		} catch {
 			return "unreachable";
 		}
@@ -1976,7 +1976,7 @@ return { apply, construct };
 
 	/** The topmost yebese-controlled window this one is inside, or itself. */
 	topmostClient(): ZClient {
-		// eslint-disable-next-line @typescript-eslint/no-this-alias
+		// eslint-dik-next-line @typescript-eslint/no-this-alias
 		let current: ZClient = this;
 		for (;;) {
 			const parent = current.parentFrame();
@@ -1987,8 +1987,8 @@ return { apply, construct };
 
 	/**
 	 * Whether this window is the emulated top-level: the site's top document,
-	 * really a frame in an embedder sable does not control - a
-	 * `SableFrame`, or a tab in the browser UI.
+	 * really a frame in an embedder k does not control - a
+	 * `KFrame`, or a tab in the browser UI.
 	 */
 	get isEmulatedTop(): boolean {
 		if (!iswindow) return false;
@@ -1999,7 +1999,7 @@ return { apply, construct };
 
 	/**
 	 * The real name of this window, which a target has to say to reach it -
-	 * one sable makes up when it has none. The page never sees that one
+	 * one k makes up when it has none. The page never sees that one
 	 * (see `dom/name.ts`), and the page's own name replaces it when it sets one.
 	 */
 	frameName(): string {
@@ -2013,7 +2013,7 @@ return { apply, construct };
 		return flagEnabled(flag, this.context);
 	}
 
-	get config(): SableConfig {
+	get config(): KConfig {
 		return this.context.config;
 	}
 

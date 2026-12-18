@@ -60,7 +60,7 @@ export class SingletonBox {
 	 *
 	 * `attributes` is `[SameObject]`, so `el.attributes === el.attributes` has to
 	 * hold and a fresh Relay per read is a one-expression tell. The wrapper is
-	 * what hides sable's own attributes and surfaces the ones a rewrite rule
+	 * what hides k's own attributes and surfaces the ones a rewrite rule
 	 * removed, which the native map knows nothing about.
 	 *
 	 * The owner is recorded because a `NamedNodeMap` has no back-reference to its
@@ -115,7 +115,7 @@ export class SingletonBox {
 	inlineStyleOwners: _WeakMap<object, Element> = new _WeakMap();
 
 	/**
-	 * The original text of every script and style element whose source sable
+	 * The original text of every script and style element whose source k
 	 * rewrote, and of every character data node inside one.
 	 *
 	 * A script's source also lives in an attribute (the HTML rewriter writes it
@@ -159,7 +159,7 @@ export class SingletonBox {
 	// another realm's `Event.prototype` as easily as its own
 	standInViews: _WeakMap<Event, Record<string | symbol, () => any>> =
 		new _WeakMap();
-	// fake events that sable synthesized
+	// fake events that k synthesized
 	trustedEvents: _WeakSet<Event> = new _WeakSet();
 	// the page's function behind each wrapper event.ts puts in an `on*` slot
 	eventhandlers: _WeakMap<object, (...args: any) => any> = new _WeakMap();

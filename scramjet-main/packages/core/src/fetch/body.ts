@@ -1,10 +1,5 @@
 import { BareResponse } from "@m/proxy-transports";
-import {
-	BodyType,
-	SableFetchHandler,
-	SableFetchParsed,
-	SableFetchRequest,
-} from ".";
+import { BodyType, KFetchHandler, KFetchParsed, KFetchRequest } from ".";
 import {
 	flagEnabled,
 	isHtmlMimeType,
@@ -23,9 +18,9 @@ import {
 } from "@/shared/snapshot";
 
 export async function rewriteBody(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 	response: BareResponse,
 ): Promise<BodyType> {
 	switch (parsed.destination) {

@@ -12,21 +12,21 @@ const packageRoot = path.resolve(__dirname, "../../..");
 export const PORT = Number(process.env.RUNWAY_PORT_BASE ?? 4500);
 export const RELAY_PORT = PORT + 1;
 
-// RUNWAY_SABLE_ROOT points at another sable checkout's root (the one
+// RUNWAY_K_ROOT points at another k checkout's root (the one
 // holding packages/core and packages/controller), to run these tests against
 // a different build, e.g. a baseline for regression comparison.
-const distRoot = process.env.RUNWAY_SABLE_ROOT;
+const distRoot = process.env.RUNWAY_K_ROOT;
 const coreDist = distRoot
 	? path.join(distRoot, "packages/core/dist")
-	: path.join(packageRoot, "node_modules/@m/sable/dist");
+	: path.join(packageRoot, "node_modules/@m/k/dist");
 const controllerDist = distRoot
 	? path.join(distRoot, "packages/controller/dist")
-	: path.join(packageRoot, "node_modules/@m/sable-controller/dist");
+	: path.join(packageRoot, "node_modules/@m/k-controller/dist");
 
 export async function startHarness() {
 	const app = express();
 
-	app.use("/sable", express.static(coreDist));
+	app.use("/k", express.static(coreDist));
 
 	app.use("/controller", express.static(controllerDist));
 

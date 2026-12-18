@@ -17,7 +17,7 @@ import {
 } from "./devlib.ts";
 import rspackConfig from "./rspack.config.ts";
 
-const image = await fs.readFile("./assets/sable-mini-noalpha.png");
+const image = await fs.readFile("./assets/k-mini-noalpha.png");
 
 const commit = execSync("git rev-parse --short HEAD", {
 	encoding: "utf-8",
@@ -83,7 +83,7 @@ const lines = [
 			process.env.VITE_RELAY_URL ?? "",
 		)}`,
 	),
-	black()(chalk.dim(`[${branch}] ${commit} sable/${version}`)),
+	black()(chalk.dim(`[${branch}] ${commit} k/${version}`)),
 ];
 
 runRspack(rspackConfig);

@@ -45,7 +45,7 @@ const perfTests = [100, 1000, 3000]
 				"/m.js": "export default 1;",
 			},
 			{
-				sableOnly: true,
+				kOnly: true,
 			},
 		),
 	])
@@ -57,7 +57,7 @@ const perfTests = [100, 1000, 3000]
 				"/m.js": "export default 1;",
 			},
 			{
-				sableOnly: true,
+				kOnly: true,
 			},
 		),
 	]);
@@ -84,7 +84,7 @@ perfTests.push(
 			"/m.js": "export default 1;",
 		},
 		{
-			sableOnly: true,
+			kOnly: true,
 		},
 	),
 );

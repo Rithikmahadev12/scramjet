@@ -12,7 +12,7 @@
 
 import { ZClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
-import { SABLECLIENT } from "@/symbols";
+import { KLIENT } from "@/symbols";
 
 export default function (client: ZClient, self: Self) {
 	/**
@@ -26,7 +26,7 @@ export default function (client: ZClient, self: Self) {
 		if (!realwin) return realwin;
 
 		try {
-			if (!(SABLECLIENT in realwin)) {
+			if (!(KLIENT in realwin)) {
 				client.init.hookSubcontext(realwin as Self, frame as HTMLIFrameElement);
 			}
 		} catch {

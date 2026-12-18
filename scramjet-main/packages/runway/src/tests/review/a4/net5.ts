@@ -1,5 +1,5 @@
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const to = (p, ms, m) =>
 	`await Promise.race([${p}, new Promise((_, rej) => setTimeout(() => rej(new Error(${JSON.stringify(m)})), ${ms}))])`;
 export default [

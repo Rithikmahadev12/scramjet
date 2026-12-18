@@ -1,8 +1,8 @@
 /**
  * @fileoverview
- * Sable path export for routing functionality
+ * K path export for routing functionality
  */
 
-declare const sablePath: string;
+declare const kPath: string;
 
-export { sablePath };
+export { kPath };

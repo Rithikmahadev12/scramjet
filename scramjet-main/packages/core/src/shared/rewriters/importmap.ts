@@ -17,7 +17,7 @@
  * https://html.spec.whatwg.org/multipage/webappapis.html#import-maps
  */
 
-import { SableContext } from "@/shared";
+import { KContext } from "@/shared";
 import { URLMeta, rewriteUrl } from "@rewriters/url";
 import {
 	Array_isArray,
@@ -95,7 +95,7 @@ type URLForm = "exact" | "prefix" | "scope";
 function rewriteModuleURL(
 	url: string,
 	form: URLForm,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ): string {
 	if (form === "exact") {
@@ -130,7 +130,7 @@ function rewriteModuleURL(
 export function prefixImportURL(
 	address: _URL,
 	rest: string,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ): string {
 	return new _URL(rest, rewriteModuleURL(address.href, "prefix", context, meta))
@@ -144,7 +144,7 @@ export function prefixImportURL(
  */
 function rewriteSpecifierMap(
 	map: SpecifierMap,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ): SpecifierMap {
 	const out: SpecifierMap = {};
@@ -184,7 +184,7 @@ function isOriginRootScope(prefix: string, meta: URLMeta): boolean {
  */
 export function rewriteImportMap(
 	json: string,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ): string {
 	const map = JSON_parse(json);

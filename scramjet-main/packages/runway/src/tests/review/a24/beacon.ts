@@ -1,5 +1,5 @@
 import { serverTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const seen = {};
 export default [
 	serverTest({

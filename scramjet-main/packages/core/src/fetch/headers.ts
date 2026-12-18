@@ -1,12 +1,12 @@
 import {
 	rewriteUrl,
-	SableContext,
+	KContext,
 	carriedHeaderName,
-	SableHeaders,
+	KHeaders,
 	unrewriteUrl,
 	URLMeta,
 } from "@/shared";
-import { SableFetchHandler, SableFetchParsed, SableFetchRequest } from ".";
+import { KFetchHandler, KFetchParsed, KFetchRequest } from ".";
 import { RawHeaders } from "@m/proxy-transports";
 import { SafeSet } from "@/shared/htmlparser/safe";
 import {
@@ -41,7 +41,7 @@ const SEC_HEADERS = new _Set([
 	"expect-ct",
 	"feature-policy",
 	// the relay blanks every `integrity` it passes to the browser, so under a
-	// policy that demands one nothing would load - sable's own scripts first
+	// policy that demands one nothing would load - k's own scripts first
 	// https://w3c.github.io/webappsec-subresource-integrity/#integrity-policy-section
 	"integrity-policy",
 	"integrity-policy-report-only",
@@ -108,7 +108,7 @@ function linkParamValue(value: string): string {
 	return value;
 }
 
-function rewriteLinkHeader(link: string, context: SableContext, meta: URLMeta) {
+function rewriteLinkHeader(link: string, context: KContext, meta: URLMeta) {
 	return splitLinkHeader(link, ",")
 		.map((linkValue) => {
 			const [target, ...rawParams] = splitLinkHeader(linkValue, ";");
@@ -151,7 +151,7 @@ function rewriteLinkHeader(link: string, context: SableContext, meta: URLMeta) {
 }
 
 export function attachCarriedHeaders(
-	headers: SableHeaders,
+	headers: KHeaders,
 	rawHeaders: RawHeaders,
 ) {
 	for (const [key, value] of rawHeaders) {
@@ -164,12 +164,12 @@ export function attachCarriedHeaders(
 }
 
 export async function rewriteResponseHeaders(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 	rawHeaders: RawHeaders,
-): Promise<SableHeaders> {
-	const headers = SableHeaders.fromRawHeaders(rawHeaders);
+): Promise<KHeaders> {
+	const headers = KHeaders.fromRawHeaders(rawHeaders);
 	attachCarriedHeaders(headers, rawHeaders);
 
 	// the browser applies the last policy it recognizes out of every field,
@@ -214,7 +214,7 @@ export async function rewriteResponseHeaders(
 		headers.set("content-type", "text/event-stream");
 	}
 
-	// sable runtime can use features that permissions-policy blocks
+	// k runtime can use features that permissions-policy blocks
 	headers.delete("permissions-policy");
 
 	// we handle this ourselves
@@ -243,7 +243,7 @@ export async function rewriteResponseHeaders(
  * referrer, or null when it has none: an http(s) URL outside the relay is the
  * embedder's, not a site's.
  */
-function unrewriteReferrer(url: URL, handler: SableFetchHandler): _URL | null {
+function unrewriteReferrer(url: URL, handler: KFetchHandler): _URL | null {
 	if (!String_startsWith(url.href, handler.context.prefix.href)) return null;
 	try {
 		return new _URL(unrewriteUrl(url, handler.context));
@@ -265,9 +265,9 @@ function unrewriteReferrer(url: URL, handler: SableFetchHandler): _URL | null {
  * asked for, or the client that asked.
  */
 function referrerSource(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 ): _URL | null {
 	// a redirect hands on the referrer the hops before it cut down, which can
 	// only be cut down further
@@ -321,9 +321,9 @@ function referrerSource(
  * https://w3c.github.io/webappsec-referrer-policy/#determine-requests-referrer
  */
 export function determineReferrer(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 ): string | null {
 	const policy = request.rawReferrerPolicy || DEFAULT_REFERRER_POLICY;
 	const source = referrerSource(handler, request, parsed);
@@ -339,7 +339,7 @@ export function determineReferrer(
  * Chrome puts that Referer through the policy the navigation started out with
  * rather than the one the redirects left it with.
  */
-export function documentReferrer(parsed: SableFetchParsed): string {
+export function documentReferrer(parsed: KFetchParsed): string {
 	if (!parsed.referrer) return "";
 	if (parsed.initialReferrerPolicy === undefined) return parsed.referrer;
 
@@ -351,13 +351,13 @@ export function documentReferrer(parsed: SableFetchParsed): string {
 }
 
 export function rewriteRequestHeaders(
-	request: SableFetchRequest,
-	handler: SableFetchHandler,
-	parsed: SableFetchParsed,
-): SableHeaders {
+	request: KFetchRequest,
+	handler: KFetchHandler,
+	parsed: KFetchParsed,
+): KHeaders {
 	const headers = request.initialHeaders.clone();
 
-	// avoid leaking the sable referer
+	// avoid leaking the k referer
 	headers.delete("Referer");
 
 	// Origin and the SameSite context are the initiator's: the referrer is the
@@ -418,10 +418,10 @@ export function rewriteRequestHeaders(
  * to plain http:// non-loopback destinations.
  */
 function applyFetchMetadataHeaders(
-	headers: SableHeaders,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
-	handler: SableFetchHandler,
+	headers: KHeaders,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
+	handler: KFetchHandler,
 ) {
 	// Strip browser-attached Sec-Fetch-* (computed from the relay URL space).
 	headers.delete("sec-fetch-site");
@@ -563,7 +563,7 @@ function applyFetchMetadataHeaders(
  * HTTP/1.1, so there it is one header more than Chromium's; only the transport
  * learns the protocol, so dropping it there is the transport's to do.
  */
-function applyPriorityHeader(headers: SableHeaders, parsed: SableFetchParsed) {
+function applyPriorityHeader(headers: KHeaders, parsed: KFetchParsed) {
 	const priority = {
 		document: "u=0, i",
 		iframe: "u=0, i",
@@ -595,8 +595,8 @@ function applyPriorityHeader(headers: SableHeaders, parsed: SableFetchParsed) {
  *   `sj$cred` says otherwise.
  */
 function requestIncludesCredentials(
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 ): boolean {
 	if (parsed.fetchCredentialsInclude) return true;
 	const dest = parsed.destination;
@@ -619,7 +619,7 @@ function requestIncludesCredentials(
  *
  * The browser's `event.request.mode` reported in the SW is unsafe to trust
  * for `fetch()` / `new Request()` calls — those compute mode against the
- * request URL's relationship to the page, and sable has rewritten the URL
+ * request URL's relationship to the page, and k has rewritten the URL
  * to be same-origin to the page, so the SW always sees "same-origin"
  * regardless of the page's actual `init.mode`. For HTML resource fetches
  * (`<script crossorigin>`, `<img crossorigin>`, …) the mode is derived from
@@ -638,8 +638,8 @@ function requestIncludesCredentials(
  *      relay-URL computation).
  */
 function computeFetchMode(
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 ): string {
 	if (parsed.fetchMode) {
 		// the mode was stamped on the URL when the Request was made, and a
@@ -670,7 +670,7 @@ function computeFetchMode(
 	// element's CORS attribute (`<script crossorigin>` ⇒ "cors", plain
 	// `<script>` ⇒ "no-cors"), so trust it. Reject "same-origin"/"navigate"
 	// since those indicate the value came from URL-origin matching against
-	// sable's relay origin and is meaningless to the destination.
+	// k's relay origin and is meaningless to the destination.
 	if (request.mode === "cors" || request.mode === "no-cors") {
 		return request.mode;
 	}
@@ -692,9 +692,9 @@ function computeFetchMode(
  * a document the frame is leaving, often not the one that sent it there.
  */
 export function resolveFetchInitiatorUrl(
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
-	handler: SableFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
+	handler: KFetchHandler,
 ): URL | undefined {
 	const site = (url: URL | null | undefined): URL | undefined => {
 		if (!url || !String_startsWith(url.href, handler.context.prefix.href)) {
@@ -818,8 +818,8 @@ export function worstFetchSite(
  * "cross-site" – cross-site subresource or non-safe-method navigation (block Strict+Lax)
  */
 function computeSameSiteContext(
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 	rawOriginUrl: URL | undefined,
 ): "strict" | "lax" | "cross-site" {
 	// If a redirect chain previously passed through a cross-site origin, the

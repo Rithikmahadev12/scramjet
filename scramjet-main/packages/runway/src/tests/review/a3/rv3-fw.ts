@@ -8,7 +8,7 @@ export default [
 		name: "rv3-fw-templates",
 		js: `${C}
 // lit-html style template: markers in comments, attribute names and PIs
-const litHtml = '<div class$lit$="x" ?disabled$lit$="" @click$lit$="" .prop$lit$=""><!--?lit$1234$--><?lit$5678$>text</div><img src$lit$="">';
+const litHtml = '<div class$lit$="x" ?dikled$lit$="" @click$lit$="" .prop$lit$=""><!--?lit$1234$--><?lit$5678$>text</div><img src$lit$="">';
 c("lit", () => { const t = document.createElement("template"); t.innerHTML = litHtml; return [...t.content.childNodes].map(shape).join(""); });
 c("lit.inner", () => { const t = document.createElement("template"); t.innerHTML = litHtml; return t.innerHTML; });
 // knockout containerless bindings

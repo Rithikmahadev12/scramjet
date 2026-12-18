@@ -6,7 +6,7 @@ const SHOTS = `/home/velzie/.cache/sjreview/scratch-a7/shots/${BUILD}/`;
 // [name, url, key selector (optional), interaction]
 type Site = [string, string, string?, string?];
 const sites: Site[] = [
-	["baidu", "https://www.baidu.com/", "#kw", "search:#kw:sable"],
+	["baidu", "https://www.baidu.com/", "#kw", "search:#kw:k"],
 	["yandex", "https://yandex.ru/", "body", "scroll"],
 	["naver", "https://www.naver.com/", "body", "scroll"],
 	["bilibili", "https://www.bilibili.com/", "body", "scroll"],

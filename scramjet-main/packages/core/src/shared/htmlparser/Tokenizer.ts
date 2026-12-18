@@ -349,7 +349,7 @@ export default class Tokenizer {
 				lower === Sequences.NoscriptEnd[4] &&
 				this.cbs.isScriptingEnabled?.() !== false
 			) {
-				// Sable: `<noscript>` is raw text when scripting is enabled.
+				// K: `<noscript>` is raw text when scripting is enabled.
 				this.currentSequence = Sequences.NoscriptEnd;
 				this.sequenceIndex = 5;
 				return;

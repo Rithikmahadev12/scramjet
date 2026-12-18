@@ -33,7 +33,7 @@ runTest(async () => {
 		classicText: document.getElementById("classic").text,
 		classicInnerHTML: document.getElementById("classic").innerHTML,
 		classicOuterHTML: document.getElementById("classic").outerHTML,
-		headHTMLHasSable: document.head.innerHTML.includes("sable"),
+		headHTMLHasK: document.head.innerHTML.includes("k"),
 	};
 	assertConsistent("datascripts", out);
 }, true);

@@ -22,7 +22,7 @@ export default [
 	}),
 	basicTest({
 		name: "about-blank-base-cache-relative-url",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			const f = document.createElement("iframe"); document.body.appendChild(f);
 			const w = f.contentWindow;

@@ -109,7 +109,7 @@ async function main() {
 
 	// Start the harness server
 	const { startHarness, PORT: HARNESS_PORT } = await import(
-		"./harness/sable/index.ts"
+		"./harness/k/index.ts"
 	);
 	await startHarness();
 	const harnessUrl = `http://localhost:${HARNESS_PORT}`;
@@ -212,7 +212,7 @@ async function main() {
 			},
 		);
 
-		if (firstTest.topLevelSable) {
+		if (firstTest.topLevelK) {
 			const relayedUrl = await page.evaluate((url) => {
 				if (typeof (window as any).__runwayGetRelayedUrl === "function") {
 					return (window as any).__runwayGetRelayedUrl(url);
@@ -236,7 +236,7 @@ async function main() {
 				}
 			}, relayedUrl);
 
-			console.log(`🌐 Opening top-level Sable page: ${relayedUrl}`);
+			console.log(`🌐 Opening top-level K page: ${relayedUrl}`);
 			await page.goto(relayedUrl, { waitUntil: "commit" });
 		} else {
 			await page.evaluate((url) => {

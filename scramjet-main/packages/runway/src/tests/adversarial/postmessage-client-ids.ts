@@ -3,7 +3,7 @@ import { playwrightTest } from "../../testcommon.ts";
 
 // `Math.random` started from the same seed in every realm, which is what V8's
 // `--random-seed` does. Installed before any page script runs, so it is also
-// what sable's own snapshot of `Math.random` picks up in each of them.
+// what k's own snapshot of `Math.random` picks up in each of them.
 const PIN_MATH_RANDOM = `{
 	let seed = 1337;
 	Math.random = function random() {

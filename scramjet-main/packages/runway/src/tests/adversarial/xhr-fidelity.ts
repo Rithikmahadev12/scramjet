@@ -1,6 +1,6 @@
 import { serverTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // `requests/XMLHttpRequest.ts` restores the response header list from the
 // `x-yebese-` carriers `rewriteResponseHeaders` wrote. The fetch side of the

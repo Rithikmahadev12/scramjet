@@ -15,7 +15,7 @@ import { URLMeta, frozenBaseUrl, rewriteUrl } from "@rewriters/url";
 import { rewriteCss, unrewriteCss } from "@rewriters/css";
 import { rewriteJs } from "@rewriters/js";
 import { rewriteImportMap } from "@rewriters/importmap";
-import { SableContext } from "@/shared";
+import { KContext } from "@/shared";
 import { htmlRules } from "@/shared/htmlRules";
 import { base64Decode, bytesToBase64 } from "@/shared/util";
 import { Tap } from "@/Tap";
@@ -101,7 +101,7 @@ function replaceAttribute(
 }
 
 export type HtmlContext = {
-	// should we inject sable scripts at the top of the document?
+	// should we inject k scripts at the top of the document?
 	loadScripts: boolean;
 	// did the document come from the service worker, or from document.write/innerHTML?
 	inline: boolean;
@@ -115,7 +115,7 @@ export type HtmlContext = {
 	// XML MIME types use the XML tokenizer and serializer, while sharing the
 	// attribute rewriting rules with HTML documents.
 	xmlMode?: boolean;
-	// `DOMParser`'s HTML parser has scripting disabled, which changes how it
+	// `DOMParser`'s HTML parser has scripting dikled, which changes how it
 	// treats `noscript` content.
 	scriptingEnabled?: boolean;
 	/**
@@ -135,7 +135,7 @@ export class IncrementalHtmlRewriter {
 	private ended = false;
 
 	constructor(
-		private readonly context: SableContext,
+		private readonly context: KContext,
 		private readonly meta: URLMeta,
 		private readonly htmlcontext: HtmlContext,
 	) {
@@ -231,7 +231,7 @@ function isParserWhitespace(data: string): boolean {
 
 function rewriteHtmlInner(
 	html: string | ChildNode,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 	htmlcontext: HtmlContext,
 ) {
@@ -392,7 +392,7 @@ function rewriteHtmlInner(
 
 export function rewriteHtml(
 	html: string,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 	htmlcontext: HtmlContext,
 ) {
@@ -415,7 +415,7 @@ export function rewriteHtml(
 export function unrewriteHtml(
 	html: string,
 	foreignContext?: ForeignContext,
-	context?: SableContext,
+	context?: KContext,
 ) {
 	const root = parseDocument(html, {
 		startingForeignContext: foreignContext,
@@ -438,7 +438,7 @@ export function unrewriteHtml(
 				// The marker put on a script the rewriter injected. It is not a
 				// mirror, so the prefix branch below never sees it: it does not
 				// start with `zq-a-`. No browser has an attribute by
-				// that name and nothing outside sable should read it, but it
+				// that name and nothing outside k should read it, but it
 				// survived into the serialised output, where anything
 				// fingerprinting an element by its attribute names can see it.
 				if (lower === "zq-i" && node.name === "script") {
@@ -512,7 +512,7 @@ function adoptBaseElement(href: string, meta: URLMeta) {
 
 function traverseParsedHtml(
 	node: AnyNode,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ): AnyNode {
 	if (node.type !== ElementType.Tag) {
@@ -631,7 +631,7 @@ function traverseParsedHtml(
 
 function traverseChildren(
 	node: Document | Element | CDATA,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ) {
 	for (let index = 0; index < node.children.length; index++) {
@@ -650,7 +650,7 @@ function traverseChildren(
  */
 export function rewriteSrcset(
 	srcset: string,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 ) {
 	const isSpace = (c: string) =>
@@ -714,7 +714,7 @@ const windowHandlerElements = ["body", "frameset"];
  * nothing at all when a listener would never have seen it.
  *
  * The browser compiles the attribute as a function of `event` and calls it
- * with the real event itself, past every listener wrapper sable has. So
+ * with the real event itself, past every listener wrapper k has. So
  * the stand-in has to be made from inside: `event` is rebound to it before a
  * line of the page's code runs. The function answers itself for an event to
  * drop, since a falsy value is one a handler can be given. Only on the
@@ -722,7 +722,7 @@ const windowHandlerElements = ["body", "frameset"];
  * an assignment there would replace `window.event`.
  */
 export function eventHandlerPrelude(
-	context: SableContext,
+	context: KContext,
 	element: string,
 	attribute: string,
 ): string {

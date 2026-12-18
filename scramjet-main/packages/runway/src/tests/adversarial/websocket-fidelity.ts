@@ -2,7 +2,7 @@ import { serverTest } from "../../testcommon.ts";
 import { WebSocketServer } from "ws";
 import type { Server } from "http";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // `shared/requests/WebSocket.ts` does not wrap a real WebSocket, it builds an
 // EventTarget, reparents it onto `WebSocket.prototype` and answers every
@@ -505,7 +505,7 @@ export default [
 	// it once open - and only then.
 	//
 	// Expected to fail under the harness: the libcurl transport calls
-	// `onopen("", "")`, so the negotiated protocol never reaches sable
+	// `onopen("", "")`, so the negotiated protocol never reaches k
 	serverTest({
 		name: "wsfidelity-protocol-negotiated",
 		autoPass: false,

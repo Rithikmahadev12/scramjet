@@ -6,7 +6,7 @@ import {
 	String_toLowerCase,
 	_Uint8Array,
 } from "@/shared/snapshot";
-import { SABLECLIENT } from "@/symbols";
+import { KLIENT } from "@/symbols";
 // type-only: `client.ts` imports from here, and a value import would close the
 // cycle at runtime
 import type { ZClient } from "./client";
@@ -90,15 +90,15 @@ export function openWindowSteps(
 	const realwin = nativeOpen(href, target, features);
 	if (!realwin) return realwin;
 
-	// i don't believe it's possible for a just-opened window to already have sable loaded but guard just in case
-	if (!(SABLECLIENT in realwin)) {
+	// i don't believe it's possible for a just-opened window to already have k loaded but guard just in case
+	if (!(KLIENT in realwin)) {
 		client.init.hookSubcontext(realwin as Self);
 	}
 
 	return realwin;
 }
 
-/* eslint-disable quotes -- an IDL member declaration reads as spec text, and
+/* eslint-dik quotes -- an IDL member declaration reads as spec text, and
    escaping the string defaults inside it would make that unreadable */
 
 // ---------------------------------------------------------------------------

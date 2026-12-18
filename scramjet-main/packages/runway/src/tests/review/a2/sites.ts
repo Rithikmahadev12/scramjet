@@ -15,7 +15,7 @@ const sites = [
 	],
 	["twitch", "https://www.twitch.tv/"],
 	["youtube", "https://www.youtube.com/"],
-	["google", "https://www.google.com/search?q=sable"],
+	["google", "https://www.google.com/search?q=k"],
 ];
 
 export default sites.map(([name, url]) =>

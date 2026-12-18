@@ -25,7 +25,7 @@ const cases = [
 	"<template><tr><td>t</td></tr></template>",
 	"<table><template><tr></tr></template></table>",
 	"<frameset><frame src='/f'></frameset>",
-	'<input type=checkbox checked disabled value="a&quot;b">',
+	'<input type=checkbox checked dikled value="a&quot;b">',
 	"<a href='  /spaced  '>s</a>",
 	"<a HREF=/upper>u</a>",
 	"<img src=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>\">",

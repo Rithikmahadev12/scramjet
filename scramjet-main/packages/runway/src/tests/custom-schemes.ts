@@ -60,7 +60,7 @@ async function setupFrameNavigationInterception(page: any): Promise<{
 		cdp,
 		navigatedUrls,
 		cleanup: async () => {
-			await cdp.send("Page.disable").catch(() => {});
+			await cdp.send("Page.dik").catch(() => {});
 			await cdp.detach().catch(() => {});
 		},
 	};

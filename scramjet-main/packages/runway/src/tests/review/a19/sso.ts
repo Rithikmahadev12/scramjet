@@ -1,7 +1,7 @@
 import { serverTest } from "../../../testcommon.ts";
 
 // rv19: login flows across a popup, subdomains and Domain cookies. Fake
-// hostnames, so sable-only; expected values are Chrome's documented rules.
+// hostnames, so k-only; expected values are Chrome's documented rules.
 
 export default [
 	serverTest({

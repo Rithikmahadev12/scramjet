@@ -1,11 +1,11 @@
 import {
 	readAddEventListenerOptions,
 	readEventListenerOptions,
-	type SableClient,
-} from "@m/sable";
+	type KClient,
+} from "@m/k";
 
 export function setupAlwaysLastBubble(
-	client: SableClient,
+	client: KClient,
 	whatToCapture: string[],
 ) {
 	// goal is to override the default behavior of clicking on an <a> link
@@ -38,7 +38,7 @@ export function setupAlwaysLastBubble(
 	/** the page listener each of those runs after */
 	const runAfter = new WeakMap<Event, EvtDesc>();
 
-	// a page listener is handed sable's stand-in for some events
+	// a page listener is handed k's stand-in for some events
 	const realEvent = (e: Event): Event => client.box.standIns.get(e) ?? e;
 
 	const isListener = (
@@ -48,7 +48,7 @@ export function setupAlwaysLastBubble(
 
 	/**
 	 * `(AddEventListenerOptions or boolean)`, read through the same reader
-	 * sable reads it with, and passed on in the page's place: the page's
+	 * k reads it with, and passed on in the page's place: the page's
 	 * getters then run once, as they do natively, instead of once here and
 	 * again underneath.
 	 */

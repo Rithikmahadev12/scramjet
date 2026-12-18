@@ -1,6 +1,6 @@
 import { nav, page, find, req, expect, chk } from "./navlib.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const land = page(`<script>rep({ landed: true });</script>`);
 const L = (r: any[]) => !!find(r, (x) => x.landed || x.done);

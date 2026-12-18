@@ -20,7 +20,7 @@ export default sites.map(([name, url]) =>
 				const onCon = async (m: any) => {
 					if (m.type() !== "error" && m.type() !== "warning") return;
 					const t = m.text();
-					if (/%c|Refused|sable|Error/.test(t)) {
+					if (/%c|Refused|k|Error/.test(t)) {
 						let args = "";
 						try {
 							args = (

@@ -1,4 +1,4 @@
-import { rewriteCss, rewriteUrl, unrewriteCss } from "@m/sable/bundled";
+import { rewriteCss, rewriteUrl, unrewriteCss } from "@m/k/bundled";
 import { directTest, type Test } from "../testcommon.ts";
 
 function createRewriteContext() {

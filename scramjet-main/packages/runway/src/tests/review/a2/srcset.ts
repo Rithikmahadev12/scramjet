@@ -4,7 +4,7 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv2-srcset-candidates",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			const live = (v) => { const i = document.createElement("img"); i.setAttribute("srcset", v); return new XMLSerializer().serializeToString(i).match(/ srcset="([^"]*)"/)[1]; };
 			const a = live("/s.jpg 300w, /m.jpg 600w, /l.jpg 1200w");

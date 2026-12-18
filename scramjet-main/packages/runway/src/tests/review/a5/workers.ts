@@ -57,7 +57,7 @@ const T = (name: string, js: string) =>
 	serverTest({
 		name,
 		autoPass: true,
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			const wmsg = (w, send) => new Promise((res, rej) => {
 				const t = setTimeout(() => rej(new Error("timeout")), 6000);

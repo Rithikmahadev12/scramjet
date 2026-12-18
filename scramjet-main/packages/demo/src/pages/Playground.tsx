@@ -3,11 +3,11 @@ import { BareResponse } from "@m/proxy-transports";
 import {
 	Plugin,
 	rewriteUrl,
-	SableFetchHandler,
-	SableHeaders,
-	type SableFetchRequest,
-} from "@m/sable";
-import type { Frame } from "@m/sable-controller";
+	KFetchHandler,
+	KHeaders,
+	type KFetchRequest,
+} from "@m/k";
+import type { Frame } from "@m/k-controller";
 import { cachePlugin, controller } from "..";
 import Monaco from "../components/Monaco";
 
@@ -25,7 +25,7 @@ type PlaygroundProject = {
 	files: Record<string, string>;
 };
 
-const PLAYGROUND_STORAGE_KEY = "sable-demo-playground-projects-v1";
+const PLAYGROUND_STORAGE_KEY = "k-demo-playground-projects-v1";
 
 const DEFAULT_FILES: PlaygroundFile[] = [
 	{
@@ -35,12 +35,12 @@ const DEFAULT_FILES: PlaygroundFile[] = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sable Playground</title>
+    <title>K Playground</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <main>
-      <h1>Sable Playground</h1>
+      <h1>K Playground</h1>
       <p>Edit files on the left, then reload the preview.</p>
       <button id="btn">Click me</button>
       <pre id="out"></pre>
@@ -81,7 +81,7 @@ button {
 const button = document.getElementById("btn");
 if (button && out) {
   button.addEventListener("click", () => {
-    out.textContent = "Hello from fakeorigin assets served via Sable request hook.";
+    out.textContent = "Hello from fakeorigin assets served via K request hook.";
   });
 }
 `,
@@ -441,7 +441,7 @@ const PlaygroundView: Component<
 		this.rewriteStatus = "Rewriting...";
 
 		try {
-			const handler = new SableFetchHandler({
+			const handler = new KFetchHandler({
 				crossOriginIsolated: self.crossOriginIsolated,
 				context: frame.context,
 				transport: frame.controller.transport,
@@ -492,11 +492,11 @@ const PlaygroundView: Component<
 				method: "GET",
 				body: null,
 				cache: "default",
-				initialHeaders: new SableHeaders(),
+				initialHeaders: new KHeaders(),
 				clientId: frame.id,
 			};
 
-			const rewritten = await handler.handleFetch(request as SableFetchRequest);
+			const rewritten = await handler.handleFetch(request as KFetchRequest);
 			handler.client.fetch = originalFetch;
 
 			this.rewrittenBody = await readBodyText(rewritten.body);

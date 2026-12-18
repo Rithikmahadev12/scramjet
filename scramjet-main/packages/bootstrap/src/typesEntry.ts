@@ -1,4 +1,4 @@
-import type { Controller } from "@m/sable-controller";
+import type { Controller } from "@m/k-controller";
 declare global {
 	function initBootstrap(): Promise<Controller>;
 }

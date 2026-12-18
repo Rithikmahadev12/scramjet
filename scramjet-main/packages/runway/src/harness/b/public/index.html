@@ -1,14 +1,14 @@
 <!doctype html>
 <html>
 	<head>
-		<title>Sable Test Harness</title>
-		<script src="/sable/sable.js"></script>
+		<title>K Test Harness</title>
+		<script src="/k/k.js"></script>
 		<script src="/controller/controller.api.js"></script>
 		<script src="/libcurl/index.js"></script>
 		<script src="/runway-cleartext-https-transport.js"></script>
 	</head>
 	<body>
-		<h1>Sable Test Harness</h1>
+		<h1>K Test Harness</h1>
 		<div id="status">Initializing...</div>
 		<button id="reload-btn" style="display: none; margin: 8px 0">
 			🔄 Reload Test
@@ -22,11 +22,11 @@
 			const statusEl = document.getElementById("status");
 			const testframe = document.getElementById("testframe");
 			const reloadBtn = document.getElementById("reload-btn");
-			const { Controller } = $sableController;
+			const { Controller } = $kController;
 			const LibcurlClient = window.LibcurlTransport.LibcurlClient;
 
 			let controller;
-			let sableFrame;
+			let kFrame;
 
 			async function init() {
 				statusEl.textContent = "Registering service worker...";
@@ -80,8 +80,8 @@
 
 				await controller.ready;
 
-				sableFrame = controller.createFrame(testframe);
-				window.__runwaySableFrame = sableFrame;
+				kFrame = controller.createFrame(testframe);
+				window.__runwayKFrame = kFrame;
 
 				statusEl.textContent = "Ready - waiting for test...";
 
@@ -92,11 +92,11 @@
 					reloadBtn.style.display = "inline-block";
 					// injectTestFunctions();
 					console.log("navigating to", url);
-					sableFrame.go(url);
+					kFrame.go(url);
 				};
 
 				window.__runwayGetProxiedUrl = (url) => {
-					return $sable.rewriteUrl(url, sableFrame.context, {
+					return $k.rewriteUrl(url, kFrame.context, {
 						origin: new URL(location.href),
 						base: new URL(location.href),
 					});

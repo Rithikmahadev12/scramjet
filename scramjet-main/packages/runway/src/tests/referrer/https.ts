@@ -2,7 +2,7 @@ import { EXPECT_DOWNGRADE, POLICIES, referrerTest } from "./fixture.ts";
 
 // An https page, and the requests it makes to http: the "strict" policies and
 // no-referrer-when-downgrade send nothing on a downgrade. These need hostnames
-// the runway transport can pretend are https, so run in sable only.
+// the runway transport can pretend are https, so run in k only.
 
 export default [
 	referrerTest({
@@ -60,7 +60,7 @@ export default [
 	}),
 	referrerTest({
 		name: "referrer-top-level-navigation-has-no-referrer",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 		assertEqual(document.referrer, "", "a navigation the embedder started has no referrer");
 		`,

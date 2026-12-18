@@ -8,9 +8,9 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv8p3-relay-before-hook",
-		sableOnly: true,
+		kOnly: true,
 		js: `
-  const SJ = Symbol.for("sable client global");
+  const SJ = Symbol.for("k client global");
   const parentClient = window[SJ];
   assert(parentClient, "client reachable");
   const f = document.createElement("iframe");
@@ -35,12 +35,12 @@ export default [
 	}),
 	basicTest({
 		name: "rv8p3-rawrelay-on-instance",
-		sableOnly: true,
+		kOnly: true,
 		js: `
   // packages/inject/src/emulators/alwaysLastBubble.ts does this for every
   // click/auxclick/contextmenu reaching a link: RawRelay the *event instance's*
   // stopPropagation, with a handler that throws outside its own listener
-  const client = window[Symbol.for("sable client global")];
+  const client = window[Symbol.for("k client global")];
   const e1 = new Event("x");
   client.RawRelay(e1, "stopPropagation", { apply() { throw new Error("emulator handler ran for another event"); } });
   const e2 = new Event("y");

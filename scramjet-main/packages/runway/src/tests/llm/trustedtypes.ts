@@ -74,7 +74,7 @@ export default [
 		name: "trustedtypes-create-policy-basic",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-basic-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-basic-" + Math.random().toString(36).slice(2, 10);
 			const pol = tt.createPolicy(name, {
 				createHTML: (s) => "[" + s + "]",
 				createScript: (s) => "/*" + s + "*/",
@@ -98,14 +98,14 @@ export default [
 			assert(u instanceof window.TrustedScriptURL, "createScriptURL result must be TrustedScriptURL");
 		`,
 	}),
-	// this can actually throw if its enabled in the csp, we dont emulate csp in sable
+	// this can actually throw if its enabled in the csp, we dont emulate csp in k
 	// https://developer.mozilla.org/en-US/docs/Web/API/TrustedTypePolicyFactory/createPolicy#exceptions
 	/*
 	basicTest({
 		name: "trustedtypes-policy-duplicate-name-throws",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-dup-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-dup-" + Math.random().toString(36).slice(2, 10);
 			tt.createPolicy(name, { createHTML: (s) => s });
 			let threw = false;
 			try {
@@ -121,7 +121,7 @@ export default [
 		name: "trustedtypes-policy-missing-callback",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-miss-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-miss-" + Math.random().toString(36).slice(2, 10);
 			// Policy with only createHTML implemented
 			const pol = tt.createPolicy(name, { createHTML: (s) => s });
 
@@ -144,7 +144,7 @@ export default [
 		name: "trustedtypes-policy-callback-receives-original-input",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-in-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-in-" + Math.random().toString(36).slice(2, 10);
 			let captured;
 			let capturedExtras;
 			const pol = tt.createPolicy(name, {
@@ -168,7 +168,7 @@ export default [
 		name: "trustedtypes-policy-coerces-non-string-input",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-coerce-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-coerce-" + Math.random().toString(36).slice(2, 10);
 			let captured;
 			const pol = tt.createPolicy(name, {
 				createHTML: (input) => {
@@ -188,7 +188,7 @@ export default [
 		name: "trustedtypes-is-helpers",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-is-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-is-" + Math.random().toString(36).slice(2, 10);
 			const pol = tt.createPolicy(name, {
 				createHTML: (s) => s,
 				createScript: (s) => s,
@@ -281,7 +281,7 @@ export default [
 		name: "trustedtypes-innerhtml-with-trusted",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-ih-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-ih-" + Math.random().toString(36).slice(2, 10);
 			const pol = tt.createPolicy(name, { createHTML: (s) => s });
 			const html = pol.createHTML("<b>hello</b><i>world</i>");
 			const div = document.createElement("div");
@@ -300,7 +300,7 @@ export default [
 	basicTest({
 		name: "trustedtypes-innerhtml-with-string-still-works",
 		js: `
-			// sable strips CSP so a plain string assignment to innerHTML must
+			// k strips CSP so a plain string assignment to innerHTML must
 			// continue to work regardless of whether a default policy exists.
 			const div = document.createElement("div");
 			div.innerHTML = "<span>raw</span>";
@@ -315,7 +315,7 @@ export default [
 		name: "trustedtypes-script-src-with-trusted",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-sru-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-sru-" + Math.random().toString(36).slice(2, 10);
 			const pol = tt.createPolicy(name, {
 				createScriptURL: (s) => s,
 			});
@@ -332,12 +332,12 @@ export default [
 		name: "trustedtypes-script-text-with-trusted",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-st-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-st-" + Math.random().toString(36).slice(2, 10);
 			const pol = tt.createPolicy(name, { createScript: (s) => s });
 			const ts = pol.createScript("var x = 1;");
 			const script = document.createElement("script");
 			script.text = ts;
-			// either the textContent passed through or sable rewrote it; either
+			// either the textContent passed through or k rewrote it; either
 			// way we should see the variable name in the resulting text.
 			const out = script.textContent || script.text || "";
 			assert(out.indexOf("x") !== -1,
@@ -349,7 +349,7 @@ export default [
 		name: "trustedtypes-iframe-srcdoc-with-trusted",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-sd-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-sd-" + Math.random().toString(36).slice(2, 10);
 			const pol = tt.createPolicy(name, { createHTML: (s) => s });
 			const doc = pol.createHTML("<!doctype html><html><body><p id='hi'>x</p></body></html>");
 			const iframe = document.createElement("iframe");
@@ -391,7 +391,7 @@ export default [
 		name: "trustedtypes-toString-and-toJSON",
 		js: `
 			const tt = window.trustedTypes;
-			const name = "sable-test-ts-" + Math.random().toString(36).slice(2, 10);
+			const name = "k-test-ts-" + Math.random().toString(36).slice(2, 10);
 			const pol = tt.createPolicy(name, {
 				createHTML: (s) => "[" + s + "]",
 			});
@@ -409,8 +409,8 @@ export default [
 		name: "trustedtypes-independent-policies",
 		js: `
 			const tt = window.trustedTypes;
-			const a = "sable-test-ind-a-" + Math.random().toString(36).slice(2, 10);
-			const b = "sable-test-ind-b-" + Math.random().toString(36).slice(2, 10);
+			const a = "k-test-ind-a-" + Math.random().toString(36).slice(2, 10);
+			const b = "k-test-ind-b-" + Math.random().toString(36).slice(2, 10);
 			const polA = tt.createPolicy(a, { createHTML: (s) => "A:" + s });
 			const polB = tt.createPolicy(b, { createHTML: (s) => "B:" + s });
 			assert(polA !== polB, "distinct policies should be distinct objects");

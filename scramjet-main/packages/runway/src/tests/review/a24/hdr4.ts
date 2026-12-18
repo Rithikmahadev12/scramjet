@@ -1,5 +1,5 @@
 import { serverTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 function srv(server) {
 	server.on("request", (req, res) => {
 		const u = new URL(req.url, "http://x");

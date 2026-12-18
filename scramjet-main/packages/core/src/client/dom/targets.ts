@@ -122,7 +122,7 @@ export default function (client: ZClient, self: Self) {
 	// which `form.submit()` does not fire
 	client.Relay("HTMLFormElement.prototype.submit", {
 		apply(ctx) {
-			// eslint-disable-next-line sable-core/no-poisoned-ctx-value
+			// eslint-dik-next-line k-core/no-poisoned-ctx-value
 			const form = ctx.this as Element;
 			if (!settle(form, "target")) settleBase(form);
 		},

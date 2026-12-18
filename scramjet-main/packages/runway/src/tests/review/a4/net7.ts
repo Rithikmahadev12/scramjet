@@ -1,5 +1,5 @@
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const rv = (label, expr) => `
 	try { URL.revokeObjectURL(${expr}); } catch (e) { errs.push(${JSON.stringify(label)} + ": " + e); }
 `;

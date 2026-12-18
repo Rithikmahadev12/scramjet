@@ -39,7 +39,7 @@ export default function (client: ZClient) {
 			 * so delegating this handed a site the scoped name of every database
 			 * every *other* site had ever opened. The origin is the first half of
 			 * that string, so it was both a list of the sites the user had visited
-			 * and a list of what each one stores, plus sable's own
+			 * and a list of what each one stores, plus k's own
 			 * `__zq_db`.
 			 *
 			 * Scoping `open` bought nothing here, the same way scoping a cache name

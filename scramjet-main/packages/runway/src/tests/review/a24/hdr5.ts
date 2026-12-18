@@ -1,5 +1,5 @@
 import { serverTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 let beacons = [];
 function srv(server) {
 	server.on("request", (req, res) => {

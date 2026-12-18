@@ -1,11 +1,11 @@
 export const REGISTRY_URL = "https://registry.npmjs.org/";
-export const SABLE_PACKAGE_NAME = "@m/sable";
+export const K_PACKAGE_NAME = "@m/k";
 
-export const SABLE_CONTROLLER_PACKAGE_NAME = "@m/sable-controller";
-export const SABLE_CONTROLLER_PINNED_MAJOR_VERSION = "0";
+export const K_CONTROLLER_PACKAGE_NAME = "@m/k-controller";
+export const K_CONTROLLER_PINNED_MAJOR_VERSION = "0";
 
-export const SABLE_UTILS_PACKAGE_NAME = "@m/sable-utils";
-export const SABLE_UTILS_PINNED_MAJOR_VERSION = "0";
+export const K_UTILS_PACKAGE_NAME = "@m/k-utils";
+export const K_UTILS_PINNED_MAJOR_VERSION = "0";
 
 export const EPOXY_TRANSPORT_PACKAGE_NAME = "@m/epoxy-transport";
 export const EPOXY_TRANSPORT_PINNED_MAJOR_VERSION = "3";
@@ -21,23 +21,23 @@ export type BootstrapOptions = {
 
 	relayPath: string;
 
-	sableBundlePath: string;
-	sableWasmPath: string;
-	sableUtilsBundlePath: string;
+	kBundlePath: string;
+	kWasmPath: string;
+	kUtilsBundlePath: string;
 
 	epoxyClientPath: string;
 	libcurlClientPath: string;
 	bareClientPath: string;
-	sableControllerApiPath: string;
-	sableControllerInjectPath: string;
-	sableControllerSwPath: string;
+	kControllerApiPath: string;
+	kControllerInjectPath: string;
+	kControllerSwPath: string;
 
 	bootstrapApiPath: string;
 	bootstrapInitPath: string;
 
-	sableVersionPin?: string;
-	sableControllerVersionPin?: string;
-	sableUtilsVersionPin?: string;
+	kVersionPin?: string;
+	kControllerVersionPin?: string;
+	kUtilsVersionPin?: string;
 	epoxyTransportVersionPin?: string;
 	libcurlTransportVersionPin?: string;
 	bareTransportVersionPin?: string;
@@ -53,10 +53,10 @@ export const defaultConfig: Partial<BootstrapOptions> = {
 	bareClientPath: "/clients/bare-client.js",
 	bootstrapInitPath: "/bootstrap-init.js",
 
-	sableControllerApiPath: "/controller/controller.api.js",
-	sableControllerInjectPath: "/controller/controller.inject.js",
-	sableControllerSwPath: "/controller/controller.sw.js",
-	sableBundlePath: "/scram/sable.js",
-	sableWasmPath: "/scram/sable.wasm",
-	sableUtilsBundlePath: "/scram/sable-utils.js",
+	kControllerApiPath: "/controller/controller.api.js",
+	kControllerInjectPath: "/controller/controller.inject.js",
+	kControllerSwPath: "/controller/controller.sw.js",
+	kBundlePath: "/scram/k.js",
+	kWasmPath: "/scram/k.wasm",
+	kUtilsBundlePath: "/scram/k-utils.js",
 };

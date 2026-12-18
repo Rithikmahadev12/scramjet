@@ -4,12 +4,12 @@ import {
 	type Component,
 	createState,
 } from "dreamland/core";
-import { CatchEscapedLinksPlugin, UrlWatcherPlugin } from "@m/sable-utils";
-import { versionInfo } from "@m/sable";
+import { CatchEscapedLinksPlugin, UrlWatcherPlugin } from "@m/k-utils";
+import { versionInfo } from "@m/k";
 import { cachePlugin, controller } from "..";
 import { demoSettingsStore, normalizeHomeUrl } from "../store";
 import homepage from "./homepage.html?raw";
-import type { Frame } from "@m/sable-controller";
+import type { Frame } from "@m/k-controller";
 
 export const browserState = createState({
 	url: demoSettingsStore.homeUrl,
@@ -167,15 +167,15 @@ const BrowserView: Component<
 		});
 		let realHomepage = homepage;
 		realHomepage = realHomepage.replaceAll(
-			"{{SABLE_VERSION}}",
+			"{{K_VERSION}}",
 			String(versionInfo.version),
 		);
 		realHomepage = realHomepage.replaceAll(
-			"{{SABLE_BUILD}}",
+			"{{K_BUILD}}",
 			String(versionInfo.build),
 		);
 		realHomepage = realHomepage.replaceAll(
-			"{{SABLE_DATE_PRETTY}}",
+			"{{K_DATE_PRETTY}}",
 			new Date(versionInfo.date).toLocaleString(undefined, {
 				dateStyle: "short",
 				timeStyle: "short",

@@ -9,7 +9,7 @@ import {
 	unrewriteBlob,
 	URLMeta,
 } from "@rewriters/url";
-import { SableContext } from "@/shared";
+import { KContext } from "@/shared";
 import { parseDeclarativeRefresh } from "./refresh";
 import {
 	_URL,
@@ -75,7 +75,7 @@ export const htmlRules: {
 	[key: string]: "*" | string[] | ((...any: any[]) => string | null);
 	fn: (
 		value: string,
-		context: SableContext,
+		context: KContext,
 		meta: URLMeta,
 		getAttr: (name: string) => string | null,
 	) => string | null;
@@ -127,7 +127,7 @@ export const htmlRules: {
 		// base URL - never against the document base URL it is itself setting.
 		//
 		// It is rewritten because the browser resolves against it too, for
-		// everything sable leaves relative - fragment-only hyperlinks above
+		// everything k leaves relative - fragment-only hyperlinks above
 		// all. Left pointing at the site, `#x` would resolve to the site's real
 		// URL and navigate out of the relay. A base that names the document
 		// itself is its real URL, so that `#x` resolved against it is still in

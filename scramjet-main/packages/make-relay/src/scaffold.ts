@@ -28,7 +28,7 @@ async function template(template: string, projectName: string) {
 			await copyLocalTemplate(template, projectName);
 		} else {
 			await downloadTemplate(
-				`github:m/sable/packages/create-relay-app/templates/${template}`,
+				`github:m/k/packages/create-relay-app/templates/${template}`,
 				{
 					force: false,
 					provider: "github",

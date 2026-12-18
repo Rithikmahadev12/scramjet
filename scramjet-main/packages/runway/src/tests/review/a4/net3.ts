@@ -1,6 +1,6 @@
 import { t } from "./net.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const frame = `
 	const f = document.createElement("iframe");

@@ -1037,7 +1037,7 @@ function cookiePageTest(entryPath: string): Test {
 		port: 0,
 		scheme: "http",
 		path: basePath,
-		sableOnly: true,
+		kOnly: true,
 		reloadHarness: true,
 		timeoutMs: 90000,
 		async start({ pass, fail }) {

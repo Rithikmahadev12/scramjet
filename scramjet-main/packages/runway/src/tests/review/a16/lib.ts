@@ -15,12 +15,12 @@ export function site(
 	name: string,
 	files: Files,
 	opts: {
-		sableOnly?: boolean;
+		kOnly?: boolean;
 	} = {},
 ) {
 	return serverTest({
 		name,
-		sableOnly: opts.sableOnly ?? false,
+		kOnly: opts.kOnly ?? false,
 		start: async (server) => {
 			server.on("request", (req, res) => {
 				const url = req.url || "/";

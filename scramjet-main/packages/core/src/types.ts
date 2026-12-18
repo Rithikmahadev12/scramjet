@@ -1,8 +1,8 @@
 /**
- * Version information for the current Sable build.
+ * Version information for the current K build.
  * Contains both the semantic version string and the git commit hash for build identification.
  */
-export interface SableVersionInfo {
+export interface KVersionInfo {
 	/** The semantic version */
 	version: string;
 	/** The git commit hash that this build was created from */
@@ -12,7 +12,7 @@ export interface SableVersionInfo {
 }
 
 /**
- * Sable Feature Flags, configured at build time
+ * K Feature Flags, configured at build time
  */
 /**
  * How a stack frame is traced back to the script that owns it, which is what
@@ -38,9 +38,9 @@ export interface SableVersionInfo {
  */
 export type IncumbencyMode = "pst" | "stamp" | "lazystamp" | "none";
 
-export type SableFlags = {
+export type KFlags = {
 	syncxhr: boolean;
-	disableComputedWrap: boolean;
+	dikComputedWrap: boolean;
 	rewriterLogs: boolean;
 	captureErrors: boolean;
 	cleanErrors: boolean;
@@ -53,7 +53,7 @@ export type SableFlags = {
 	encapsulateWorkers: boolean;
 };
 
-export interface SableConfig {
+export interface KConfig {
 	globals: {
 		wrapfn: string;
 		wrappropertybase: string;
@@ -72,20 +72,20 @@ export interface SableConfig {
 		tempcalleeid: string;
 		tempunusedid: string;
 	};
-	flags: SableFlags;
+	flags: KFlags;
 	maskedfiles: string[];
 }
 
 /**
- * The config for Sable initialization.
+ * The config for K initialization.
  */
-export interface SableInitConfig extends Omit<SableConfig, "codec" | "flags"> {
-	flags: Partial<SableFlags>;
+export interface KInitConfig extends Omit<KConfig, "codec" | "flags"> {
+	flags: Partial<KFlags>;
 	codec: {
 		encode: (url: string) => string;
 		decode: (url: string) => string;
 	};
 }
 
-//eslint-disable-next-line
+//eslint-dik-next-line
 export type AnyFunction = Function;

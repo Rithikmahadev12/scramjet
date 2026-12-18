@@ -4,7 +4,7 @@ import { serverTest } from "../../../testcommon.ts";
 
 const FILES: Record<string, string> = {
 	"/wl/proc.js": `import { v } from "./dep.js"; import * as rel from "../top-dep.js";
-class P extends AudioWorkletProcessor { constructor() { super(); this.port.postMessage({ v, rel: rel.t, meta: import.meta.url, glob: Object.getOwnPropertyNames(globalThis).filter((k) => /sable|^\\$/.test(k)) }); } process() { return true; } }
+class P extends AudioWorkletProcessor { constructor() { super(); this.port.postMessage({ v, rel: rel.t, meta: import.meta.url, glob: Object.getOwnPropertyNames(globalThis).filter((k) => /k|^\\$/.test(k)) }); } process() { return true; } }
 registerProcessor("rv20-proc", P);`,
 	"/wl/dep.js": `export const v = "dep";`,
 	"/top-dep.js": `export const t = "top";`,

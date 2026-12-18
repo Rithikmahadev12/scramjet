@@ -92,11 +92,11 @@ type ExpectedFailingTestsFile = {
 	tests: string[];
 };
 
-type HarnessKind = "sable" | "bare";
+type HarnessKind = "k" | "bare";
 
 type ConsistencyIssue = {
 	label: string;
-	sable?: any;
+	k?: any;
 	bare?: any;
 	reason: string;
 };
@@ -137,14 +137,14 @@ function createConsistencyTracker(requireBoth: boolean) {
 		const entry = getEntry(safeLabel);
 		entry.values[source] = value;
 
-		if (!entry.settled && "sable" in entry.values && "bare" in entry.values) {
-			const sableValue = entry.values.sable;
+		if (!entry.settled && "k" in entry.values && "bare" in entry.values) {
+			const kValue = entry.values.k;
 			const bareValue = entry.values.bare;
-			if (!isDeepStrictEqual(sableValue, bareValue)) {
+			if (!isDeepStrictEqual(kValue, bareValue)) {
 				entry.settled = true;
 				issues.push({
 					label: safeLabel,
-					sable: sableValue,
+					k: kValue,
 					bare: bareValue,
 					reason: "Values differ",
 				});
@@ -182,7 +182,7 @@ function createConsistencyTracker(requireBoth: boolean) {
 				if (!entry.settled) {
 					issues.push({
 						label,
-						sable: entry.values.sable,
+						k: entry.values.k,
 						bare: entry.values.bare,
 						reason: "Timed out waiting for both values",
 					});
@@ -505,7 +505,7 @@ async function runTestOnHarness(
 	await page.evaluate(
 		({ mode, debugTrampolines }) => {
 			const harness = window as any;
-			const config = harness.__runwayController?.sableConfig;
+			const config = harness.__runwayController?.kConfig;
 			if (!config) return;
 			if (!harness.__runwayIncumbencyDefaults) {
 				harness.__runwayIncumbencyDefaults = {
@@ -582,7 +582,7 @@ async function runTestOnHarness(
 		}
 
 		const runwayToken = crypto.randomUUID();
-		const testUrl = test.topLevelSable
+		const testUrl = test.topLevelK
 			? runwayTestTargetUrl(test)
 			: appendRunwayToken(
 					runwayTestTargetUrl(test),
@@ -591,13 +591,13 @@ async function runTestOnHarness(
 				);
 		const harnessResultPromise = waitForResult(
 			timeout,
-			test.topLevelSable ? undefined : runwayToken,
+			test.topLevelK ? undefined : runwayToken,
 		);
 		let result: TestResult;
 		let topLevelPage: Page | null = null;
 		let stopWatchingTopLevelPage: (() => void) | null = null;
 		let topLevelNavigationPromise: Promise<void> | null = null;
-		if (test.topLevelSable) {
+		if (test.topLevelK) {
 			const relayedUrl = await page.evaluate((url) => {
 				if (typeof (window as any).__runwayGetRelayedUrl === "function") {
 					return (window as any).__runwayGetRelayedUrl(url);
@@ -720,7 +720,7 @@ async function runTestOnHarness(
 		if (!page.isClosed())
 			await page.evaluate(() => {
 				const harness = window as any;
-				const config = harness.__runwayController?.sableConfig;
+				const config = harness.__runwayController?.kConfig;
 				const defaults = harness.__runwayIncumbencyDefaults;
 				if (!config || !defaults) return;
 				config.flags.incumbency = defaults.mode;
@@ -796,7 +796,7 @@ async function main() {
 	}
 	if (fastMode) {
 		console.log(
-			"⚡ Fast mode: reusing one sable harness instance per worker and skipping bare tests\n",
+			"⚡ Fast mode: reusing one k harness instance per worker and skipping bare tests\n",
 		);
 	}
 	if (updateFailingTests) {
@@ -815,18 +815,18 @@ async function main() {
 
 	const needsHarness = tests.some((test) => !test.directFn);
 	const needsBareHarness =
-		runBareTests && tests.some((test) => !test.directFn && !test.sableOnly);
-	let sableUrl = "";
+		runBareTests && tests.some((test) => !test.directFn && !test.kOnly);
+	let kUrl = "";
 	let bareUrl = "";
 	let browser: Browser | null = null;
 	if (needsHarness) {
 		// Start the harness servers
 		const { startHarness, PORT: HARNESS_PORT } = await import(
-			"./harness/sable/index.ts"
+			"./harness/k/index.ts"
 		);
 		await startHarness();
-		sableUrl = `http://localhost:${HARNESS_PORT}`;
-		console.log(`📡 Sable harness running at ${sableUrl}`);
+		kUrl = `http://localhost:${HARNESS_PORT}`;
+		console.log(`📡 K harness running at ${kUrl}`);
 		if (needsBareHarness) {
 			const { startBareHarness, BARE_PORT } = await import(
 				"./harness/bare/index.ts"
@@ -851,7 +851,7 @@ async function main() {
 		console.error("💥 uncaught exception in a test server:", error);
 	});
 
-	const coverageEnabled = process.env.SABLE_COVERAGE === "1";
+	const coverageEnabled = process.env.K_COVERAGE === "1";
 	const coverageEntries: Array<{
 		url: string;
 		functions: any;
@@ -884,7 +884,7 @@ async function main() {
 			writeBlock(
 				[
 					`\n💥 FATAL: ${label} harness failed to initialize: ${statusText}`,
-					"   Check that sable is built and all dependencies are available.\n",
+					"   Check that k is built and all dependencies are available.\n",
 					ghaError(`Harness failed to initialize: ${label}: ${statusText}`),
 				],
 				process.stderr,
@@ -907,17 +907,17 @@ async function main() {
 			value: any,
 		) => Promise<void> = async () => {};
 		const workerNeedsBare = needsBareHarness;
-		const createPages = async (installSableBindings: boolean) => {
+		const createPages = async (installKBindings: boolean) => {
 			if (!browser) {
 				throw new Error("Browser is unavailable for harness-based tests");
 			}
 			return {
-				sable: await createTestPage(browser, {
-					name: "sable",
+				k: await createTestPage(browser, {
+					name: "k",
 					onConsistent: (source, label, value) =>
 						consistencyHandler(source, label, value),
 					collectCoverage: coverageEnabled,
-					installBindings: installSableBindings,
+					installBindings: installKBindings,
 				}),
 				bare: workerNeedsBare
 					? await createTestPage(browser, {
@@ -928,12 +928,12 @@ async function main() {
 					: null,
 			};
 		};
-		let sableBindingsInstalled = true;
+		let kBindingsInstalled = true;
 		let testPages = null as Awaited<ReturnType<typeof createPages>> | null;
 		let needsReload = true;
 
 		for (const test of takeTests()) {
-			const runBareForTest = runBareTests && !test.sableOnly;
+			const runBareForTest = runBareTests && !test.kOnly;
 			const consistencyTracker = createConsistencyTracker(runBareForTest);
 			consistencyHandler = consistencyTracker.handle;
 			if (!test.directFn && !fastMode && test.reloadHarness) {
@@ -952,24 +952,24 @@ async function main() {
 						result = { status: "pass" };
 					} else {
 						// Reload pages if needed (first run or after failure)
-						const desiredSableBindings = fastMode ? true : !test.topLevelSable;
+						const desiredKBindings = fastMode ? true : !test.topLevelK;
 						if (
 							!testPages ||
 							needsReload ||
-							desiredSableBindings !== sableBindingsInstalled
+							desiredKBindings !== kBindingsInstalled
 						) {
 							if (testPages) {
-								if (!testPages.sable.page.isClosed()) {
-									await flushCoverage(testPages.sable.page);
+								if (!testPages.k.page.isClosed()) {
+									await flushCoverage(testPages.k.page);
 								}
 								await Promise.all([
-									testPages.sable.cleanup(),
+									testPages.k.cleanup(),
 									testPages.bare?.cleanup(),
 								]);
 							}
-							sableBindingsInstalled = desiredSableBindings;
-							testPages = await createPages(sableBindingsInstalled);
-							await ensureHarnessReady(testPages.sable.page, sableUrl, "Sable");
+							kBindingsInstalled = desiredKBindings;
+							testPages = await createPages(kBindingsInstalled);
+							await ensureHarnessReady(testPages.k.page, kUrl, "K");
 							if (testPages.bare) {
 								await ensureHarnessReady(testPages.bare.page, bareUrl, "Bare");
 							}
@@ -992,13 +992,13 @@ async function main() {
 							started = true;
 						}
 
-						const sablePromise = runTestOnHarness(
-							testPages.sable.page,
-							testPages.sable.context,
-							testPages.sable.waitForResult,
-							testPages.sable.cancelWaitForResult,
-							testPages.sable.getOkCount,
-							testPages.sable.watchPage,
+						const kPromise = runTestOnHarness(
+							testPages.k.page,
+							testPages.k.context,
+							testPages.k.waitForResult,
+							testPages.k.cancelWaitForResult,
+							testPages.k.getOkCount,
+							testPages.k.watchPage,
 							test,
 							serverResult,
 							test.timeoutMs,
@@ -1017,22 +1017,20 @@ async function main() {
 								)
 							: null;
 
-						const [sableResult, bareResult] = runBareForTest
-							? await Promise.all([sablePromise, barePromise!])
-							: [await sablePromise, null];
+						const [kResult, bareResult] = runBareForTest
+							? await Promise.all([kPromise, barePromise!])
+							: [await kPromise, null];
 
 						let computedResult: TestResult;
 						if (!runBareForTest) {
-							computedResult = sableResult;
+							computedResult = kResult;
 						} else if (
-							sableResult.status !== "pass" ||
+							kResult.status !== "pass" ||
 							bareResult!.status !== "pass"
 						) {
 							const failures: string[] = [];
-							if (sableResult.status !== "pass") {
-								failures.push(
-									`sable: ${sableResult.message || sableResult.status}`,
-								);
+							if (kResult.status !== "pass") {
+								failures.push(`k: ${kResult.message || kResult.status}`);
 							}
 							if (bareResult!.status !== "pass") {
 								failures.push(
@@ -1042,7 +1040,7 @@ async function main() {
 							computedResult = {
 								status: "fail",
 								message: failures.join(" | "),
-								details: { sable: sableResult, bare: bareResult },
+								details: { k: kResult, bare: bareResult },
 							};
 						} else {
 							// Both sides have finished, so every value either will send is
@@ -1129,8 +1127,8 @@ async function main() {
 		}
 
 		if (testPages) {
-			await Promise.all([testPages.sable.cleanup(), testPages.bare?.cleanup()]);
-			await flushCoverage(testPages.sable.page);
+			await Promise.all([testPages.k.cleanup(), testPages.bare?.cleanup()]);
+			await flushCoverage(testPages.k.page);
 		}
 	};
 
@@ -1166,11 +1164,11 @@ async function main() {
 	await browser?.close();
 
 	if (coverageEnabled && needsHarness) {
-		const sableEntries = coverageEntries.filter((entry) =>
-			entry.url?.includes("/sable/sable.js"),
+		const kEntries = coverageEntries.filter((entry) =>
+			entry.url?.includes("/k/k.js"),
 		);
-		const sableRoot = path.resolve(__dirname, "..", "..", "..");
-		const coreRoot = path.join(sableRoot, "packages", "core");
+		const kRoot = path.resolve(__dirname, "..", "..", "..");
+		const coreRoot = path.join(kRoot, "packages", "core");
 		const allowedRoots = [
 			path.join(coreRoot, "src"),
 			path.join(coreRoot, "rewriter", "src"),
@@ -1181,18 +1179,18 @@ async function main() {
 		const { createCoverageMap } = istanbulCoverage as typeof istanbulCoverage;
 		const coverageMap = createCoverageMap({});
 
-		if (sableEntries.length > 0) {
-			const sableBundlePath = path.join(
+		if (kEntries.length > 0) {
+			const kBundlePath = path.join(
 				__dirname,
 				"..",
 				"node_modules",
 				"@m",
-				"sable",
+				"k",
 				"dist",
-				"sable.js",
+				"k.js",
 			);
-			const mapPath = `${sableBundlePath}.map`;
-			const bundleSource = await readFile(sableBundlePath, "utf-8");
+			const mapPath = `${kBundlePath}.map`;
+			const bundleSource = await readFile(kBundlePath, "utf-8");
 			const rawMap = JSON.parse(await readFile(mapPath, "utf-8"));
 			rawMap.sourceRoot = "";
 			rawMap.sources = rawMap.sources.map((source: string) => {
@@ -1200,12 +1198,12 @@ async function main() {
 					.replace(/^webpack:\/\/\$?[^/]*\//, "")
 					.replace(/^\.?\//, "");
 				if (normalized.startsWith("packages/")) {
-					return path.join(sableRoot, normalized);
+					return path.join(kRoot, normalized);
 				}
 				return normalized;
 			});
-			for (const entry of sableEntries) {
-				const converter = v8toIstanbul(sableBundlePath, 0, {
+			for (const entry of kEntries) {
+				const converter = v8toIstanbul(kBundlePath, 0, {
 					source: bundleSource,
 					originalSource: bundleSource,
 					sourceMap: { sourcemap: rawMap },
@@ -1226,7 +1224,7 @@ async function main() {
 			if (normalizedPosix.includes("node_modules/")) continue;
 			if (!normalizedPosix.includes("packages/core/")) continue;
 			const resolved = normalizedPosix.startsWith("packages/")
-				? path.join(sableRoot, normalizedPosix)
+				? path.join(kRoot, normalizedPosix)
 				: filePath;
 			if (allowedRoots.some((root) => resolved.startsWith(root))) {
 				filteredCoverage[resolved] = data;
@@ -1234,7 +1232,7 @@ async function main() {
 		}
 
 		await writeFile(
-			path.join(coverageDir, "sable-coverage.json"),
+			path.join(coverageDir, "k-coverage.json"),
 			JSON.stringify(filteredCoverage, null, 2),
 			"utf-8",
 		);
@@ -1243,7 +1241,7 @@ async function main() {
 		const formatSummary = (item: typeof summary.lines) =>
 			`${item.pct.toFixed(1)}% (${item.covered}/${item.total})`;
 		console.log(
-			`\n📊 Sable TS coverage written to coverage/sable-coverage.json (${Object.keys(filteredCoverage).length} files)`,
+			`\n📊 K TS coverage written to coverage/k-coverage.json (${Object.keys(filteredCoverage).length} files)`,
 		);
 		console.log(
 			`📈 Coverage summary: lines ${formatSummary(summary.lines)}, statements ${formatSummary(summary.statements)}, functions ${formatSummary(summary.functions)}, branches ${formatSummary(summary.branches)}`,
@@ -1282,12 +1280,12 @@ async function main() {
 		}
 
 		await writeFile(
-			path.join(coverageDir, "sable-uncovered-functions.json"),
+			path.join(coverageDir, "k-uncovered-functions.json"),
 			JSON.stringify(uncoveredFunctions, null, 2),
 			"utf-8",
 		);
 		console.log(
-			`🧭 Uncovered functions written to coverage/sable-uncovered-functions.json (${uncoveredFunctions.length} entries)`,
+			`🧭 Uncovered functions written to coverage/k-uncovered-functions.json (${uncoveredFunctions.length} entries)`,
 		);
 	} else if (coverageEnabled) {
 		console.log(
@@ -1316,7 +1314,7 @@ async function main() {
 					name: r.test.name,
 					status: r.result.status,
 					message: r.result.message,
-					sable: side((r.result as any).details?.sable),
+					k: side((r.result as any).details?.k),
 					bare: side((r.result as any).details?.bare),
 					duration: r.duration,
 				})),

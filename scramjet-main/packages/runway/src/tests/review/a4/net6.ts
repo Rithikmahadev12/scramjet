@@ -1,7 +1,7 @@
 import { serverTest } from "../../../testcommon.ts";
 import { WebSocketServer } from "ws";
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 export default [
 	t(
 		"rv4-f-ws-refused-events",

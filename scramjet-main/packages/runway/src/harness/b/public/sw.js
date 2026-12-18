@@ -9,7 +9,7 @@ self.addEventListener("activate", (event) => {
 });
 
 addEventListener("fetch", (e) => {
-	if ($sableController.shouldRoute(e)) {
-		e.respondWith($sableController.route(e));
+	if ($kController.shouldRoute(e)) {
+		e.respondWith($kController.route(e));
 	}
 });

@@ -126,7 +126,7 @@ export default [
 			await K("domparser.proto", () => { const p = new MyDOMParser(); const d = p.parseFromString("<a href='/x'>x</a>", "text/html"); return [p instanceof MyDOMParser, d.querySelector("a").getAttribute("href")].join(); });
 			await K("ce.append", () => { const e = new MyEl(); holder.textContent = ""; holder.append(e); return [e.dataset.c, holder.innerHTML].join(); });
 			await K("ce.createElement", () => { const e = document.createElement("rv-el"); holder.textContent = ""; holder.append(e); return [e instanceof MyEl, e.dataset.c].join(); });
-			await K("ce.customizedBuiltin", () => { const a = new MyAnchor(); a.href = "/cb"; holder.textContent = ""; holder.append(a); return [a instanceof MyAnchor, a.href.replace(location.origin, "O"), a.getAttribute("href"), holder.innerHTML.includes("sable")].join(); });
+			await K("ce.customizedBuiltin", () => { const a = new MyAnchor(); a.href = "/cb"; holder.textContent = ""; holder.append(a); return [a instanceof MyAnchor, a.href.replace(location.origin, "O"), a.getAttribute("href"), holder.innerHTML.includes("k")].join(); });
 			await K("ce.innerHTML", () => { holder.innerHTML = '<a is="rv-a" href="/cb2">x</a><rv-el></rv-el>'; return [holder.firstChild instanceof MyAnchor, holder.firstChild.href.replace(location.origin, "O"), holder.lastChild.dataset.c].join(); });
 			await K("cache.subclass", async () => { const c = await caches.open("rv17s"); await c.put(new MyReq(ABS + "?cs"), new MyResp("cs")); const m = await c.match(new MyReq(ABS + "?cs")); const ks = await c.keys(); await caches.delete("rv17s"); return [m && await m.text(), ks.length, ks[0] && ks[0].url.replace(location.origin, "O")].join(); });
 		`,

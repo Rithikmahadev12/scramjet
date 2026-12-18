@@ -191,7 +191,7 @@ export class EntityDecoder {
 	private runConsumed = 0;
 
 	/**
-	 * Resets the instance to make it reusable.
+	 * Resets the instance to make it reuk.
 	 * @param decodeMode Entity decoding mode to use.
 	 */
 	startEntity(decodeMode: DecodingMode): void {

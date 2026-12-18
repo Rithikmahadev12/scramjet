@@ -1,5 +1,5 @@
 import { css, createDelegate, type Component } from "dreamland/core";
-import type { Frame } from "@m/sable-controller";
+import type { Frame } from "@m/k-controller";
 import FlagEditor from "./components/FlagEditor";
 import BrowserView from "./pages/BrowserView";
 import RequestViewer from "./pages/RequestViewer";

@@ -3,22 +3,22 @@ import { BareResponse, type ProxyTransport } from "@m/proxy-transports";
 import { deepmerge } from "@fastify/deepmerge";
 import {
 	CookieJar,
-	defaultConfig as sableDefaultConfig,
+	defaultConfig as kDefaultConfig,
 	rewriteUrl,
-	SableFetchHandler,
-	SableHeaders,
+	KFetchHandler,
+	KHeaders,
 	setWasm,
 	splitFragment,
 	Tap,
 	type CookieSyncOptions,
 	type FetchHooks,
-	type SableConfig,
-	type SableContext,
-	type SableFlags,
-	type SableInterface,
+	type KConfig,
+	type KContext,
+	type KFlags,
+	type KInterface,
 	Plugin,
 	unrewriteUrl,
-} from "@m/sable";
+} from "@m/k";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
 	FrameInitHooks,
@@ -30,7 +30,7 @@ import type {
 	WebSocketMessage,
 	FrameErrorHooks,
 } from "./types";
-import { assertRuntimeSableVersion } from "./version";
+import { assertRuntimeKVersion } from "./version";
 
 export { versionInfo } from "./version";
 export type Config = {
@@ -62,9 +62,9 @@ export const config: Config = {
 	},
 };
 
-const kcfg: Partial<SableConfig> = {
+const kcfg: Partial<KConfig> = {
 	flags: {
-		...sableDefaultConfig.flags,
+		...kDefaultConfig.flags,
 	},
 	maskedfiles: ["inject.js", "saxbr.j"],
 };
@@ -202,7 +202,7 @@ type ControllerInit = {
 	serviceworker: ServiceWorker;
 	transport: ProxyTransport;
 	config?: Partial<Config>;
-	kcfg?: Partial<SableConfig>;
+	kcfg?: Partial<KConfig>;
 };
 
 type FrameOptions = {
@@ -211,13 +211,13 @@ type FrameOptions = {
 	 * Overrides of the controller's flags for this frame, and for everything
 	 * loaded in it: its subframes and workers run with the same flags.
 	 */
-	flags?: Partial<SableFlags>;
+	flags?: Partial<KFlags>;
 };
 
 export class Controller {
 	id: string;
 	config: Config;
-	kcfg: SableConfig;
+	kcfg: KConfig;
 	prefix: string;
 	cookieJar = new CookieJar();
 	frames: Frame[] = [];
@@ -253,7 +253,7 @@ export class Controller {
 		void this.loadSavedCookies();
 	};
 
-	private async loadSableWasm() {
+	private async loadKWasm() {
 		if (this.wasmAlreadyFetched) {
 			return;
 		}
@@ -305,7 +305,7 @@ export class Controller {
 					];
 				}
 
-				const sjheaders = SableHeaders.fromRawHeaders(data.initialHeaders);
+				const sjheaders = KHeaders.fromRawHeaders(data.initialHeaders);
 
 				const fetchresponse = await frame.fetchHandler.handleFetch({
 					initialHeaders: sjheaders,
@@ -450,11 +450,11 @@ export class Controller {
 	};
 
 	constructor(public init: ControllerInit) {
-		assertRuntimeSableVersion();
+		assertRuntimeKVersion();
 		this.id = makeId();
 		this.config = deepMerge(config, init.config || {}) as Config;
-		this.kcfg = deepMerge(kcfg, sableDefaultConfig);
-		this.kcfg = deepMerge(this.kcfg, init.kcfg || {}) as SableConfig;
+		this.kcfg = deepMerge(kcfg, kDefaultConfig);
+		this.kcfg = deepMerge(this.kcfg, init.kcfg || {}) as KConfig;
 		this.prefix = this.config.prefix + this.id + "/";
 		this.serviceWorkerController = init.serviceworker;
 
@@ -462,7 +462,7 @@ export class Controller {
 			new Promise<void>((resolve) => {
 				this.readyResolve = resolve;
 			}),
-			this.loadSableWasm(),
+			this.loadKWasm(),
 			this.loadSavedCookies(true),
 		]).then(() => undefined);
 
@@ -659,13 +659,13 @@ function base64Encode(text: string) {
 
 function yieldGetInjectScripts(
 	config: Config,
-	sjconfig: SableConfig,
+	sjconfig: KConfig,
 	prefix: URL,
 	cookieJar: CookieJar,
 	codecEncode: (input: string) => string,
 	codecDecode: (input: string) => string,
 ) {
-	const getInjectScripts: SableInterface["getInjectScripts"] = (
+	const getInjectScripts: KInterface["getInjectScripts"] = (
 		meta,
 		_root,
 		htmlcontext,
@@ -715,15 +715,15 @@ export class Frame {
 	 * The controller's config with this frame's flags applied. A frame with its
 	 * own flags takes a copy when it is created.
 	 */
-	kcfg: SableConfig;
-	fetchHandler: SableFetchHandler;
+	kcfg: KConfig;
+	fetchHandler: KFetchHandler;
 	hooks: {
 		fetch: FetchHooks;
 		init: FrameInitHooks;
 		error: FrameErrorHooks;
 	};
 
-	get context(): SableContext {
+	get context(): KContext {
 		return {
 			config: this.kcfg,
 			prefix: new URL(this.prefix, location.href),
@@ -798,7 +798,7 @@ export class Frame {
 				}
 			: controller.kcfg;
 
-		this.fetchHandler = new SableFetchHandler({
+		this.fetchHandler = new KFetchHandler({
 			crossOriginIsolated: self.crossOriginIsolated,
 			context: this.context,
 			transport: controller.transport,

@@ -1,5 +1,5 @@
 import { serverTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 function big(res, n, size) {
 	for (let i = 0; i < n; i++) res.setHeader("X-Big-" + i, "v".repeat(size));
 }

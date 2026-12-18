@@ -201,13 +201,13 @@ class TscAliasRewritePlugin {
 }
 
 // Project directories
-const sabledir = join(__dirname, "packages/core");
+const kledir = join(__dirname, "packages/core");
 const controllerdir = join(__dirname, "packages/controller");
 const utilsdir = join(__dirname, "packages/utils");
 const bootstrapdir = join(__dirname, "packages/bootstrap");
 const createrelayappdir = join(__dirname, "packages/create-relay-app");
 
-const wasmPath = join(sabledir, "dist/sable.wasm");
+const wasmPath = join(kledir, "dist/k.wasm");
 let wasmB64: string;
 try {
 	wasmB64 = (await readFile(wasmPath)).toString("base64");
@@ -295,7 +295,7 @@ const createGenericConfig = (options: Partial<RspackOptions>) => {
 	return defineConfig(merge<RspackOptions>(def as RspackOptions, options));
 };
 
-type SableBuildConfig = {
+type KBuildConfig = {
 	entry: RspackOptions["entry"];
 	output: RspackOptions["output"];
 	rewriterWasm: string;
@@ -322,8 +322,8 @@ function buildInfoDefines(version: string) {
 	});
 }
 
-// Common configuration options for sable builds
-const createSableConfig = (options: SableBuildConfig) => {
+// Common configuration options for k builds
+const createKConfig = (options: KBuildConfig) => {
 	const { entry, output, rewriterWasm, extraConfig = {}, name } = options;
 
 	return createGenericConfig({
@@ -331,20 +331,20 @@ const createSableConfig = (options: SableBuildConfig) => {
 		entry,
 		resolve: {
 			alias: {
-				"@rewriters": join(sabledir, "src/shared/rewriters"),
-				"@client": join(sabledir, "src/client"),
-				"@": join(sabledir, "src"),
+				"@rewriters": join(kledir, "src/shared/rewriters"),
+				"@client": join(kledir, "src/client"),
+				"@": join(kledir, "src"),
 			},
 		},
 		output,
 		plugins: [
 			// new TsCheckerRspackPlugin({
 			// 	typescript: {
-			// 		configFile: resolve(sabledir, "tsconfig.json"),
+			// 		configFile: resolve(kledir, "tsconfig.json"),
 			// 	},
 			// }),
 			new rspack.ProvidePlugin({
-				dbg: [join(sabledir, "src/log.ts"), "default"],
+				dbg: [join(kledir, "src/log.ts"), "default"],
 			}),
 			new rspack.DefinePlugin({
 				REWRITERWASM: rewriterWasm,
@@ -364,17 +364,17 @@ const createSableConfig = (options: SableBuildConfig) => {
 };
 
 const sjpackagemeta = JSON.parse(
-	await readFile(join(sabledir, "package.json"), "utf-8"),
+	await readFile(join(kledir, "package.json"), "utf-8"),
 );
 // IIFE build that does NOT bundle the wasm, exposes global $yebese
-const iifeConfig = createSableConfig({
-	name: "sable-iife",
+const iifeConfig = createKConfig({
+	name: "k-iife",
 	entry: {
-		main: join(sabledir, "src/index.ts"),
+		main: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "sable.js",
-		path: join(sabledir, "dist"),
+		filename: "k.js",
+		path: join(kledir, "dist"),
 		iife: true,
 		library: {
 			type: "assign",
@@ -390,14 +390,14 @@ const iifeConfig = createSableConfig({
 });
 
 // IIFE build that BUNDLES the wasm and exposes global $yebese
-const iifeBundledConfig = createSableConfig({
-	name: "sable-iife-bundled",
+const iifeBundledConfig = createKConfig({
+	name: "k-iife-bundled",
 	entry: {
-		bundled: join(sabledir, "src/index.ts"),
+		bundled: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "sable_bundled.js",
-		path: join(sabledir, "dist"),
+		filename: "k_bundled.js",
+		path: join(kledir, "dist"),
 		iife: true,
 		library: {
 			type: "assign",
@@ -438,19 +438,19 @@ const knownCoreIssues: Pick<TsCheckerRspackPluginOptions, "issue"> = {
 // with tsc-alias to resolve path aliases in the generated .d.ts files.
 // Attached only to this build to avoid running a checker worker per config.
 iifeConfig.plugins!.push(
-	createTypeChecker(sabledir, knownCoreIssues),
-	new TscAliasRewritePlugin(join(sabledir, "tsconfig.types.json")),
+	createTypeChecker(kledir, knownCoreIssues),
+	new TscAliasRewritePlugin(join(kledir, "tsconfig.types.json")),
 );
 
 // no wasm bundled, esmodule
-const moduleConfig = createSableConfig({
-	name: "sable-esmodule",
+const moduleConfig = createKConfig({
+	name: "k-esmodule",
 	entry: {
-		bundle: join(sabledir, "src/index.ts"),
+		bundle: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "sable.mjs",
-		path: join(sabledir, "dist"),
+		filename: "k.mjs",
+		path: join(kledir, "dist"),
 		libraryTarget: "module",
 		iife: false,
 	},
@@ -467,22 +467,22 @@ const moduleConfig = createSableConfig({
 });
 moduleConfig.plugins!.push(
 	new ExternalStubPlugin({
-		bundleFilename: "sable.mjs",
-		stubFilename: "sable-external.mjs",
+		bundleFilename: "k.mjs",
+		stubFilename: "k-external.mjs",
 		globalName: "$yebese",
-		outputDir: join(sabledir, "dist"),
+		outputDir: join(kledir, "dist"),
 	}),
 );
 
 // wasm bundled, esmodule
-const moduleBundledConfig = createSableConfig({
-	name: "sable-esmodule-bundled",
+const moduleBundledConfig = createKConfig({
+	name: "k-esmodule-bundled",
 	entry: {
-		bundle: join(sabledir, "src/index.ts"),
+		bundle: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "sable_bundled.mjs",
-		path: join(sabledir, "dist"),
+		filename: "k_bundled.mjs",
+		path: join(kledir, "dist"),
 		libraryTarget: "module",
 		iife: false,
 	},
@@ -502,13 +502,13 @@ const controllermeta = JSON.parse(
 	await readFile(join(controllerdir, "package.json"), "utf-8"),
 );
 const controllerVersionDefines = new rspack.DefinePlugin({
-	SABLE_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
+	K_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
 	CONTROLLER_VERSION: JSON.stringify(controllermeta.version),
 });
 
 const controllerConfig = createGenericConfig({
-	name: "sable-controller",
-	dependencies: ["sable-iife"],
+	name: "k-controller",
+	dependencies: ["k-iife"],
 	entry: {
 		api: join(controllerdir, "src/index.ts"),
 		inject: join(controllerdir, "src/inject.ts"),
@@ -551,18 +551,18 @@ const utilsmeta = JSON.parse(
 	await readFile(join(utilsdir, "package.json"), "utf-8"),
 );
 const utilsVersionDefines = new rspack.DefinePlugin({
-	SABLE_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
+	K_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
 	CONTROLLER_EXPECTED_VERSION: JSON.stringify(controllermeta.version),
 });
 
 const utilsIifeConfig = createGenericConfig({
-	name: "sable-utils-iife",
-	dependencies: ["sable-iife", "sable-controller"],
+	name: "k-utils-iife",
+	dependencies: ["k-iife", "k-controller"],
 	entry: {
 		main: join(utilsdir, "src/index.ts"),
 	},
 	output: {
-		filename: "sable-utils.js",
+		filename: "k-utils.js",
 		path: join(utilsdir, "dist"),
 		iife: true,
 		library: {
@@ -579,13 +579,13 @@ const utilsIifeConfig = createGenericConfig({
 });
 
 const utilsModuleConfig = createGenericConfig({
-	name: "sable-utils-esmodule",
-	dependencies: ["sable-iife", "sable-controller"],
+	name: "k-utils-esmodule",
+	dependencies: ["k-iife", "k-controller"],
 	entry: {
 		main: join(utilsdir, "src/index.ts"),
 	},
 	output: {
-		filename: "sable-utils.mjs",
+		filename: "k-utils.mjs",
 		path: join(utilsdir, "dist"),
 		libraryTarget: "module",
 		iife: false,
@@ -598,8 +598,8 @@ const utilsModuleConfig = createGenericConfig({
 });
 
 const bootstrapConfig = createGenericConfig({
-	name: "sable-bootstrap",
-	dependencies: ["sable-controller"],
+	name: "k-bootstrap",
+	dependencies: ["k-controller"],
 	entry: {
 		server: join(bootstrapdir, "src/server.ts"),
 		client: join(bootstrapdir, "src/client.ts"),
@@ -626,8 +626,8 @@ const bootstrapConfig = createGenericConfig({
 });
 
 const bootstrapStaticConfig = createGenericConfig({
-	name: "sable-bootstrap-static",
-	dependencies: ["sable-controller"],
+	name: "k-bootstrap-static",
+	dependencies: ["k-controller"],
 	entry: {
 		static: join(bootstrapdir, "src/static.ts"),
 	},

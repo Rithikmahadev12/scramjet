@@ -1,23 +1,23 @@
-// NOTE: this is the entrypoint for sable.bundle.js
-// as such it exports everything in sable
-// the entry point for sable.all.js (what most sites wil use) is entry.ts
+// NOTE: this is the entrypoint for k.bundle.js
+// as such it exports everything in k
+// the entry point for k.all.js (what most sites wil use) is entry.ts
 
 import "./global.d";
 import { atob, _Uint8Array } from "@/shared/snapshot";
 import { setWasm } from "@rewriters/wasm";
 import { pstAvailable } from "@/shared/incumbency";
-import { SableVersionInfo, SableConfig } from "./types";
+import { KVersionInfo, KConfig } from "./types";
 
 declare const VERSION: string;
 declare const COMMITHASH: string;
 declare const BUILDDATE: string;
-export const versionInfo: SableVersionInfo = {
+export const versionInfo: KVersionInfo = {
 	version: VERSION,
 	build: COMMITHASH,
 	date: BUILDDATE,
 };
 
-export const defaultConfig: SableConfig = {
+export const defaultConfig: KConfig = {
 	globals: {
 		wrapfn: "$zq$wrap",
 		wrappropertybase: "$zq__",
@@ -38,7 +38,7 @@ export const defaultConfig: SableConfig = {
 	},
 	flags: {
 		syncxhr: false,
-		disableComputedWrap: false,
+		dikComputedWrap: false,
 		rewriterLogs: false,
 		captureErrors: false,
 		cleanErrors: true,
@@ -53,7 +53,7 @@ export const defaultConfig: SableConfig = {
 	maskedfiles: [],
 };
 
-export const defaultConfigDev: SableConfig = {
+export const defaultConfigDev: KConfig = {
 	...defaultConfig,
 	flags: {
 		...defaultConfig.flags,

@@ -73,7 +73,7 @@ function cases() {
 	`,
 		false,
 	);
-	opaqueURL.sableOnly = true;
+	opaqueURL.kOnly = true;
 	return [
 		opaqueURL,
 		windowTest(
@@ -347,7 +347,7 @@ function cases() {
 				if (event.data !== "port-only") return;
 				assertEqual(event.ports.length, 1, "transferred port appears in event.ports");
 				event.ports[0].onmessage = (reply) => {
-					assertEqual(reply.data, "port-reply", "transferred port remains usable");
+					assertEqual(reply.data, "port-reply", "transferred port remains uk");
 					pass();
 				};
 				channel.port1.postMessage("port-reply");
@@ -451,10 +451,10 @@ function cases() {
 				assertEqual(event.data, "port-carried", "payload arrived");
 				assertEqual(event.ports.length, 1, "transferred port is in event.ports");
 				event.ports[0].onmessage = (reply) => {
-					assertEqual(reply.data, "usable", "transferred port is usable");
+					assertEqual(reply.data, "uk", "transferred port is uk");
 					pass();
 				};
-				transferred.port1.postMessage("usable");
+				transferred.port1.postMessage("uk");
 			};
 			carrier.port1.postMessage("port-carried", [transferred.port2]);
 		`,

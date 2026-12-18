@@ -140,7 +140,7 @@ export default [
 			const nav = performance.getEntriesByType("navigation")[0];
 			assertEqual(nav.name, location.href, "navigation timing entry name");
 			assertEqual(new URL("/r", document.baseURI).href, location.origin + "/r",
-				"baseURI is usable as a base");
+				"baseURI is uk as a base");
 		`,
 	}),
 

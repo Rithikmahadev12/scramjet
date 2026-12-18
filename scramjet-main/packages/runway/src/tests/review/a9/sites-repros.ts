@@ -11,7 +11,7 @@ export default [
 	// `navigator.serviceWorker.controller` and `$yebeseController.load` throws.
 	serverTest({
 		name: "rv9-early-contentwindow-child-inject",
-		sableOnly: true,
+		kOnly: true,
 		async start(server) {
 			server.on("request", (req, res) => {
 				if (req.url === "/") {

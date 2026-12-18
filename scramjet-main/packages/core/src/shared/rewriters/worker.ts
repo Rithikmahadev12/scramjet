@@ -1,4 +1,4 @@
-import { flagEnabled, SableContext } from "@/shared";
+import { flagEnabled, KContext } from "@/shared";
 import { rewriteJs } from "@rewriters/js";
 import { URLMeta } from "@rewriters/url";
 import { TextDecoder_decode } from "@/shared/snapshot";
@@ -7,7 +7,7 @@ import { base64Encode } from "@/shared/util";
 export function rewriteWorkers(
 	js: string | Uint8Array,
 	url: string,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 	isModule: boolean,
 ) {

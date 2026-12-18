@@ -29,7 +29,7 @@ export default function (client: ZClient) {
 	};
 
 	/**
-	 * Sable's own script files are hidden from resource timing.
+	 * K's own script files are hidden from resource timing.
 	 *
 	 * From *resource* timing only. The filter used to apply to every entry type,
 	 * so a page that called `performance.mark("inject.js")` could never see its

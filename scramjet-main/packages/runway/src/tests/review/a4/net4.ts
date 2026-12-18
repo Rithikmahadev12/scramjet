@@ -3,7 +3,7 @@ import { createRequire } from "module";
 import fs from "fs";
 import { t } from "./net.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const PUTER = "/home/velzie/src/puter/node_modules/";
 const req = createRequire(PUTER + "x.js");
@@ -142,7 +142,7 @@ export default [
 		await cookieStore.set("chg", "1");
 		await new Promise(r => setTimeout(r, 300));
 		assert(changes.length > 0, "change event fired for cookieStore.set");
-		assert(!changes.some(c => /sj|sable/i.test(c)), "no relay cookies");
+		assert(!changes.some(c => /sj|k/i.test(c)), "no relay cookies");
 	`,
 	),
 	t(

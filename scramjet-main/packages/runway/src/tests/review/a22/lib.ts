@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import type { Frame, Page } from "playwright";
 import { playwrightTest, type Test } from "../../../testcommon.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 /**
  * Tracing shell, put in <head> of every fixture page. Every entry survives

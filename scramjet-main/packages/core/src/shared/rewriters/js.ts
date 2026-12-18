@@ -1,4 +1,4 @@
-import { flagEnabled, SableContext } from "@/shared";
+import { flagEnabled, KContext } from "@/shared";
 import { URLMeta } from "@rewriters/url";
 
 import { getRewriter, JsRewriterOutput } from "@rewriters/wasm";
@@ -13,7 +13,7 @@ import { incumbencyMode } from "@/shared/incumbency";
 import type { ZClient } from "@client/index";
 import { registerRewrites } from "@client/shared/sourcemaps";
 
-// eslint-disable-next-line sable-core/no-globals
+// eslint-dik-next-line k-core/no-globals
 Error.stackTraceLimit = 50;
 
 /** A private PST registration ID, generated independently for each rewrite. */
@@ -38,7 +38,7 @@ type RewriterResult = {
 function rewriteJsWasm(
 	input: string | Uint8Array,
 	source: string | null,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 	isModule: boolean,
 	inlineSourcemap: boolean,
@@ -108,7 +108,7 @@ function rewriteJsWasm(
 export function rewriteJsInner(
 	js: string | Uint8Array,
 	url: string | null,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 	isModule = false,
 ) {
@@ -118,7 +118,7 @@ export function rewriteJsInner(
 export function rewriteJs(
 	js: string | Uint8Array,
 	url: string | null,
-	context: SableContext,
+	context: KContext,
 	meta: URLMeta,
 	isModule = false,
 	/**

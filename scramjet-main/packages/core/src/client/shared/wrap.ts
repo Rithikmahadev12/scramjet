@@ -1,5 +1,5 @@
 import { iswindow } from "@client/entry";
-import { SABLECLIENT } from "@/symbols";
+import { KLIENT } from "@/symbols";
 import { ZClient } from "@client/index";
 // import { argdbg } from "@client/shared/err";
 import {
@@ -16,7 +16,7 @@ export function createWrapFn(client: ZClient, self: GlobalThis) {
 	if (iswindow) {
 		const win = self as Self;
 		try {
-			if (SABLECLIENT in self.parent) {
+			if (KLIENT in self.parent) {
 				// ... then we're in a subframe, and the parent frame is also in a relay context, so we should return its relay
 				wrappedParent = self.parent;
 			} else {
@@ -27,7 +27,7 @@ export function createWrapFn(client: ZClient, self: GlobalThis) {
 			// accessing self.parent can throw if it's cross-origin, in which case we should also pretend we aren't nested
 			wrappedParent = win;
 		}
-		// instead of returning top, we need to return the uppermost parent that's inside a sable context
+		// instead of returning top, we need to return the uppermost parent that's inside a k context
 		let current: Window = win;
 		for (;;) {
 			const test = current.parent.self;
@@ -35,7 +35,7 @@ export function createWrapFn(client: ZClient, self: GlobalThis) {
 
 			try {
 				// ... then `test` represents a window outside of the relay context, and therefore `current` is the topmost window in the relay context
-				if (!(SABLECLIENT in test)) break;
+				if (!(KLIENT in test)) break;
 			} catch {
 				// accessing test can throw if it's cross-origin, in which case we should also break
 				break;
@@ -213,7 +213,7 @@ export default function (client: ZClient, self: GlobalThis) {
 	// already broken under a relay that claims the name. The one symbol on the
 	// global, the client's own, goes the same way
 	const isShimKey = (k: unknown) =>
-		k === SABLECLIENT || (typeof k === "string" && String_startsWith(k, "$zq"));
+		k === KLIENT || (typeof k === "string" && String_startsWith(k, "$zq"));
 	// they are only ever defined on the global and on Object.prototype, and
 	// every other object's keys are the page's own, whatever they are called
 	const objectPrototype = self.Object.prototype;

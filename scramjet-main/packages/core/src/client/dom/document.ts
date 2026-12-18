@@ -9,7 +9,7 @@ import {
 	String_toLowerCase,
 	_URL,
 } from "@/shared/snapshot";
-import { SABLECLIENT } from "@/symbols";
+import { KLIENT } from "@/symbols";
 import { openWindowSteps } from "@client/helpers";
 import { Arguments, Returns, Type } from "@client/webidl";
 import { rewriteAttributeSelectors } from "@client/selectors";
@@ -262,7 +262,7 @@ export default function (client: ZClient, self: Self) {
 
 				// the relay worked it out when it served the document, and the
 				// document may be another frame's
-				const owner: ZClient | undefined = (view as any)[SABLECLIENT];
+				const owner: ZClient | undefined = (view as any)[KLIENT];
 				const served = (owner ?? client).documentReferrer;
 				if (served !== undefined) return served;
 

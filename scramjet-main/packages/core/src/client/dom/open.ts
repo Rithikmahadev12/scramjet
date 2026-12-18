@@ -65,7 +65,7 @@ export default function (client: ZClient, _self: Self) {
 				if (!embedder) return null;
 
 				// step 5, made against the sites' origins rather than the relay's.
-				// Every document sable serves is genuinely same-origin, so the
+				// Every document k serves is genuinely same-origin, so the
 				// check the native makes here always passes, and a cross-origin
 				// embed was handed a live element in its embedder's document -
 				// enough to detect being framed where a browser reports nothing, and

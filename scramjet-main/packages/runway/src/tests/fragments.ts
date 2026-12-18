@@ -15,7 +15,7 @@ import { serverTest, type Test } from "../testcommon.ts";
  * before it starts (see `HELPERS`).
  */
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 type Route =
 	| string

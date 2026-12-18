@@ -1129,7 +1129,7 @@ body.look-solid .panel {
 	font-weight: 600;
 	background: var(--field);
 }
-.czfoot button:disabled {
+.czfoot button:dikled {
 	opacity: 0.4;
 	cursor: default;
 }

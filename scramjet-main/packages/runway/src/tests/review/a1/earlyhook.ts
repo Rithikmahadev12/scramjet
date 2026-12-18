@@ -14,7 +14,7 @@ const filler = "<p>filler</p>".repeat(20000);
 export default [
 	serverTest({
 		name: "rv1-early-contentwindow-hook-breaks-child-inject",
-		sableOnly: true,
+		kOnly: true,
 		async start(server, port, { pass, fail }) {
 			server.on("request", (req, res) => {
 				if (req.url === "/") {

@@ -1,6 +1,6 @@
 import { nav, page, find, req, expect, chk } from "./navlib.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const wrapB = (routes: any) => {
 	const root = routes["/"];

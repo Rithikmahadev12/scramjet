@@ -1,5 +1,5 @@
-import { ManagedPlugin } from "@m/sable-controller";
-import type { Frame } from "@m/sable-controller";
+import { ManagedPlugin } from "@m/k-controller";
+import type { Frame } from "@m/k-controller";
 import type { AddAlwaysLastEventListener } from "./alwaysLastBubble";
 import { EventHandlerPlugin } from "./event-handler-plugin";
 

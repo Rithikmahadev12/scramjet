@@ -29,7 +29,7 @@ export default function (client: ZClient) {
 					}
 				}
 
-				// sable rewrites blob urls to pass through the service worker first
+				// k rewrites blob urls to pass through the service worker first
 				// this is neccesary if rewrites need to be applied to the blob
 				// the issue is that if you call revokeObjectURL immediately after using the blob
 				// the service worker will not have had time to download the blob

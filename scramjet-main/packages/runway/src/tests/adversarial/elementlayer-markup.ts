@@ -3,7 +3,7 @@ import { basicTest } from "../../testcommon.ts";
 /**
  * `JSON.stringify` with every non-ASCII character escaped. The test page is
  * served without a charset, so a native run decodes raw non-ASCII in the
- * script as windows-1252 while sable decodes it as UTF-8 - a difference
+ * script as windows-1252 while k decodes it as UTF-8 - a difference
  * in document encoding, not in anything under test here.
  */
 const asciiJSON = (value: unknown) =>
@@ -12,7 +12,7 @@ const asciiJSON = (value: unknown) =>
 		(c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
 	);
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // The markup sinks (#112): innerHTML / outerHTML / setHTMLUnsafe / setHTML /
 // getHTML / insertAdjacentHTML on Element and ShadowRoot, DOMParser,
@@ -27,9 +27,9 @@ const asciiJSON = (value: unknown) =>
 //
 // Two kinds of test:
 //
-//   - differential: the snippet runs in bare Chromium and through sable at
+//   - differential: the snippet runs in bare Chromium and through k at
 //     the same URL, and `assertConsistent` fails if the JSON differs
-//   - escapes (sable only): each payload is one the browser *does* run
+//   - escapes (k only): each payload is one the browser *does* run
 //     natively. Rewritten, `checkglobal(top)` sees the wrapped top; landed
 //     raw, it sees the real one and fails
 
@@ -117,7 +117,7 @@ function escapeTest(name: string, js: string) {
 		name: `elmarkup-escape-${name}`,
 		js,
 		autoPass: false,
-		sableOnly: true,
+		kOnly: true,
 	});
 }
 
@@ -238,7 +238,7 @@ const CORPUS: [string, string][] = [
 	],
 	[
 		"valueless-attrs",
-		`<input disabled checked value><option selected>o</option><a href>e</a><img src><script src></script><iframe srcdoc></iframe>`,
+		`<input dikled checked value><option selected>o</option><a href>e</a><img src><script src></script><iframe srcdoc></iframe>`,
 	],
 	[
 		"unquoted-attrs",
@@ -1186,7 +1186,7 @@ export default [
 	escapeTest(
 		"domparser-html-noscript-adopt",
 		`
-			// DOMParser parses with scripting disabled, so noscript content is
+			// DOMParser parses with scripting dikled, so noscript content is
 			// markup there - and a live element once it is moved
 			const doc = new DOMParser().parseFromString('<noscript>${IMG}</noscript>', "text/html");
 			document.body.append(document.adoptNode(doc.querySelector("img")));

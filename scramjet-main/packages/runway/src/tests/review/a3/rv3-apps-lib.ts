@@ -227,7 +227,7 @@ export function appTest(spec: AppSpec) {
 			page.off("console", onCons);
 			page.off("pageerror", onErr);
 			const plog = log.filter(
-				(l) => !/\[sable\]|libcurl|navigating to|DevTools|quirky/.test(l),
+				(l) => !/\[k\]|libcurl|navigating to|DevTools|quirky/.test(l),
 			);
 			// bare
 			const bp = await page.context().newPage();

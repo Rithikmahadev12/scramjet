@@ -8,10 +8,10 @@
  * looks `@@iterator` up on the iterator, which resolves to
  * `%IteratorPrototype%`, so replacing it hijacks the loop. Array destructuring
  * and spread go through `Array.prototype[@@iterator]` the same way, and that
- * holds even for an array sable built itself a line earlier.
+ * holds even for an array k built itself a line earlier.
  *
  * So any of these, running while page script can have executed, hands the page
- * control of what sable believes it read. Reaching the object through
+ * control of what k believes it read. Reaching the object through
  * `client.native` does not help: the *iteration* never touches the native.
  *
  * The sanctioned replacement is `for (const x of drain(xs))`. `drain` hands

@@ -7,7 +7,7 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv14-deadrealms-perf",
-		sableOnly: true,
+		kOnly: true,
 		js: String.raw`
 const d = document.createElement("div");
 document.body.appendChild(d);

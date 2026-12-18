@@ -1,4 +1,4 @@
-import { SableConfig, SableFlags } from "@/types";
+import { KConfig, KFlags } from "@/types";
 import type { Document, Element } from "./htmlparser";
 import { URLMeta } from "@rewriters/url";
 import { CookieJar } from "./cookie";
@@ -13,17 +13,17 @@ export * from "./rewriters";
 
 /** the flags whose value is a boolean, which is all but `incumbency` */
 export type BooleanFlag = {
-	[K in keyof SableFlags]: SableFlags[K] extends boolean ? K : never;
-}[keyof SableFlags];
+	[K in keyof KFlags]: KFlags[K] extends boolean ? K : never;
+}[keyof KFlags];
 
 /**
  * A flag's value. Flags are fixed for a context: an embedder that wants
  * different flags for different sites hands each its own config.
  */
-export function flagValue<K extends keyof SableFlags>(
+export function flagValue<K extends keyof KFlags>(
 	flag: K,
-	context: SableContext,
-): SableFlags[K] {
+	context: KContext,
+): KFlags[K] {
 	return context.config.flags[flag];
 }
 
@@ -32,10 +32,10 @@ export function flagValue<K extends keyof SableFlags>(
  * a boolean - `incumbency` - cannot be read as if it were one, where every
  * mode including `"none"` would come back truthy.
  */
-export function flagEnabled(flag: BooleanFlag, context: SableContext): boolean {
+export function flagEnabled(flag: BooleanFlag, context: KContext): boolean {
 	return flagValue(flag, context);
 }
-export type SableInterface = {
+export type KInterface = {
 	codecEncode: (input: string) => string;
 	codecDecode: (input: string) => string;
 
@@ -52,10 +52,10 @@ export type SableInterface = {
 	): string;
 };
 
-export type SableContext = {
-	config: SableConfig;
+export type KContext = {
+	config: KConfig;
 	prefix: URL;
-	interface: SableInterface;
+	interface: KInterface;
 	cookieJar: CookieJar;
 	hooks?: {
 		rewriter: {

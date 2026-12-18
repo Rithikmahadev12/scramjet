@@ -1,13 +1,10 @@
-import { isHtmlMimeType, SableHeaders } from "@/shared";
+import { isHtmlMimeType, KHeaders } from "@/shared";
 import { BareResponse } from "@m/proxy-transports";
-import { SableFetchParsed } from ".";
+import { KFetchParsed } from ".";
 import { _Set, _URL } from "@/shared/snapshot";
 import { MAX_REFERRER_LENGTH } from "@rewriters/url";
 
-export function normalizeContentType(
-	parsed: SableFetchParsed,
-	headers: SableHeaders,
-) {
+export function normalizeContentType(parsed: KFetchParsed, headers: KHeaders) {
 	if (!isDocument(parsed)) return;
 
 	const ct = headers.get("content-type");
@@ -21,7 +18,7 @@ export function isRedirect(response: BareResponse) {
 	return response.status >= 300 && response.status < 400;
 }
 
-export function isDocument(parsed: SableFetchParsed) {
+export function isDocument(parsed: KFetchParsed) {
 	return parsed.destination === "document" || parsed.destination === "iframe";
 }
 

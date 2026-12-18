@@ -1,28 +1,28 @@
 {
-	"name": "@m/sable",
+	"name": "@m/k",
 	"version": "3.0.0-alpha.1",
 	"license": "AGPL-3.0-only",
 	"description": "An experimental web relay that aims to be the successor to Ultraviolet",
 	"type": "module",
-	"main": "./dist/sable-external.mjs",
-	"module": "./dist/sable-external.mjs",
+	"main": "./dist/k-external.mjs",
+	"module": "./dist/k-external.mjs",
 	"types": "./dist/types/typesEntry.d.ts",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/m/sable"
+		"url": "https://github.com/m/k"
 	},
 	"exports": {
 		".": {
 			"types": "./dist/types/typesEntry.d.ts",
-			"default": "./dist/sable-external.mjs"
+			"default": "./dist/k-external.mjs"
 		},
 		"./bundled": {
 			"types": "./dist/types/index.d.ts",
-			"default": "./dist/sable.mjs"
+			"default": "./dist/k.mjs"
 		},
 		"./bundled-wasm": {
 			"types": "./dist/types/index.d.ts",
-			"default": "./dist/sable_bundled.mjs"
+			"default": "./dist/k_bundled.mjs"
 		},
 		"./path": {
 			"types": "./lib/index.d.ts",

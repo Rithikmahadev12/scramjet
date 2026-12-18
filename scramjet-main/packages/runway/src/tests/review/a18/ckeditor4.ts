@@ -8,7 +8,7 @@ const load = (src: string) =>
 
 const probes: Record<string, string> = {
 	ck4_float: `window.CKEDITOR_BASEPATH='https://cdn.jsdelivr.net/npm/ckeditor4@4.22.1/'; ${load("https://cdn.jsdelivr.net/npm/ckeditor4@4.22.1/ckeditor.js")}
-CKEDITOR.disableAutoInline = true;
+CKEDITOR.dikAutoInline = true;
 const host=mk(); host.style.cssText=''; host.contentEditable='true'; host.innerHTML='<p>hello <img src="/img/'+R+'-ck.png" alt="a"></p>';
 const ed=CKEDITOR.inline(host);
 await new Promise(r=>ed.on('instanceReady', r));

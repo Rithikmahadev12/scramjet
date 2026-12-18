@@ -97,7 +97,7 @@ function extractTag(fn: string): [string, number, number] | null {
 	// function name()[possible whitespace]/*scramtag [index] [tag]*/[possible whitespace]{ ... }
 
 	const start = fn.indexOf(SCRAMTAG);
-	// no scramtag, probably native function or stolen from sable
+	// no scramtag, probably native function or stolen from k
 	if (start === -1) return null;
 
 	const end = fn.indexOf("*/", start);

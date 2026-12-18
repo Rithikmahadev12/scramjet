@@ -10,7 +10,7 @@ import { serverTest } from "../../../testcommon.ts";
 // So a parent page that replaced a global constructor with its own wrapper
 // (New Relic / Pace.js / xhook / ajax-hook style `window.XMLHttpRequest =
 // function newXHR(){...}`, `window.WebSocket = function(url,p){...}`)
-// silently disables that interface's interception in every child realm it
+// silently diks that interface's interception in every child realm it
 // hooks afterwards.
 function hits() {
 	const seen: string[] = [];
@@ -67,7 +67,7 @@ for (const [kind, wrap] of Object.entries(wrapXhr)) {
 		tests.push(
 			serverTest({
 				name: `rv12-parentglobals-xhr-${label}`,
-				sableOnly: true,
+				kOnly: true,
 				start: async (server) => h.attach(server),
 				js: `
 ${wrap}
@@ -75,7 +75,7 @@ const r = await (async () => { ${childXhr(label, make)} })();
 // about:blank/srcdoc subresources 404 on both builds (known, bucket 4 #5), so
 // the signal is responseURL: the intercepted getter answers with the site's
 // URL, an unintercepted XHR shows the raw relay-origin URL it really hit
-const SJ = Symbol.for("sable client global");
+const SJ = Symbol.for("k client global");
 const cw = document.querySelector("iframe").contentWindow;
 const patched = cw[SJ] && cw[SJ].patched ? !!(cw[SJ].patched.get(cw.XMLHttpRequest.prototype) || new Set()).has("open") : "n/a";
 assertEqual(new URL(r.responseURL).origin, location.origin, "child-realm XHR went through the relay: " + JSON.stringify(r) + " open patched=" + patched);
@@ -94,7 +94,7 @@ const wsHits = hits();
 tests.push(
 	serverTest({
 		name: "rv12-parentglobals-ws-pace-blank",
-		sableOnly: true,
+		kOnly: true,
 		start: async (server, port) => {
 			const { WebSocketServer } = await import("ws");
 			const wss = new WebSocketServer({
@@ -137,7 +137,7 @@ const elemSeen: any[] = [];
 tests.push(
 	serverTest({
 		name: "rv12-parentglobals-element-prototypejs-blank",
-		sableOnly: true,
+		kOnly: true,
 		start: async (server) => {
 			server.on("request", (req: any, res: any) => {
 				if (req.url.startsWith("/rv12-seen")) {
@@ -170,7 +170,7 @@ tests.push(
 })(window);
 const f = document.createElement("iframe"); document.body.appendChild(f);
 const w = f.contentWindow, d = w.document;
-const SJ = Symbol.for("sable client global");
+const SJ = Symbol.for("k client global");
 const set = w[SJ].patched ? w[SJ].patched.get(w.Element.prototype) : null;
 const patchedElement = w[SJ].patched ? (set ? [...set].sort().join(",") : "") : "(main: no patched table)";
 { const ci = new Image(); ci.src = location.origin + "/rv12-direct-control.gif"; document.body.appendChild(ci); }
@@ -196,7 +196,7 @@ pass();
 tests.push(
 	serverTest({
 		name: "rv12-parentglobals-xhr-newrelic-touched-page",
-		sableOnly: true,
+		kOnly: true,
 		start: async (server) => {
 			server.on("request", (req: any, res: any) => {
 				if (req.url === "/child.html") {
@@ -242,7 +242,7 @@ pass();
 tests.push(
 	serverTest({
 		name: "rv12-parentglobals-var-storage-blank",
-		sableOnly: true,
+		kOnly: true,
 		start: async (server) => {
 			server.on("request", (req: any, res: any) => {
 				if (req.url === "/page.html") {

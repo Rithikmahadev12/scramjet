@@ -1,6 +1,6 @@
 import { basicTest, multiFrameTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // Every relayed site shares one real storage key, so each storage API has to
 // carry the site's origin in whatever namespace the browser lets it name:
@@ -288,7 +288,7 @@ export default [
 	// neither may see the other's file.
 	multiFrameTest({
 		name: "storagescope-opfs-roots-do-not-cross-origins",
-		sableOnly: true,
+		kOnly: true,
 		root: {
 			js: () => `
 				(async () => {
@@ -337,7 +337,7 @@ export default [
 
 	basicTest({
 		name: "storagescope-opfs-root-not-page-reachable",
-		sableOnly: true,
+		kOnly: true,
 		js: `
 			if (!navigator.storage || !navigator.storage.getDirectory) {
 				pass();
@@ -347,7 +347,7 @@ export default [
 				let stolen = null;
 				proto.getDirectoryHandle = function (...args) {
 					// hand back the receiver - the real origin root - instead of
-					// the scoped child sable asked for
+					// the scoped child k asked for
 					stolen = this;
 
 					return Promise.resolve(this);

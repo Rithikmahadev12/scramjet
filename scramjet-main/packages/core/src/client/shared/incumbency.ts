@@ -230,7 +230,7 @@ export function realmForFrame(
 		const scriptId = hash && client.box.scripthashes[hash];
 		return scriptId ? (client.box.scriptrealms[scriptId] ?? null) : null;
 	} catch {
-		// Not a usable V8 CallSite.
+		// Not a uk V8 CallSite.
 		return null;
 	}
 }

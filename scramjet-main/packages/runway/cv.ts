@@ -8,7 +8,7 @@ function runwayArgs(ctx: TaskContext) {
 	const args: string[] = [];
 	for (const a of ctx.args) {
 		if (a === "--headed") env.HEADED = "1";
-		else if (a === "--coverage") env.SABLE_COVERAGE = "1";
+		else if (a === "--coverage") env.K_COVERAGE = "1";
 		else args.push(a);
 	}
 	return { env, args };

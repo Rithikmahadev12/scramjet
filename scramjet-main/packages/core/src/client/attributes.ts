@@ -1,7 +1,7 @@
 /**
  * The attribute layer.
  *
- * Sable rewrites content attributes: `src` on an image is a relay URL in the
+ * K rewrites content attributes: `src` on an image is a relay URL in the
  * live DOM, `nonce` is gone entirely, `style` has been through the CSS
  * rewriter. None of that may be visible to the page, so every rewritten
  * attribute is *mirrored* - the value the page wrote is kept alongside it in
@@ -51,7 +51,7 @@ import {
 } from "@/shared/snapshot";
 
 /**
- * The prefix on every attribute sable keeps for itself.
+ * The prefix on every attribute k keeps for itself.
  *
  * Matched without the trailing dash when *hiding*, case-insensitively, so
  * nothing under the name can be read or written by a page however it spells
@@ -116,7 +116,7 @@ export function nullNamespace(namespace: string | null): string | null {
 	return namespace === "" ? null : namespace;
 }
 
-/** Whether `qualifiedName` names an attribute of sable's own. */
+/** Whether `qualifiedName` names an attribute of k's own. */
 export function isInternalAttribute(qualifiedName: string): boolean {
 	return String_startsWith(String_toLowerCase(qualifiedName), INTERNAL_PREFIX);
 }
@@ -340,7 +340,7 @@ export class AttributeLayer {
 	}
 
 	/**
-	 * The attribute change steps sable keeps for itself, run after every
+	 * The attribute change steps k keeps for itself, run after every
 	 * write or removal that did not go through {@link set} or {@link remove}
 	 * (both of which run it themselves). `value` is the page's value, or null
 	 * for a removal.
@@ -559,7 +559,7 @@ export class AttributeLayer {
 			if (observed === undefined || observed === null) return;
 			// the page's own iterable, so its own iteration protocol is the one
 			// the browser would run too, when `define()` converts it
-			// eslint-disable-next-line sable-core/no-unsafe-iteration
+			// eslint-dik-next-line k-core/no-unsafe-iteration
 			for (const entry of observed as Iterable<unknown>) {
 				if (String(entry) === name) listed = true;
 			}

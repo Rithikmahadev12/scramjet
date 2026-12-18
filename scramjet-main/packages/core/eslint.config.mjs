@@ -10,7 +10,7 @@ import poisonedCtxPlugin from "./tools/eslint/poisoned-ctx-plugin.mjs";
 import brandCheckPlugin from "./tools/eslint/brand-check-plugin.mjs";
 import noUnsafeIterationPlugin from "./tools/eslint/no-unsafe-iteration-plugin.mjs";
 
-const sableCorePlugin = {
+const kCorePlugin = {
 	rules: {
 		...noGlobalsPlugin.rules,
 		...noInstanceofPlugin.rules,
@@ -81,23 +81,23 @@ export default [
 	{
 		files: ["src/**/*.ts"],
 		plugins: {
-			"sable-core": sableCorePlugin,
+			"k-core": kCorePlugin,
 		},
 		rules: {
-			"sable-core/intercept-brand-check": "error",
-			"sable-core/no-globals": [
+			"k-core/intercept-brand-check": "error",
+			"k-core/no-globals": [
 				"error",
 				{
 					allow: ["BUILDDATE", "COMMITHASH", "dbg", "setTimeout", "VERSION"],
 				},
 			],
-			"sable-core/no-instanceof": "error",
+			"k-core/no-instanceof": "error",
 		},
 	},
 	{
 		files: ["src/shared/snapshot.ts"],
 		rules: {
-			"sable-core/no-globals": ["off"],
+			"k-core/no-globals": ["off"],
 		},
 	},
 	{
@@ -106,15 +106,15 @@ export default [
 		// service worker, where there is no page script to replace anything
 		files: ["src/client/**/*.ts"],
 		rules: {
-			"sable-core/no-poisoned-ctx-value": "warn",
-			"sable-core/no-unsafe-iteration": "error",
+			"k-core/no-poisoned-ctx-value": "warn",
+			"k-core/no-unsafe-iteration": "error",
 		},
 	},
 	{
 		// shared, but dispatched in the page on every navigation and pushState
 		files: ["src/Tap.ts"],
 		rules: {
-			"sable-core/no-unsafe-iteration": "error",
+			"k-core/no-unsafe-iteration": "error",
 		},
 	},
 ];

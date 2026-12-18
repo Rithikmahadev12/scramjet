@@ -1,7 +1,7 @@
 import { serverTest } from "../../../testcommon.ts";
 
 // every kind of realm the client installs into, for `pnpm inspect` to watch the
-// console for "failed to install sable module"
+// console for "failed to install k module"
 export default [
 	serverTest({
 		name: "v3-module-install-contexts",

@@ -1,5 +1,5 @@
 import { nav, page, find, expect, chk } from "../a4/navlib.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 // Reload an SPA at a route reached by pushState, then import() the entry
 // module that the page's HTML already loaded: it must be the same instance.

@@ -1,8 +1,8 @@
 import { basicTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
-// KNOWN FAILURES in APIs that Sable already intercepts but that sit well
+// KNOWN FAILURES in APIs that K already intercepts but that sit well
 // outside the primary DOM/fetch/navigation paths. Keep these as differential
 // tests: the bare harness is the browser oracle and each case is issue-sized.
 const probe = (name: string, js: string) =>

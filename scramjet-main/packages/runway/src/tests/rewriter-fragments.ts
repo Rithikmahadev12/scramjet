@@ -7,7 +7,7 @@ import {
 	splitFragment,
 	unrewriteCss,
 	unrewriteUrl,
-} from "@m/sable/bundled";
+} from "@m/k/bundled";
 import { directTest, type Test } from "../testcommon.ts";
 
 /**
@@ -15,7 +15,7 @@ import { directTest, type Test } from "../testcommon.ts";
  * the same behaviour end to end against the browser.
  */
 
-/* eslint-disable quotes -- CSS with both kinds of quote in it */
+/* eslint-dik quotes -- CSS with both kinds of quote in it */
 
 const prefix = "https://relay.test/service/";
 const context = {

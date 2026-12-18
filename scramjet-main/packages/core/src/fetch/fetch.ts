@@ -1,10 +1,10 @@
 import { BareRequestInit, BareResponse, RawHeaders } from "@m/proxy-transports";
 import {
 	BodyType,
-	SableFetchHandler,
-	SableFetchParsed,
-	SableFetchRequest,
-	SableFetchResponse,
+	KFetchHandler,
+	KFetchParsed,
+	KFetchRequest,
+	KFetchResponse,
 } from ".";
 import { rewriteUrl, unrewriteBlob, unrewriteUrl } from "@rewriters/url";
 import {
@@ -13,7 +13,7 @@ import {
 	parseQueryParams,
 	parseRequest,
 } from "./parse";
-import { SableHeaders } from "@/shared";
+import { KHeaders } from "@/shared";
 import { isDocument, isRedirect, normalizeContentType } from "./util";
 import { rewriteBody } from "./body";
 import { Tap } from "@/Tap";
@@ -37,9 +37,9 @@ import {
 } from "./clienthints";
 
 export async function doHandleFetch(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-): Promise<SableFetchResponse> {
+	handler: KFetchHandler,
+	request: KFetchRequest,
+): Promise<KFetchResponse> {
 	const parsed = parseRequest(request, handler);
 	parsed.referrer = determineReferrer(handler, request, parsed);
 
@@ -79,7 +79,7 @@ export async function doHandleFetch(
 		location.searchParams.set(QP.referrerSource, parsed.referrer ?? "");
 
 		if (location.href !== request.rawUrl.href) {
-			const responseHeaders = new SableHeaders();
+			const responseHeaders = new KHeaders();
 			responseHeaders.set("location", location.href);
 			return {
 				body: "",
@@ -108,7 +108,7 @@ export async function doHandleFetch(
 	// reissued with the hints it named. A Cloudflare managed challenge answers
 	// its first navigation this way.
 	if (isTopLevelNavigation(parsed) && hintsReachable(parsed.url)) {
-		const first = SableHeaders.fromRawHeaders(response.rawHeaders);
+		const first = KHeaders.fromRawHeaders(response.rawHeaders);
 		acceptClientHints(parsed.url, first);
 		if (
 			(request.method === "GET" || request.method === "HEAD") &&
@@ -120,12 +120,12 @@ export async function doHandleFetch(
 			response = await doNetworkFetch(handler, request, parsed, newheaders);
 			acceptClientHints(
 				parsed.url,
-				SableHeaders.fromRawHeaders(response.rawHeaders),
+				KHeaders.fromRawHeaders(response.rawHeaders),
 			);
 		}
 	}
 
-	// set-cookie needs to take the raw headers. after this, we can flatten the headers into a SableHeaders object
+	// set-cookie needs to take the raw headers. after this, we can flatten the headers into a KHeaders object
 	await handleCookies(handler, request, parsed, response.rawHeaders);
 
 	const responseHeaders = await rewriteResponseHeaders(
@@ -220,10 +220,10 @@ export async function doHandleFetch(
 }
 
 export async function doNetworkFetch(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
-	newheaders: SableHeaders,
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
+	newheaders: KHeaders,
 ): Promise<BareResponse> {
 	const init = {
 		body: request.body,
@@ -280,10 +280,10 @@ function isBlobOrDataUrl(url: _URL): boolean {
 }
 
 async function handleBlobOrDataUrlFetch(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
-): Promise<SableFetchResponse> {
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
+): Promise<KFetchResponse> {
 	let dataUrl = request.rawUrl.pathname.substring(
 		handler.context.prefix.pathname.length,
 	);
@@ -309,7 +309,7 @@ async function handleBlobOrDataUrlFetch(
 			response as BareResponse,
 		);
 	}
-	const headers = SableHeaders.fromRawHeaders(response.rawHeaders);
+	const headers = KHeaders.fromRawHeaders(response.rawHeaders);
 	// carried before the normalisation and the isolation headers below, so the
 	// page reads back what the blob or data URL actually declared
 	attachCarriedHeaders(headers, response.rawHeaders);
@@ -333,9 +333,9 @@ async function handleBlobOrDataUrlFetch(
 }
 
 async function handleCookies(
-	handler: SableFetchHandler,
-	request: SableFetchRequest,
-	parsed: SableFetchParsed,
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 	rawHeaders: RawHeaders,
 ) {
 	const cookies = [];

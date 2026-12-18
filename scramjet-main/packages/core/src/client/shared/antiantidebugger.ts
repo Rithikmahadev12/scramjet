@@ -9,7 +9,7 @@ export default function (client: ZClient) {
 	});
 
 	// taken once, before page code can replace it
-	// eslint-disable-next-line sable-core/no-globals
+	// eslint-dik-next-line k-core/no-globals
 	const log = console.log;
 	client.Trap("console.log", {
 		set(_ctx, _v) {

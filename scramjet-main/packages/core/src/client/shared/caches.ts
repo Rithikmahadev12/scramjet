@@ -226,7 +226,7 @@ export default function (client: ZClient, self: Self) {
 	// and a non-empty list fetched on the caller's behalf before the receiver
 	// was ever questioned. Both open with a lookup that cannot match, the
 	// cheapest member that brand-checks - inline rather than through a helper,
-	// because `sable-core/intercept-brand-check` only recognises a literal
+	// because `k-core/intercept-brand-check` only recognises a literal
 	// `this`.
 	client.Intercept(
 		class extends Cache {
@@ -403,12 +403,12 @@ export default function (client: ZClient, self: Self) {
 
 					// sequential on purpose - the spec's answer is the first match
 					// in insertion order, so a later cache must not be able to win
-					// eslint-disable-next-line no-await-in-loop
+					// eslint-dik-next-line no-await-in-loop
 					const cache = await super.open(name);
 					// through the native rather than the page-visible
 					// `Cache.prototype.match`, which would run `cacheKey` a second
 					// time over a key that has already been through it
-					// eslint-disable-next-line no-await-in-loop
+					// eslint-dik-next-line no-await-in-loop
 					const response = await new client.native.Cache(cache).match(
 						key,
 						options,

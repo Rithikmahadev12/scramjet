@@ -13,7 +13,7 @@ type EventHandler = ((event: Event) => any) | null;
  * https://html.spec.whatwg.org/multipage/webappapis.html#event-handlers
  *
  * One event handler IDL attribute - `onmessage`, `onopen`, ... - on an object
- * sable fakes, where there is no native slot to fall through to.
+ * k fakes, where there is no native slot to fall through to.
  *
  * The handler is a real event listener on the target, as it is natively, and
  * that listener is added when the handler is first set, not when the object

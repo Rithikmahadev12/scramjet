@@ -3,7 +3,7 @@ import { BootstrapOptions } from "./common";
 import type { ProxyTransport } from "@m/proxy-transports";
 import type EpoxyClient from "@m/epoxy-transport";
 import type LibcurlClient from "@m/libcurl-transport";
-import * as ControllerApi from "@m/sable-controller";
+import * as ControllerApi from "@m/k-controller";
 
 export async function init(cfg: BootstrapOptions) {
 	const sw = await registerSw(cfg.swPath);
@@ -11,9 +11,9 @@ export async function init(cfg: BootstrapOptions) {
 }
 
 export async function loadRest(sw: ServiceWorker, cfg: BootstrapOptions) {
-	await loadScript(cfg.sableBundlePath);
-	await loadScript(cfg.sableControllerApiPath);
-	await loadScript(cfg.sableUtilsBundlePath);
+	await loadScript(cfg.kBundlePath);
+	await loadScript(cfg.kControllerApiPath);
+	await loadScript(cfg.kUtilsBundlePath);
 
 	const resolvedRelayPath = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${cfg.relayPath}`;
 
@@ -34,9 +34,9 @@ export async function loadRest(sw: ServiceWorker, cfg: BootstrapOptions) {
 	}
 	const { Controller, config } = (window as any)
 		.$yebeseController as typeof ControllerApi;
-	config.injectPath = cfg.sableControllerInjectPath;
-	config.wasmPath = cfg.sableWasmPath;
-	config.sablePath = cfg.sableBundlePath;
+	config.injectPath = cfg.kControllerInjectPath;
+	config.wasmPath = cfg.kWasmPath;
+	config.kPath = cfg.kBundlePath;
 
 	const controller = new Controller({
 		serviceworker: sw,
