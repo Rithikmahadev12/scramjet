@@ -1,4 +1,4 @@
-self.$c = self.$q7;
+self.$c = self.$yebeseController;
 const $ = (id) => document.getElementById(id);
 const store = {
 	get(k, d) {
