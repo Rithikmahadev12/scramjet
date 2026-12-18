@@ -1192,7 +1192,7 @@ noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
 let controllerP;
 async function startController() {
-	await navigator.serviceWorker.register("/" + atob("TjNHdFFSeThDc3cuY3M="));
+	await navigator.serviceWorker.register("/" + atob("TjNHdFFSeThDc3cuanM="));
 	const reg = await navigator.serviceWorker.ready;
 	const wsProtocol = location.protocol === "https:" ? "ws:" : "";
 	const controller = new $c.Controller({
