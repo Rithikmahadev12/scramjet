@@ -1,3 +1,11 @@
+var $c = (function () {
+	var m = {};
+	for (var k in self) {
+		if (self[k] && typeof self[k] === "object" && self[k].Controller)
+			m[k] = self[k];
+	}
+	return m;
+})();
 self.$c = self.$yebeseController;
 const $ = (id) => document.getElementById(id);
 const store = {
