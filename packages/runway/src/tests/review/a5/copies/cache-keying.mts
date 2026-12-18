@@ -1,6 +1,6 @@
 import { basicTest, serverTest } from "../../../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // The Cache API is the only persistent, URL-keyed store the page can reach, so
 // it is where "the relay URL is not a function of the real URL" stops being
@@ -459,7 +459,7 @@ export default [
 		js: `
 			const before = await caches.keys();
 			assert(!before.some((n) => n.includes("@")), "no origin-scoping visible in caches.keys(): " + before.join(","));
-			assert(!before.some((n) => n.toLowerCase().includes("ionjet")), "no relay caches visible: " + before.join(","));
+			assert(!before.some((n) => n.toLowerCase().includes("k")), "no relay caches visible: " + before.join(","));
 
 			await caches.open("ck-visible");
 			try {

@@ -8,7 +8,7 @@ import { incumbenceMatrix } from "../incumbence.ts";
  *
  * The same settings object `window.open` uses, so this column should match the
  * one in `incumbent.ts` row for row - which is the point of running it. The two
- * sinks reach entry through completely different code in ionjet
+ * sinks reach entry through completely different code in k
  * (`client/location.ts` against `client/dom/open.ts`) and there is no reason
  * for them to agree unless both are right.
  *

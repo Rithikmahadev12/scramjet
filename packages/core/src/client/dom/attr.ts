@@ -18,7 +18,7 @@
  * https://dom.spec.whatwg.org/#interface-attr
  */
 
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	isInternalAttribute,
@@ -56,7 +56,7 @@ function indexOf(prop: string | symbol): number {
 	return `${index}` === prop ? index : -1;
 }
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	const attrs = client.attributes;
 
 	/**
@@ -272,7 +272,7 @@ export default function (client: IonjetClient, _self: Self) {
 
 	// https://dom.spec.whatwg.org/#interface-namednodemap
 	//
-	/* eslint-disable ionjet-core/intercept-brand-check --
+	/* eslint-dik k-core/intercept-brand-check --
 	   none of these can call `super`: `this` is the wrapper whenever the method
 	   was reached through `el.attributes`, and a Relay fails every native's
 	   brand check. `brand(this)` runs the native `length` getter on the map
@@ -358,9 +358,7 @@ export default function (client: IonjetClient, _self: Self) {
 						qualifiedName,
 					);
 				if (isInternalAttribute(qualifiedName)) {
-					return new client.native.NamedNodeMap(map).removeNamedItem(
-						"yebese-attr",
-					);
+					return new client.native.NamedNodeMap(map).removeNamedItem("zq-a");
 				}
 
 				const name = attrs.qualify(element, qualifiedName);
@@ -432,7 +430,7 @@ export default function (client: IonjetClient, _self: Self) {
 			}
 		},
 	);
-	/* eslint-enable ionjet-core/intercept-brand-check */
+	/* eslint-enable k-core/intercept-brand-check */
 
 	// https://dom.spec.whatwg.org/#interface-attr
 	client.Intercept(

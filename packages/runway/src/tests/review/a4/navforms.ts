@@ -1,6 +1,6 @@
 import { nav, page, find, req, expect, chk } from "./navlib.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const landing = page(
 	`<p>landing</p><script>rep({ landed: true, method: document.body.dataset.m });</script>`,

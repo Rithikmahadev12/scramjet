@@ -1,7 +1,7 @@
 /**
  * Attribute selectors over the page-visible DOM.
  *
- * A page cannot see `yebese-attr-*`. Attribute selectors for rewritten
+ * A page cannot see `zq-a-*`. Attribute selectors for rewritten
  * attributes instead match the author's value in the mirror, while ordinary
  * attributes keep native matching. This works inside selector lists and
  * functional pseudo-classes because each attribute selector is replaced in

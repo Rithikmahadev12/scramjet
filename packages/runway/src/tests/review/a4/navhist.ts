@@ -1,6 +1,6 @@
 import { nav, page, find, req, expect, chk } from "./navlib.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const landed = (p: string) => (r: any[]) =>
 	!!find(r, (x) => x.landed && x.path.startsWith(p));

@@ -9,13 +9,13 @@ import {
 	drain,
 } from "@/shared/snapshot";
 import { carriedHeaderName, uncarriedHeaderName } from "@/shared/headers";
-import { IonjetClient } from "@client/client";
+import { ZClient } from "@client/client";
 import { Arguments, Returns, Type } from "@client/webidl";
 
-export const enabled = (client: IonjetClient, self: Self) =>
+export const enabled = (client: ZClient, self: Self) =>
 	"XMLHttpRequest" in self;
 
-export default function (client: IonjetClient) {
+export default function (client: ZClient) {
 	client.Intercept(
 		class extends XMLHttpRequest {
 			@Arguments(
@@ -38,7 +38,7 @@ export default function (client: IonjetClient) {
 				if (arguments.length < 3) return super.open(method, rewritten);
 
 				if (isAsync === false) {
-					// not a ionjet limitation: Chromium has removed synchronous XHR
+					// not a k limitation: Chromium has removed synchronous XHR
 					// outright, so refusing it here is what the page would see from the
 					// browser anyway. the xhr spec still allows it from a document
 					// https://xhr.spec.whatwg.org/#the-open()-method

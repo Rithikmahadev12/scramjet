@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import {
 	type ImportMapState,
 	parseImportMaps,
@@ -7,7 +7,7 @@ import {
 } from "@rewriters/importmap";
 import { Object_defineProperty, Promise_reject, _URL } from "@/shared/snapshot";
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const boundimport = new client.native.window(self).Function(
 		"url",
 		"return import(url)",
@@ -18,7 +18,7 @@ export default function (client: IonjetClient, self: Self) {
 	 *
 	 * Resolved here rather than left to the browser, because the browser
 	 * resolves an `import()` against the *calling script's* URL - and every
-	 * dynamic import is called from `boundimport`, a function of ionjet's own,
+	 * dynamic import is called from `boundimport`, a function of k's own,
 	 * whose URL no scope the page wrote will ever match.
 	 *
 	 * Null in a worker, which has no import maps, and in a document with none.

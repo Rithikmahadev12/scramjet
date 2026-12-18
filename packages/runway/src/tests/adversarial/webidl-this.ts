@@ -1,6 +1,6 @@
 import { basicTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // https://webidl.spec.whatwg.org/#dfn-create-operation-function step 2, and
 // the identical step in "create an attribute getter" and "create an attribute

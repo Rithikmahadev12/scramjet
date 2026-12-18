@@ -1,6 +1,6 @@
 import { basicTest, serverTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // Request and Response carry the relay's URL internally and unrewrite it at the
 // getter, rather than carrying the site's URL and being swapped out at each
@@ -147,7 +147,7 @@ export default [
 			const r = await fetch("/script.js");
 			assertEqual(r.url, location.origin + "/script.js", "fetched Response.url is the site's");
 			assert(!r.url.includes("/~/sj/"), "no relay prefix");
-			assert(!r.url.includes("$"), "no ionjet query params: " + r.url);
+			assert(!r.url.includes("$"), "no k query params: " + r.url);
 			assertEqual(r.clone().url, r.url, "clone preserves url");
 		`,
 	}),

@@ -1,5 +1,5 @@
-import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
-import type { Frame } from "@mercuryworkshop/ionjet-controller";
+import { ManagedPlugin } from "@m/sable-controller";
+import type { Frame } from "@m/sable-controller";
 import {
 	setupAlwaysLastBubble,
 	type AddAlwaysLastEventListener,

@@ -146,10 +146,10 @@ runTest(async () => {
 	e.setAttribute("yebese-attr-title", "x");
 	assertConsistent("set-internal", [T(() => e.getAttribute("yebese-attr-title")), T(() => e.getAttributeNames().join()), T(() => e.hasAttributes()), T(() => e.outerHTML)].join(" | "));
 	e.setAttribute("yebese-attribute", "y");
-	e.setAttribute("IONJET-ATTRX", "z");
+	e.setAttribute("SABLE-ATTRX", "z");
 	assertConsistent("set-prefix-lookalike", [T(() => e.getAttribute("yebese-attribute")), T(() => e.getAttribute("yebese-attrx")), T(() => e.getAttributeNames().join()), T(() => e.outerHTML)].join(" | "));
 	const f = document.createElement("div");
-	f.dataset.ionjetAttrFoo = "1";
+	f.dataset.kAttrFoo = "1";
 	assertConsistent("dataset", [T(() => f.getAttributeNames().join()), T(() => f.outerHTML)].join(" | "));
 }, true);
 </script></body>`,

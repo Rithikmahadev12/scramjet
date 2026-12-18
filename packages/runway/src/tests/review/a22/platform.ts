@@ -1,5 +1,5 @@
 import { SHELL, scenarioTest, type Scenario } from "./lib.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const shellPage = (body = "") =>
 	`<!doctype html><html><head><meta charset="utf-8">${SHELL}</head><body>${body}</body></html>`;

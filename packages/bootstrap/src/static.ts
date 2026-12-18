@@ -5,9 +5,9 @@ import { loadScript, registerSw } from "./clientcommon";
 import {
 	BootstrapOptions,
 	defaultConfig,
-	IONJET_CONTROLLER_PACKAGE_NAME,
-	IONJET_CONTROLLER_PINNED_MAJOR_VERSION,
-	IONJET_PACKAGE_NAME,
+	K_CONTROLLER_PACKAGE_NAME,
+	K_CONTROLLER_PINNED_MAJOR_VERSION,
+	K_PACKAGE_NAME,
 	LIBCURL_TRANSPORT_PACKAGE_NAME,
 	LIBCURL_TRANSPORT_PINNED_MAJOR_VERSION,
 	EPOXY_TRANSPORT_PACKAGE_NAME,
@@ -17,7 +17,7 @@ import {
 const isSw = "ServiceWorkerGlobalScope" in globalThis;
 
 const CDN_URL = "https://cdn.jsdelivr.net/npm/";
-const DB_NAME = "ionjet-bootstrap";
+const DB_NAME = "k-bootstrap";
 const DB_VERSION = 1;
 const STORE_NAME = "files";
 
@@ -163,7 +163,7 @@ async function ensureFile(
 
 if (isSw) {
 	let config: BootstrapOptions;
-	let ionjetControllerLoaded = false;
+	let kControllerLoaded = false;
 
 	// Set up message listener immediately on initial evaluation
 	addEventListener("message", (event) => {
@@ -190,8 +190,8 @@ if (isSw) {
 
 		event.respondWith(
 			(async () => {
-				// If ionjet controller is loaded, check if it should handle this request
-				if (ionjetControllerLoaded && (self as any).$yebeseController) {
+				// If k controller is loaded, check if it should handle this request
+				if (kControllerLoaded && (self as any).$yebeseController) {
 					const controller = (self as any).$yebeseController;
 					if (controller.shouldRoute(event)) {
 						return controller.route(event);
@@ -222,62 +222,62 @@ if (isSw) {
 		try {
 			// Find latest versions
 			const controllerVersion = await findLatestVersion(
-				IONJET_CONTROLLER_PACKAGE_NAME,
-				config.ionjetControllerVersionPin ||
-					IONJET_CONTROLLER_PINNED_MAJOR_VERSION,
+				K_CONTROLLER_PACKAGE_NAME,
+				config.kControllerVersionPin || K_CONTROLLER_PINNED_MAJOR_VERSION,
 			);
 
 			console.log(controllerVersion);
-			// Fetch controller to get ionjet dependency version
-			const controllerPkgUrl = `${CDN_URL}${IONJET_CONTROLLER_PACKAGE_NAME}@${controllerVersion}/package.json`;
+			// Fetch controller to get k dependency version
+			const controllerPkgUrl = `${CDN_URL}${K_CONTROLLER_PACKAGE_NAME}@${controllerVersion}/package.json`;
 			const controllerPkgResponse = await fetch(controllerPkgUrl);
 			const controllerPkg = await controllerPkgResponse.json();
 
 			console.log(controllerPkg);
-			const ionjetVersion = controllerPkg.dependencies[
-				IONJET_PACKAGE_NAME
-			].replace(/^[\^~]/, "");
+			const kVersion = controllerPkg.dependencies[K_PACKAGE_NAME].replace(
+				/^[\^~]/,
+				"",
+			);
 
-			// Download ionjet files
+			// Download k files
 			await ensureFile(
-				IONJET_PACKAGE_NAME,
-				ionjetVersion,
-				"/dist/ionjet.js",
+				K_PACKAGE_NAME,
+				kVersion,
+				"/dist/k.js",
 				"application/javascript",
-				config.ionjetBundlePath,
+				config.kBundlePath,
 			);
 
 			await ensureFile(
-				IONJET_PACKAGE_NAME,
-				ionjetVersion,
-				"/dist/ionjet.wasm",
+				K_PACKAGE_NAME,
+				kVersion,
+				"/dist/k.wasm",
 				"application/wasm",
-				config.ionjetWasmPath,
+				config.kWasmPath,
 			);
 
 			// Download controller files
 			await ensureFile(
-				IONJET_CONTROLLER_PACKAGE_NAME,
+				K_CONTROLLER_PACKAGE_NAME,
 				controllerVersion,
 				"/dist/controller.api.js",
 				"application/javascript",
-				config.ionjetControllerApiPath,
+				config.kControllerApiPath,
 			);
 
 			await ensureFile(
-				IONJET_CONTROLLER_PACKAGE_NAME,
+				K_CONTROLLER_PACKAGE_NAME,
 				controllerVersion,
 				"/dist/controller.inject.js",
 				"application/javascript",
-				config.ionjetControllerInjectPath,
+				config.kControllerInjectPath,
 			);
 
 			await ensureFile(
-				IONJET_CONTROLLER_PACKAGE_NAME,
+				K_CONTROLLER_PACKAGE_NAME,
 				controllerVersion,
 				"/dist/controller.sw.js",
 				"application/javascript",
-				config.ionjetControllerSwPath,
+				config.kControllerSwPath,
 			);
 
 			// Download transport files
@@ -313,10 +313,10 @@ if (isSw) {
 
 			console.log("Bootstrap initialization complete");
 
-			// Import ionjet controller SW script
+			// Import k controller SW script
 			try {
 				// Fetch the controller script from IndexedDB cache
-				const cachedController = await getFile(config.ionjetControllerSwPath);
+				const cachedController = await getFile(config.kControllerSwPath);
 				if (cachedController) {
 					// Convert ArrayBuffer to string
 					const decoder = new TextDecoder();
@@ -326,13 +326,13 @@ if (isSw) {
 					// This avoids the issue with adding event listeners after initial evaluation
 					(0, eval)(scriptContent);
 
-					ionjetControllerLoaded = true;
-					console.log("Ionjet controller loaded");
+					kControllerLoaded = true;
+					console.log("K controller loaded");
 				} else {
-					console.error("Ionjet controller not found in cache");
+					console.error("K controller not found in cache");
 				}
 			} catch (error) {
-				console.error("Failed to load ionjet controller:", error);
+				console.error("Failed to load k controller:", error);
 			}
 
 			// Send init done message

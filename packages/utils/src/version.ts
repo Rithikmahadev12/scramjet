@@ -1,8 +1,8 @@
-import { versionInfo as ionjetVersionInfo } from "@mercuryworkshop/ionjet";
-import { versionInfo as controllerVersionInfo } from "@mercuryworkshop/ionjet-controller";
+import { versionInfo as kVersionInfo } from "@m/sable";
+import { versionInfo as controllerVersionInfo } from "@m/sable-controller";
 import parse from "semver/functions/parse";
 
-declare const IONJET_EXPECTED_VERSION: string;
+declare const K_EXPECTED_VERSION: string;
 declare const CONTROLLER_EXPECTED_VERSION: string;
 declare const VERSION: string;
 declare const COMMITHASH: string;
@@ -52,26 +52,20 @@ function assertVersionCompatible(
 }
 
 export function assertDependencyVersions() {
-	if (typeof ionjetVersionInfo === "undefined") {
-		console.error(
-			"@mercuryworkshop/ionjet is not loaded. Load ionjet before ionjet-utils.",
-		);
+	if (typeof kVersionInfo === "undefined") {
+		console.error("@m/sable is not loaded. Load k before k-utils.");
 	}
 
-	assertVersionCompatible(
-		"@mercuryworkshop/ionjet",
-		IONJET_EXPECTED_VERSION,
-		ionjetVersionInfo.version,
-	);
+	assertVersionCompatible("@m/sable", K_EXPECTED_VERSION, kVersionInfo.version);
 
 	if (typeof controllerVersionInfo === "undefined") {
 		console.error(
-			"@mercuryworkshop/ionjet-controller is not loaded. Load the controller before ionjet-utils.",
+			"@m/sable-controller is not loaded. Load the controller before k-utils.",
 		);
 	}
 
 	assertVersionCompatible(
-		"@mercuryworkshop/ionjet-controller",
+		"@m/sable-controller",
 		CONTROLLER_EXPECTED_VERSION,
 		controllerVersionInfo.version,
 	);

@@ -8,13 +8,13 @@ import {
 	normalizeHomeUrl,
 	normalizeMaxRequests,
 	normalizeTransport,
-	normalizeWispUrl,
+	normalizeRelayUrl,
 } from "../store";
 
 const SettingsView: Component<
 	{},
 	{
-		wispUrlInput: string;
+		relayUrlInput: string;
 		transportInput: AvailableTransports;
 		homeUrlInput: string;
 		maxRequestsInput: string;
@@ -23,7 +23,7 @@ const SettingsView: Component<
 	},
 	{}
 > = function () {
-	this.wispUrlInput ??= demoSettingsStore.wispUrl;
+	this.relayUrlInput ??= demoSettingsStore.relayUrl;
 	this.transportInput ??= demoSettingsStore.transport;
 	this.homeUrlInput ??= demoSettingsStore.homeUrl;
 	this.maxRequestsInput ??= String(demoSettingsStore.maxRequests);
@@ -31,7 +31,7 @@ const SettingsView: Component<
 	this.error ??= "";
 
 	const syncInputsFromStore = () => {
-		this.wispUrlInput = demoSettingsStore.wispUrl;
+		this.relayUrlInput = demoSettingsStore.relayUrl;
 		this.transportInput = demoSettingsStore.transport;
 		this.homeUrlInput = demoSettingsStore.homeUrl;
 		this.maxRequestsInput = String(demoSettingsStore.maxRequests);
@@ -42,28 +42,28 @@ const SettingsView: Component<
 		this.status = "Applying settings...";
 
 		try {
-			const nextWispUrl = normalizeWispUrl(this.wispUrlInput);
+			const nextRelayUrl = normalizeRelayUrl(this.relayUrlInput);
 			const nextTransport = normalizeTransport(this.transportInput);
 			const nextHomeUrl = normalizeHomeUrl(this.homeUrlInput);
 			const nextMaxRequests = normalizeMaxRequests(this.maxRequestsInput);
-			const wispChanged = nextWispUrl !== demoSettingsStore.wispUrl;
+			const relayChanged = nextRelayUrl !== demoSettingsStore.relayUrl;
 			const transportChanged = nextTransport !== demoSettingsStore.transport;
 
-			demoSettingsStore.wispUrl = nextWispUrl;
+			demoSettingsStore.relayUrl = nextRelayUrl;
 			demoSettingsStore.transport = nextTransport;
 			demoSettingsStore.homeUrl = nextHomeUrl;
 			demoSettingsStore.maxRequests = nextMaxRequests;
 
-			this.wispUrlInput = nextWispUrl;
+			this.relayUrlInput = nextRelayUrl;
 			this.transportInput = nextTransport;
 			this.homeUrlInput = nextHomeUrl;
 			this.maxRequestsInput = String(nextMaxRequests);
 
-			if (wispChanged || transportChanged) {
+			if (relayChanged || transportChanged) {
 				controller.setTransport(getTransport());
 			}
 			this.status =
-				wispChanged || transportChanged
+				relayChanged || transportChanged
 					? "Settings saved. Transport updated for new requests."
 					: "Settings saved.";
 		} catch (error) {
@@ -76,7 +76,7 @@ const SettingsView: Component<
 	const resetDefaults = async () => {
 		this.error = "";
 		this.status = "Resetting settings...";
-		this.wispUrlInput = demoSettingsDefaults.wispUrl;
+		this.relayUrlInput = demoSettingsDefaults.relayUrl;
 		this.transportInput = demoSettingsDefaults.transport;
 		this.homeUrlInput = demoSettingsDefaults.homeUrl;
 		this.maxRequestsInput = String(demoSettingsDefaults.maxRequests);
@@ -88,19 +88,19 @@ const SettingsView: Component<
 			<div class="settings-header">
 				<h2>Demo Settings</h2>
 				<p>
-					Update runtime settings without rebuilding the demo. Wisp changes
+					Update runtime settings without rebuilding the demo. Relay changes
 					apply to future requests only.
 				</p>
 			</div>
 
 			<label class="field">
-				<span class="label">Wisp server</span>
+				<span class="label">Relay server</span>
 				<input
 					type="text"
-					value={use(this.wispUrlInput)}
+					value={use(this.relayUrlInput)}
 					spellcheck={false}
 					on:input={(e: InputEvent) => {
-						this.wispUrlInput = (e.target as HTMLInputElement).value;
+						this.relayUrlInput = (e.target as HTMLInputElement).value;
 					}}
 				/>
 				<span class="hint">Example: ws://localhost:4142/</span>
@@ -120,7 +120,7 @@ const SettingsView: Component<
 					))}
 				</select>
 				<span class="hint">
-					Transport client used to dispatch outbound requests over Wisp.
+					Transport client used to dispatch outbound requests over Relay.
 				</span>
 			</label>
 

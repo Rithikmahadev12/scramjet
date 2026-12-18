@@ -1,4 +1,4 @@
-// The DOM builder (the domhandler replacement) and the parser options ionjet
+// The DOM builder (the domhandler replacement) and the parser options k
 // added on top of htmlparser2. The first block follows htmlparser2's
 // src/index.spec.ts; its snapshots printed domhandler's node objects, so the
 // same inputs are checked through the serializer instead.
@@ -184,7 +184,7 @@ describe("Node mutation", () => {
 	});
 });
 
-describe("Ionjet parser options", () => {
+describe("K parser options", () => {
 	const html = (markup: string, options?: ParserOptions) =>
 		render(parseDocument(markup, options));
 
@@ -223,7 +223,7 @@ describe("Ionjet parser options", () => {
 		expect(shape(builder.root)).toEqual([["clipPath", {}, []]]);
 	});
 
-	it("noscript is raw text unless scripting is disabled", () => {
+	it("noscript is raw text unless scripting is dikled", () => {
 		const markup = "<noscript><img src=x onerror=y></noscript>";
 		expect(shape(parseDocument(markup))).toEqual([
 			["noscript", {}, [["#text", "<img src=x onerror=y>"]]],

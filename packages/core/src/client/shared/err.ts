@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import {
 	Object_getOwnPropertyDescriptor,
 	Reflect_apply,
@@ -6,8 +6,7 @@ import {
 	Array_includes,
 } from "@/shared/snapshot";
 
-export const enabled = (client: IonjetClient) =>
-	client.flagEnabled("captureErrors");
+export const enabled = (client: ZClient) => client.flagEnabled("captureErrors");
 export function argdbg(arg, recurse = []) {
 	switch (typeof arg) {
 		case "string":
@@ -32,9 +31,9 @@ export function argdbg(arg, recurse = []) {
 	}
 }
 
-export default function (client: IonjetClient, self: GlobalThis) {
+export default function (client: ZClient, self: GlobalThis) {
 	// taken once, before page code can replace it
-	// eslint-disable-next-line ionjet-core/no-globals
+	// eslint-dik-next-line k-core/no-globals
 	const warn = console.warn;
 	self.$scramerr = function scramerr(e) {
 		warn("CAUGHT ERROR", e);

@@ -16,7 +16,7 @@
 		"strict": true,
 		"noUnusedLocals": true,
 		"noUnusedParameters": false,
-		"erasableSyntaxOnly": false,
+		"erakSyntaxOnly": false,
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedSideEffectImports": true
 	},

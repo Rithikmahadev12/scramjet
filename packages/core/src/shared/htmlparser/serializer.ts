@@ -3,7 +3,7 @@
  * `foreign-names.ts`) and the three escapers it uses from `entities`'
  * `src/escape.ts`.
  *
- * The options are pinned to what ionjet always passed -
+ * The options are pinned to what k always passed -
  * `{ encodeEntities: "utf8", decodeEntities: false }` - which leaves
  * `xmlMode` as the only switch:
  *
@@ -303,12 +303,12 @@ function formatAttributes(
 			key = attributeNames.get(key) ?? key;
 		}
 
-		// in an XML document `yebese-attr-xlink:href` names an undeclared
+		// in an XML document `zq-a-xlink:href` names an undeclared
 		// prefix, which fails the whole parse; the rewritten value stays and
 		// only the original's read-back is lost
 		if (
 			xmlMode === true &&
-			String_startsWith(key, "yebese-attr-") &&
+			String_startsWith(key, "zq-a-") &&
 			String_indexOf(key, ":") !== -1
 		) {
 			continue;

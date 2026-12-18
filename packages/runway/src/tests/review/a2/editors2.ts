@@ -428,7 +428,7 @@ const mk = (ed: Ed, bare: boolean) => ({
 						? "plain"
 						: "none";
 				const h4 = String(await ev("window.__ed.html()"));
-				R.pastedLeak = /\/~\/sj\/|ionjet/.test(h4);
+				R.pastedLeak = /\/~\/sj\/|k/.test(h4);
 			} catch (e) {
 				R.error = String(e).slice(0, 300);
 			} finally {

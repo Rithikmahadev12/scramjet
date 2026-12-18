@@ -61,7 +61,7 @@ const probes: Record<string, string> = {
 	perf_entry_relay_name_foreign: `const f=document.createElement('iframe'); document.body.appendChild(f); const e=performance.getEntriesByType('navigation')[0]; const g=Object.getOwnPropertyDescriptor(f.contentWindow.PerformanceEntry.prototype,'name').get; return g.call(e).includes('/~/');`,
 	perf_resource_css_img: `const i=new Image(); i.src='/pri.png?x=1'; await new Promise(r=>{i.onerror=i.onload=r}); await new Promise(r=>setTimeout(r,50)); const e=performance.getEntriesByName(location.origin+'/pri.png?x=1'); return [e.length, e[0] && e[0].initiatorType];`,
 	perf_getEntriesByName_relative: `return performance.getEntriesByName('/script.js').length;`,
-	perf_resource_masked: `return performance.getEntriesByType('resource').filter(e=>/ionjet|sw\\.js|wasm/i.test(e.name)).map(e=>e.name);`,
+	perf_resource_masked: `return performance.getEntriesByType('resource').filter(e=>/k|sw\\.js|wasm/i.test(e.name)).map(e=>e.name);`,
 	perf_serverTiming: `const e=performance.getEntriesByType('navigation')[0]; return Array.isArray(e.serverTiming);`,
 	perf_observer_nav: `return await new Promise(r=>{ const po=new PerformanceObserver(l=>{ po.disconnect(); r(l.getEntries().map(e=>e.name.includes('/~/'))); }); po.observe({type:'navigation', buffered:true}); setTimeout(()=>r('none'),1000); });`,
 	perf_LCP: `return await new Promise(r=>{ const po=new PerformanceObserver(l=>{ po.disconnect(); const e=l.getEntries()[0]; r([e.entryType, typeof e.url, (e.url||'').includes('/~/')]); }); po.observe({type:'largest-contentful-paint', buffered:true}); setTimeout(()=>r('none'),1000); });`,

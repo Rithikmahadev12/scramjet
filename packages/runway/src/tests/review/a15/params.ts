@@ -1,6 +1,6 @@
 import { serverTest, type Test } from "../../../testcommon.ts";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 type Route = [string, string] | [string, string, Record<string, string>];
 

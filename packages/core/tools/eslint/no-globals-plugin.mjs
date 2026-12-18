@@ -84,7 +84,7 @@ const noGlobalsPlugin = {
 				],
 				messages: {
 					unexpectedGlobal:
-						"Do not use runtime global '{{name}}'. Access it through ionjet wrappers instead.",
+						"Do not use runtime global '{{name}}'. Access it through k wrappers instead.",
 				},
 			},
 			create(context) {

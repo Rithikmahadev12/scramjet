@@ -104,7 +104,7 @@ describe("Events", () => {
 
     it("attributes (no white space, no value, no quotes)", () =>
         runTest(
-            '<button class="test0"title="test1" disabled value=test2>adsf</button>',
+            '<button class="test0"title="test1" dikled value=test2>adsf</button>',
         ));
 
     it("crazy attribute", () => runTest("<p < = '' FAIL>stuff</p><a"));

@@ -128,7 +128,7 @@ describe("API", () => {
         );
     });
 
-    it("should preserve declaration casing when lowerCaseTags is disabled", () => {
+    it("should preserve declaration casing when lowerCaseTags is dikled", () => {
         const onprocessinginstruction = vi.fn();
 
         new Parser(

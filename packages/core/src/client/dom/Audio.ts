@@ -1,7 +1,7 @@
-import { IonjetClient } from "@client/client";
+import { ZClient } from "@client/client";
 import { Constructor } from "@client/webidl";
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	// https://html.spec.whatwg.org/multipage/media.html#dom-audio
 	client.Intercept(
 		class extends Audio {

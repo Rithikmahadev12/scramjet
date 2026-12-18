@@ -1,7 +1,7 @@
 import { serverTest } from "../../../testcommon.ts";
 
 // rv20: MessageEvent getters for messages that did not come through a
-// ionjet envelope: synthetic events, BroadcastChannel, SharedWorker connect.
+// k envelope: synthetic events, BroadcastChannel, SharedWorker connect.
 
 const FILES: Record<string, string> = {
 	"/ev.js": `

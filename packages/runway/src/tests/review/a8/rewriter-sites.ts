@@ -4,7 +4,7 @@ import { playwrightTest } from "../../../testcommon.ts";
 const sites = [
 	"https://www.youtube.com/",
 	"https://discord.com/login",
-	"https://www.google.com/search?q=ionjet",
+	"https://www.google.com/search?q=k",
 	"https://github.com/",
 	"https://www.reddit.com/",
 	"https://en.wikipedia.org/wiki/JavaScript",
@@ -37,7 +37,7 @@ export default sites.map((url, i) =>
 			const interesting = process.env.RV8_ALL
 				? errs
 				: errs.filter((e) =>
-						/ionjet|registerrealm|pushsourcemap|SyntaxError|is not defined|is not a function|Unexpected|tempreceiver|wrapPostMessage/i.test(
+						/k|registerrealm|pushsourcemap|SyntaxError|is not defined|is not a function|Unexpected|tempreceiver|wrapPostMessage/i.test(
 							e,
 						),
 					);

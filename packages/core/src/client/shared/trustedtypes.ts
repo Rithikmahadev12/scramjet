@@ -1,4 +1,4 @@
-import type { IonjetClient } from "@client/index";
+import type { ZClient } from "@client/index";
 import {
 	Object_create,
 	Object_defineProperty,
@@ -6,7 +6,7 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export default function (client: IonjetClient) {
+export default function (client: ZClient) {
 	client.Relay("TrustedTypePolicyFactory.prototype.createPolicy", {
 		apply(ctx) {
 			const options = ctx.args[1];

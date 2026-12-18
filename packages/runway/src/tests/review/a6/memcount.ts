@@ -122,7 +122,7 @@ export default [
 				else await page.waitForTimeout(100);
 			}
 			const r = await frame!.evaluate(() => {
-				const c: any = (window as any)[Symbol.for("ionjet client global")];
+				const c: any = (window as any)[Symbol.for("k client global")];
 				const out: any = {};
 				if (c.nativeStore) {
 					let d = 0;
@@ -179,13 +179,10 @@ export default [
 			r.innerHTML20k_before_ms = Math.round(t0);
 			r.innerHTML20k_after220frames_ms = Math.round(t1);
 			r.clientsAfter = await frame!.evaluate(
-				() =>
-					(window as any)[Symbol.for("ionjet client global")].box.clients
-						.length,
+				() => (window as any)[Symbol.for("k client global")].box.clients.length,
 			);
 			const ev = await frame!.evaluate(() => {
-				const box: any = (window as any)[Symbol.for("ionjet client global")]
-					.box;
+				const box: any = (window as any)[Symbol.for("k client global")].box;
 				const k = (o: any) => (o ? Object.keys(o).length : -1);
 				const b = {
 					sm: k(box.sourcemaps),

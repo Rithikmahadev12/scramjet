@@ -2,7 +2,7 @@ import { serverTest } from "../../../testcommon.ts";
 import { WebSocketServer } from "ws";
 import type { IncomingMessage, ServerResponse, Server } from "http";
 
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => boolean | void;
 

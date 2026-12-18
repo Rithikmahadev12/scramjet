@@ -8,7 +8,7 @@ import { basicTest, htmlTest } from "../testcommon.ts";
 //   1. escapes  - eval'd code that wasn't rewritten, so it can see the real
 //                 `top`/`parent`/`location`/`eval`. Covered with checkglobal().
 //   2. divergences - eval behaving differently than it does on the open web.
-//                 Anything without checkglobal() runs in both the ionjet and
+//                 Anything without checkglobal() runs in both the k and
 //                 the bare harness and must agree.
 
 export default [
@@ -465,7 +465,7 @@ export default [
 			assertEqual(typeof lexLet, "undefined", "let must not escape eval");
 			assertEqual(typeof lexConst, "undefined", "const must not escape eval");
 			assertEqual(typeof LexClass, "undefined", "class must not escape eval");
-			assertEqual(eval("class C2 {}; typeof C2"), "function", "class usable within eval");
+			assertEqual(eval("class C2 {}; typeof C2"), "function", "class uk within eval");
 		`,
 	}),
 	basicTest({
@@ -692,7 +692,7 @@ export default [
 			// rewritten source
 			const f = eval("(function evalFn() { return typeof top; })");
 			const s = f.toString();
-			assert(!s.includes("ionjet"), "eval'd function source must not leak rewriter internals: " + s);
+			assert(!s.includes("k"), "eval'd function source must not leak rewriter internals: " + s);
 			assert(s.includes("typeof top"), "eval'd function source must round-trip: " + s);
 		`,
 	}),

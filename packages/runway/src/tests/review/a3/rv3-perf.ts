@@ -3,7 +3,7 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv3-perf-markup",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
 let h = ""; for (let i = 0; i < 20000; i++) h += '<li class="i' + i + '" data-x="' + i + '"><a href="/p/' + i + '?a=1&amp;b=2" style="color:red">item &amp; ' + i + '</a><img src="/i/' + i + '.png"></li>';
 h = "<ul>" + h + "</ul>";

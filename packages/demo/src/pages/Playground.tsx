@@ -1,13 +1,13 @@
 import { css, type Component } from "dreamland/core";
-import { BareResponse } from "@mercuryworkshop/proxy-transports";
+import { BareResponse } from "@m/proxy-transports";
 import {
 	Plugin,
 	rewriteUrl,
-	IonjetFetchHandler,
-	IonjetHeaders,
-	type IonjetFetchRequest,
-} from "@mercuryworkshop/ionjet";
-import type { Frame } from "@mercuryworkshop/ionjet-controller";
+	KFetchHandler,
+	KHeaders,
+	type KFetchRequest,
+} from "@m/sable";
+import type { Frame } from "@m/sable-controller";
 import { cachePlugin, controller } from "..";
 import Monaco from "../components/Monaco";
 
@@ -25,7 +25,7 @@ type PlaygroundProject = {
 	files: Record<string, string>;
 };
 
-const PLAYGROUND_STORAGE_KEY = "ionjet-demo-playground-projects-v1";
+const PLAYGROUND_STORAGE_KEY = "k-demo-playground-projects-v1";
 
 const DEFAULT_FILES: PlaygroundFile[] = [
 	{
@@ -35,12 +35,12 @@ const DEFAULT_FILES: PlaygroundFile[] = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ionjet Playground</title>
+    <title>K Playground</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <main>
-      <h1>Ionjet Playground</h1>
+      <h1>K Playground</h1>
       <p>Edit files on the left, then reload the preview.</p>
       <button id="btn">Click me</button>
       <pre id="out"></pre>
@@ -81,7 +81,7 @@ button {
 const button = document.getElementById("btn");
 if (button && out) {
   button.addEventListener("click", () => {
-    out.textContent = "Hello from fakeorigin assets served via Ionjet request hook.";
+    out.textContent = "Hello from fakeorigin assets served via K request hook.";
   });
 }
 `,
@@ -441,7 +441,7 @@ const PlaygroundView: Component<
 		this.rewriteStatus = "Rewriting...";
 
 		try {
-			const handler = new IonjetFetchHandler({
+			const handler = new KFetchHandler({
 				crossOriginIsolated: self.crossOriginIsolated,
 				context: frame.context,
 				transport: frame.controller.transport,
@@ -492,13 +492,11 @@ const PlaygroundView: Component<
 				method: "GET",
 				body: null,
 				cache: "default",
-				initialHeaders: new IonjetHeaders(),
+				initialHeaders: new KHeaders(),
 				clientId: frame.id,
 			};
 
-			const rewritten = await handler.handleFetch(
-				request as IonjetFetchRequest,
-			);
+			const rewritten = await handler.handleFetch(request as KFetchRequest);
 			handler.client.fetch = originalFetch;
 
 			this.rewrittenBody = await readBodyText(rewritten.body);

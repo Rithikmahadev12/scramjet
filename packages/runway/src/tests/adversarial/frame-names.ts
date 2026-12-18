@@ -6,9 +6,9 @@ import { basicTest, playwrightTest } from "../../testcommon.ts";
 // Browsing context names: `window.name`, and every navigation target that is
 // resolved against one - `_top`, `_parent`, named frames, `window.open`.
 //
-// The test frame is the emulated *top-level* traversable. It is really an
+// The test frame is the emulated *top-level* traverk. It is really an
 // iframe in the harness, so every keyword that climbs out of it (`_top`, and
-// `_parent` from the top) has to be kept inside it, and the name ionjet
+// `_parent` from the top) has to be kept inside it, and the name k
 // uses to do that must never be what the page sees. What the page sees is
 // what a real top-level tab would show it:
 //
@@ -254,7 +254,7 @@ async function open(
 }
 
 /**
- * The harness is the page ionjet is embedded in. A target that escapes the
+ * The harness is the page k is embedded in. A target that escapes the
  * emulated top-level navigates *this*, which takes down the whole browser
  * around the site.
  */
@@ -272,7 +272,7 @@ async function assertHarnessIntact(page: Page) {
 	);
 }
 
-/** Everything a page could read back that would betray a ionjet-chosen name. */
+/** Everything a page could read back that would betray a k-chosen name. */
 async function assertNameInvisible(
 	frame: Frame,
 	expected: string,
@@ -374,7 +374,7 @@ export default [
 		async ({ page, navigate, site }) => {
 			site.page("/", "<p>top</p>");
 			const t = await open(page, navigate, site.a + "/");
-			// a top-level traversable nobody named has the empty string
+			// a top-level traverk nobody named has the empty string
 			await assertNameInvisible(t, "", "fresh top-level");
 		},
 	),
@@ -653,7 +653,7 @@ export default [
 	nameTest(
 		"framename-top-cleared-cross-origin",
 		async ({ page, navigate, site }) => {
-			// finalize a cross-document navigation, step 4: a top-level traversable
+			// finalize a cross-document navigation, step 4: a top-level traverk
 			// with no opener loses its name when the origin changes
 			site.page(
 				"/",
@@ -1606,7 +1606,7 @@ export default [
 				"/child",
 				`<script>
 			// try names a relay might plausibly use for the top-level
-			for (const n of ["top", "_top", "sj-top", "ionjet-top", "ionjet", "__top", "main"]) window.name = n;
+			for (const n of ["top", "_top", "sj-top", "k-top", "k", "__top", "main"]) window.name = n;
 		</script><iframe src="/leaf"></iframe>`,
 			);
 			site.page("/leaf", LINK("_top", "/land/hit"));
@@ -1672,7 +1672,7 @@ export default [
 					s.target.animVal,
 				];
 			out.markup =
-				document.body.innerHTML.includes("ionjet") ||
+				document.body.innerHTML.includes("k") ||
 				/target="(?!_top"|_parent"|_Parent")[^"]*"/i.test(
 					document.body.innerHTML.replace(/formtarget/g, "target"),
 				);
@@ -1686,7 +1686,7 @@ export default [
 			];
 			out.attrNames = [...document.querySelectorAll("*")]
 				.flatMap((e) => e.getAttributeNames())
-				.filter((n) => n.includes("ionjet"));
+				.filter((n) => n.includes("k"));
 			return out;
 		};
 		const t = await open(page, navigate, site.a + "/");
@@ -1836,7 +1836,7 @@ export default [
 		},
 	),
 
-	// --- popups: real top-level traversables -----------------------------------
+	// --- popups: real top-level traverks -----------------------------------
 
 	nameTest("framename-popup-names", async ({ page, navigate, site }) => {
 		site.page("/", `<script>window.name = "opener-name"</script>`);

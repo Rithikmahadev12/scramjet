@@ -7,7 +7,7 @@ import http from "node:http";
 import chalk from "chalk";
 import { createServer } from "vite";
 //@ts-expect-error no typedefs
-import { server as wisp } from "@mercuryworkshop/wisp-js/server";
+import { server as relay } from "@m/relay-js/server";
 import {
 	normalizeWebsocketUrl,
 	warnOnUrlEscape,
@@ -17,7 +17,7 @@ import {
 } from "./devlib.ts";
 import rspackConfig from "./rspack.config.ts";
 
-const image = await fs.readFile("./assets/ionjet-mini-noalpha.png");
+const image = await fs.readFile("./assets/k-mini-noalpha.png");
 
 const commit = execSync("git rev-parse --short HEAD", {
 	encoding: "utf-8",
@@ -29,26 +29,28 @@ const packagejson = JSON.parse(await fs.readFile("./package.json", "utf-8"));
 const version = packagejson.version;
 
 const DEMO_PORT = process.env.DEMO_PORT || 4141;
-const WISP_PORT = process.env.WISP_PORT || 4142;
+const RELAY_PORT = process.env.RELAY_PORT || 4142;
 
-if (process.env.VITE_WISP_URL) {
-	process.env.VITE_WISP_URL = normalizeWebsocketUrl(process.env.VITE_WISP_URL);
+if (process.env.VITE_RELAY_URL) {
+	process.env.VITE_RELAY_URL = normalizeWebsocketUrl(
+		process.env.VITE_RELAY_URL,
+	);
 } else {
-	process.env.VITE_WISP_URL = `ws://localhost:${WISP_PORT}/`;
+	process.env.VITE_RELAY_URL = `ws://localhost:${RELAY_PORT}/`;
 }
 
-const wispserver = http.createServer((req, res) => {
+const relayserver = http.createServer((req, res) => {
 	res.writeHead(200, { "Content-Type": "text/plain" });
-	res.end("wisp server js rewrite");
+	res.end("relay server js rewrite");
 });
-wisp.options.allow_private_ips = true;
-wisp.options.allow_loopback_ips = true;
+relay.options.allow_private_ips = true;
+relay.options.allow_loopback_ips = true;
 
-wispserver.on("upgrade", (req, socket, head) => {
-	wisp.routeRequest(req, socket, head);
+relayserver.on("upgrade", (req, socket, head) => {
+	relay.routeRequest(req, socket, head);
 });
 
-wispserver.listen(Number(WISP_PORT));
+relayserver.listen(Number(RELAY_PORT));
 
 const server = await createServer({
 	configFile: "./packages/demo/vite.config.ts",
@@ -70,18 +72,18 @@ const note = (text: string) => chalk.hex("#CDB4DB")(text);
 const connector = chalk.hex("#8D99AE").dim("@");
 
 const lines = [
-	black()(`${highlight("IONJET DEV SERVER")}`),
+	black()(`${highlight("SABLE DEV SERVER")}`),
 	black()(
 		`${accent("demo")} ${connector} ${urlColor(
 			`http://localhost:${DEMO_PORT}/`,
 		)}`,
 	),
 	black()(
-		`${accent("wisp")} ${connector} ${urlColor(
-			process.env.VITE_WISP_URL ?? "",
+		`${accent("relay")} ${connector} ${urlColor(
+			process.env.VITE_RELAY_URL ?? "",
 		)}`,
 	),
-	black()(chalk.dim(`[${branch}] ${commit} ionjet/${version}`)),
+	black()(chalk.dim(`[${branch}] ${commit} k/${version}`)),
 ];
 
 runRspack(rspackConfig);

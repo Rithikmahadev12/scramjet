@@ -1,5 +1,5 @@
 import { rewriteHtml } from "@rewriters/html";
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { ForeignContext } from "@/shared/rewriters/html";
 import {
 	Array_indexOf,
@@ -18,10 +18,7 @@ const DOCUMENT_NODE = 9;
 const DOCUMENT_TYPE_NODE = 10;
 const DOCUMENT_FRAGMENT_NODE = 11;
 
-function foreignContextForRange(
-	client: IonjetClient,
-	range: Range,
-): ForeignContext {
+function foreignContextForRange(client: ZClient, range: Range): ForeignContext {
 	const nRange = new client.native.Range(range);
 	const node = nRange.startContainer;
 	const nNode = new client.native.Node(node);
@@ -31,7 +28,7 @@ function foreignContextForRange(
 	return foreignContextForElement(client, element as Element);
 }
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	const text = client.text;
 
 	const parentOf = (n: Node): Node | null =>

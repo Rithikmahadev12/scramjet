@@ -1,5 +1,5 @@
 import { nav, page, find, expect, chk } from "./navlib.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const script = (name: string, body: string) => `
 	const n = +(sessionStorage.getItem("${name}") || 0) + 1; sessionStorage.setItem("${name}", n);
 	const W = () => new Promise(r => setTimeout(r, 300));

@@ -1,5 +1,5 @@
 import { nav, page, find, expect, chk } from "./navlib.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const mk = (name: string, body: string) =>
 	nav({
 		name,

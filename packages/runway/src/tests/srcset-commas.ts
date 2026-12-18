@@ -9,8 +9,8 @@ const PNG = Buffer.from(
 
 export default [
 	serverTest({
-		// one server serves both harnesses; this checks what ionjet requests
-		ionjetOnly: true,
+		// one server serves both harnesses; this checks what k requests
+		kOnly: true,
 		name: "srcset-commas-in-urls-loads-the-candidate",
 		start: async (server, _port, { pass, fail }) => {
 			server.on("request", (req, res) => {

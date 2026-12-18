@@ -4,15 +4,12 @@ import {
 	type Component,
 	createState,
 } from "dreamland/core";
-import {
-	CatchEscapedLinksPlugin,
-	UrlWatcherPlugin,
-} from "@mercuryworkshop/ionjet-utils";
-import { versionInfo } from "@mercuryworkshop/ionjet";
+import { CatchEscapedLinksPlugin, UrlWatcherPlugin } from "@m/sable-utils";
+import { versionInfo } from "@m/sable";
 import { cachePlugin, controller } from "..";
 import { demoSettingsStore, normalizeHomeUrl } from "../store";
 import homepage from "./homepage.html?raw";
-import type { Frame } from "@mercuryworkshop/ionjet-controller";
+import type { Frame } from "@m/sable-controller";
 
 export const browserState = createState({
 	url: demoSettingsStore.homeUrl,
@@ -170,15 +167,15 @@ const BrowserView: Component<
 		});
 		let realHomepage = homepage;
 		realHomepage = realHomepage.replaceAll(
-			"{{IONJET_VERSION}}",
+			"{{K_VERSION}}",
 			String(versionInfo.version),
 		);
 		realHomepage = realHomepage.replaceAll(
-			"{{IONJET_BUILD}}",
+			"{{K_BUILD}}",
 			String(versionInfo.build),
 		);
 		realHomepage = realHomepage.replaceAll(
-			"{{IONJET_DATE_PRETTY}}",
+			"{{K_DATE_PRETTY}}",
 			new Date(versionInfo.date).toLocaleString(undefined, {
 				dateStyle: "short",
 				timeStyle: "short",

@@ -1,6 +1,6 @@
 import { basicTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // The event interceptor substitutes a stand-in event so it can rewrite members
 // a relay would otherwise leak - `MessageEvent.origin` above all. Substitution
@@ -220,7 +220,7 @@ export default [
 						ports: e.ports.length,
 						portsSameObject: e.ports === e.ports,
 						portsFrozen: Object.isFrozen(e.ports),
-						portUsable: (() => { try { e.ports[0].start(); e.ports[0].close(); return "ok"; } catch (err) { return err.constructor.name; } })(),
+						portUk: (() => { try { e.ports[0].start(); e.ports[0].close(); return "ok"; } catch (err) { return err.constructor.name; } })(),
 						type: e.type,
 						target: e.target === window,
 						bubbles: e.bubbles,
@@ -263,7 +263,7 @@ export default [
 		name: "events-no-registry-symbol-leak",
 		js: `
 			window.onmessage = function keep(){};
-			const sym = Symbol.for("ionjet original onevent function");
+			const sym = Symbol.for("k original onevent function");
 			assert(!Object.getOwnPropertySymbols(window).some((s) => s === sym),
 				"the bookkeeping symbol is not an own property of window");
 			assertEqual(window[sym], undefined, "and is not readable through the registry symbol");

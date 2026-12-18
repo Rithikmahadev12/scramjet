@@ -1,5 +1,5 @@
 import { IncrementalHtmlRewriter } from "@/shared";
-import { IonjetClient } from "./client";
+import { ZClient } from "./client";
 import { SourceMaps } from "./shared/sourcemaps";
 import { ScriptRealm } from "./shared/incumbency";
 import {
@@ -17,16 +17,16 @@ import { FakeWebSocketStreamState } from "./shared/requests/WebSocketStream";
 import type { CspState } from "./csp";
 
 export class SingletonBox {
-	clients: IonjetClient[] = [];
+	clients: ZClient[] = [];
 	/**
 	 * Every client by its id, which is how a posted message names its sender -
 	 * see `shared/postmessage.ts` and `MessageEvent.source` in `shared/event.ts`.
 	 */
-	clientIds: _Map<string, IonjetClient> = new _Map();
-	cspStates: _WeakMap<IonjetClient, CspState> = new _WeakMap();
-	globals: _Map<Self, IonjetClient> = new _Map();
-	documents: _Map<Document, IonjetClient> = new _Map();
-	histories: _Map<History, IonjetClient> = new _Map();
+	clientIds: _Map<string, ZClient> = new _Map();
+	cspStates: _WeakMap<ZClient, CspState> = new _WeakMap();
+	globals: _Map<Self, ZClient> = new _Map();
+	documents: _Map<Document, ZClient> = new _Map();
+	histories: _Map<History, ZClient> = new _Map();
 	/**
 	 * The relay URL each site URL has had in a document's history. A link
 	 * written on the entry URL (`/catalog#reviews`, parsed while there) is
@@ -34,10 +34,10 @@ export class SingletonBox {
 	 * that same relay URL, or following the link is no longer a fragment
 	 * navigation and the document reloads.
 	 */
-	historyUrls: _WeakMap<IonjetClient, _Map<string, string>> = new _WeakMap();
-	objectPrototypes: _Map<object, IonjetClient> = new _Map();
-	locations: _Map<Location, IonjetClient> = new _Map();
-	functions: _Map<typeof Function, IonjetClient> = new _Map();
+	historyUrls: _WeakMap<ZClient, _Map<string, string>> = new _WeakMap();
+	objectPrototypes: _Map<object, ZClient> = new _Map();
+	locations: _Map<Location, ZClient> = new _Map();
+	functions: _Map<typeof Function, ZClient> = new _Map();
 	writeRewriters: _WeakMap<Document, IncrementalHtmlRewriter> = new _WeakMap(
 		[],
 	);
@@ -60,7 +60,7 @@ export class SingletonBox {
 	 *
 	 * `attributes` is `[SameObject]`, so `el.attributes === el.attributes` has to
 	 * hold and a fresh Relay per read is a one-expression tell. The wrapper is
-	 * what hides ionjet's own attributes and surfaces the ones a rewrite rule
+	 * what hides k's own attributes and surfaces the ones a rewrite rule
 	 * removed, which the native map knows nothing about.
 	 *
 	 * The owner is recorded because a `NamedNodeMap` has no back-reference to its
@@ -115,7 +115,7 @@ export class SingletonBox {
 	inlineStyleOwners: _WeakMap<object, Element> = new _WeakMap();
 
 	/**
-	 * The original text of every script and style element whose source ionjet
+	 * The original text of every script and style element whose source k
 	 * rewrote, and of every character data node inside one.
 	 *
 	 * A script's source also lives in an attribute (the HTML rewriter writes it
@@ -159,7 +159,7 @@ export class SingletonBox {
 	// another realm's `Event.prototype` as easily as its own
 	standInViews: _WeakMap<Event, Record<string | symbol, () => any>> =
 		new _WeakMap();
-	// fake events that ionjet synthesized
+	// fake events that k synthesized
 	trustedEvents: _WeakSet<Event> = new _WeakSet();
 	// the page's function behind each wrapper event.ts puts in an `on*` slot
 	eventhandlers: _WeakMap<object, (...args: any) => any> = new _WeakMap();
@@ -199,7 +199,7 @@ export class SingletonBox {
 	 * the same reason {@link incumbent} is.
 	 * https://html.spec.whatwg.org/multipage/webappapis.html#backup-incumbent-settings-object-stack
 	 */
-	backupincumbents: IonjetClient[] = [];
+	backupincumbents: ZClient[] = [];
 
 	/**
 	 * The members that read the incumbent, as installed - see `installBind`
@@ -220,9 +220,9 @@ export class SingletonBox {
 	 */
 	private nextClientId = 0;
 
-	constructor(public ownerclient: IonjetClient) {}
+	constructor(public ownerclient: ZClient) {}
 
-	registerClient(client: IonjetClient, global: Self) {
+	registerClient(client: ZClient, global: Self) {
 		this.clients.push(client);
 		this.globals.set(global, client);
 		this.documents.set(global.document, client);

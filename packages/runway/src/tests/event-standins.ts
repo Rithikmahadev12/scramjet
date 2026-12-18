@@ -2,7 +2,7 @@ import { WebSocketServer } from "ws";
 import { basicTest, htmlTest, serverTest, type Test } from "../testcommon.ts";
 
 /**
- * The events a listener is handed a stand-in for - the ones ionjet rewrites
+ * The events a listener is handed a stand-in for - the ones k rewrites
  * (`message`, `hashchange`, `storage`) and the ones it dispatches itself (a
  * fake WebSocket's) - behave like the real event wherever the page takes
  * them: as the receiver of a prototype member, through an assignment, and
@@ -38,7 +38,7 @@ window.PROBE = (e, keys) => {
 	return out;
 };
 // the event and its probe, taken inside the listener: after it, a dispatch
-// ionjet runs from script has already finished, and one the browser runs
+// k runs from script has already finished, and one the browser runs
 // has not
 window.CATCH = (target, type, keys, start) => new Promise((resolve) => {
 	target.addEventListener(type, (ev) => resolve([ev, PROBE(ev, keys)]), { once: true });
@@ -108,7 +108,7 @@ export default [
 	`,
 	),
 
-	// fails for another reason: the page's `localStorage` is ionjet's wrapper
+	// fails for another reason: the page's `localStorage` is k's wrapper
 	// around the real area, and the two are never mapped onto each other - an
 	// event's `storageArea` is the real one, and the StorageEvent constructor
 	// rejects the wrapper as not a Storage
@@ -140,7 +140,7 @@ export default [
 
 	basicTest({
 		name: "standin-handler-global-takes-only-events",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
 			// the global an event handler content attribute's body calls is on
 			// the page's window, and the page can call it. Something that only

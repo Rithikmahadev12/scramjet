@@ -1,4 +1,4 @@
-import { RawHeaders } from "@mercuryworkshop/proxy-transports";
+import { RawHeaders } from "@m/proxy-transports";
 import {
 	String_startsWith,
 	String_substring,
@@ -26,9 +26,9 @@ import {
  * case-insensitive - which is exactly the sort of thing that gets missed when
  * the literal is spelled out at each site.
  */
-export const CARRIED_HEADER_PREFIX = "x-yebese-";
+export const CARRIED_HEADER_PREFIX = "x-zq-";
 
-/** The carrier name for an original header: `Link` -> `x-yebese-Link`. */
+/** The carrier name for an original header: `Link` -> `x-zq-Link`. */
 export function carriedHeaderName(name: string): string {
 	return CARRIED_HEADER_PREFIX + name;
 }
@@ -148,7 +148,7 @@ const CHROME_NAVIGATION_ORDER = [
 	"priority",
 ];
 
-export class IonjetHeaders {
+export class KHeaders {
 	headers = {};
 
 	set(key: string, v: string) {
@@ -235,8 +235,8 @@ export class IonjetHeaders {
 		return native;
 	}
 
-	static fromRawHeaders(raw: RawHeaders): IonjetHeaders {
-		const h = new IonjetHeaders();
+	static fromRawHeaders(raw: RawHeaders): KHeaders {
+		const h = new KHeaders();
 		for (const [k, v] of raw) {
 			// two Content-Security-Policy fields are two policies, and two
 			// Accept-CH fields one list: each is read from the joined value.
@@ -257,8 +257,8 @@ export class IonjetHeaders {
 		return h;
 	}
 
-	static fromNativeHeaders(native: Headers): IonjetHeaders {
-		const h = new IonjetHeaders();
+	static fromNativeHeaders(native: Headers): KHeaders {
+		const h = new KHeaders();
 		for (const [k, v] of native.entries()) {
 			h.set(k, v);
 		}
@@ -266,8 +266,8 @@ export class IonjetHeaders {
 		return h;
 	}
 
-	clone(): IonjetHeaders {
-		const newh = new IonjetHeaders();
+	clone(): KHeaders {
+		const newh = new KHeaders();
 		for (const k in this.headers) {
 			newh.set(k, this.headers[k]);
 		}

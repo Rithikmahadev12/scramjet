@@ -1,8 +1,8 @@
-import { GlobalScope, IonjetClient } from "@client/index";
+import { GlobalScope, ZClient } from "@client/index";
 import { String, Reflect_apply } from "@/shared/snapshot";
 import { Arguments, Returns, idlUSVString } from "@client/webidl";
 
-export default function (client: IonjetClient) {
+export default function (client: ZClient) {
 	/**
 	 * The string one `urls` entry contributes.
 	 *

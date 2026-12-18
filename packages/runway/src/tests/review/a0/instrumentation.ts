@@ -1,6 +1,6 @@
 import { htmlTest } from "../../../testcommon.ts";
 
-// Monitoring / polyfill libraries monkey-patch the very prototypes ionjet
+// Monitoring / polyfill libraries monkey-patch the very prototypes k
 // intercepts (XHR.open/send, fetch, EventTarget.addEventListener, history,
 // setTimeout, console, Promise). Load the real bundles, then exercise those
 // APIs and check the page still works.
@@ -85,7 +85,7 @@ export default [
 	page(
 		"posthog",
 		`<script src="https://cdn.jsdelivr.net/npm/posthog-js@1.166.0/dist/array.full.js"></script>`,
-		`assert(window.posthog, "posthog loaded"); posthog.init("phc_test", { api_host: "https://us.i.posthog.com", autocapture: true, capture_pageview: true, disable_session_recording: false });`,
+		`assert(window.posthog, "posthog loaded"); posthog.init("phc_test", { api_host: "https://us.i.posthog.com", autocapture: true, capture_pageview: true, dik_session_recording: false });`,
 	),
 	page(
 		"logrocket-like-rrweb",

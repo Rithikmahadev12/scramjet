@@ -29,7 +29,7 @@ async function project() {
 	const program = new Command();
 	program.name("Create Proxy");
 	program.description(
-		"A CLI to easily get started with creating a Scramjet or Ultraviolet Proxy",
+		"A CLI to easily get started with creating a K or Ultraviolet Proxy",
 	);
 	program.argument(
 		"[dir]",
@@ -82,7 +82,7 @@ async function project() {
 						// {
 						// 	value: "static",
 						// 	label:
-						// 		"Static (can be deployed anywhere, but requires an external Wisp server)",
+						// 		"Static (can be deployed anywhere, but requires an external Relay server)",
 						// },
 					],
 				}),
@@ -179,7 +179,7 @@ async function project() {
 					"commit",
 					"-m",
 					"Initial Commit from Create Proxy App",
-					'--author="create-proxy-app[bot] <cpa@mercurywork.shop>"',
+					'--author="create-proxy-app[bot] <cpa@m.shop>"',
 				],
 				{ cwd: initial.path },
 			);

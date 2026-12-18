@@ -1,6 +1,6 @@
 import { basicTest, serverTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // Reproductions for findings in the review of #112. These exercise
 // the public DOM surface, so the same assertions run in the bare harness.
@@ -291,7 +291,7 @@ export default [
 		// integrity is never enforced: natively the checked import is refused
 		name: "elementlayer-review112-import-map-integrity",
 		autoPass: true,
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
 			const checked = location.origin + "/review112-integrity.js?checked";
 			const map = document.createElement("script");

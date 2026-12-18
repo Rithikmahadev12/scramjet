@@ -1,4 +1,4 @@
-import { IonjetClient, type Trap } from "@client/index";
+import { ZClient, type Trap } from "@client/index";
 import { Arguments, Returns, Type } from "@client/webidl";
 import {
 	Object_getPrototypeOf,
@@ -16,10 +16,10 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export const enabled = (_client: IonjetClient, self: Self) =>
+export const enabled = (_client: ZClient, self: Self) =>
 	"Storage" in self && "localStorage" in self;
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	// `scopeOrigin` rather than `url.origin`: an about:blank frame's storage
 	// area is its creator's, and its own URL has no origin to key on - so every
 	// one of them on every site would otherwise share the single "" namespace,
@@ -77,11 +77,11 @@ export default function (client: IonjetClient, self: Self) {
 	// area and passes anything else through untouched, so a receiver that is
 	// not a Storage still reaches the native and still gets its "Illegal
 	// invocation". The lint rule only recognises a literal `this`, so it cannot
-	// see a receiver that went through a helper - hence a disable per member.
+	// see a receiver that went through a helper - hence a dik per member.
 	client.Intercept(
 		class extends Storage {
 			@Type("unsigned long")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- reaches the native through `areaOf(this)`
+			// eslint-dik-next-line k-core/intercept-brand-check -- reaches the native through `areaOf(this)`
 			get length(): number {
 				const area = areaOf(this);
 				// reached on every path, so a receiver that is not a Storage gets
@@ -93,7 +93,7 @@ export default function (client: IonjetClient, self: Self) {
 
 			@Arguments("unsigned long")
 			@Returns("DOMString?")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- reaches the native through `areaOf(this)`
+			// eslint-dik-next-line k-core/intercept-brand-check -- reaches the native through `areaOf(this)`
 			key(index: number): string | null {
 				const area = areaOf(this);
 				// before the range test rather than inside it: a receiver that is
@@ -113,28 +113,28 @@ export default function (client: IonjetClient, self: Self) {
 
 			@Arguments("DOMString")
 			@Returns("DOMString?")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- reaches the native through `areaOf(this)`
+			// eslint-dik-next-line k-core/intercept-brand-check -- reaches the native through `areaOf(this)`
 			getItem(key: string): string | null {
 				return new client.native.Storage(areaOf(this)).getItem(prefix() + key);
 			}
 
 			@Arguments("DOMString", "DOMString")
 			@Returns("undefined")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- reaches the native through `areaOf(this)`
+			// eslint-dik-next-line k-core/intercept-brand-check -- reaches the native through `areaOf(this)`
 			setItem(key: string, value: string): void {
 				new client.native.Storage(areaOf(this)).setItem(prefix() + key, value);
 			}
 
 			@Arguments("DOMString")
 			@Returns("undefined")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- reaches the native through `areaOf(this)`
+			// eslint-dik-next-line k-core/intercept-brand-check -- reaches the native through `areaOf(this)`
 			removeItem(key: string): void {
 				new client.native.Storage(areaOf(this)).removeItem(prefix() + key);
 			}
 
 			@Arguments()
 			@Returns("undefined")
-			// eslint-disable-next-line ionjet-core/intercept-brand-check -- reaches the native through `areaOf(this)`
+			// eslint-dik-next-line k-core/intercept-brand-check -- reaches the native through `areaOf(this)`
 			clear(): void {
 				const area = areaOf(this);
 				const nArea = new client.native.Storage(area);

@@ -4,7 +4,7 @@ import fs from "node:fs";
 // Dumps the shape of every member of every global interface (prototype
 // chain + statics + the global's own members) and the result of calling each
 // prototype method/getter with a fake receiver, in bare Chrome and through
-// ionjet, to scratch-a12/fid-<build>-<sj|bare>.json. Diff offline.
+// k, to scratch-a12/fid-<build>-<sj|bare>.json. Diff offline.
 // Run WITHOUT RUNWAY_FAST so the bare run happens too.
 const build = process.cwd().includes("/sjreview/main/") ? "main" : "dev";
 const OUT = "/home/velzie/.cache/sjreview/scratch-a12";
@@ -73,7 +73,7 @@ export default [
 		},
 		js: `
 ${FIDELITY}
-const sj = Symbol.for("ionjet client global") in window;
+const sj = Symbol.for("k client global") in window;
 const data = fidelity(window);
 await fetch("/report?sj=" + (sj ? 1 : 0), { method: "POST", body: JSON.stringify(data) });
 pass();

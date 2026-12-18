@@ -3,12 +3,12 @@ import { basicTest } from "../testcommon.ts";
 // client.Relay / client.Trap stacking on one member, over and alongside
 // client.Intercept. An embedder has the whole client, so these run from the
 // page with it.
-const client = `const c = window[Symbol.for("ionjet client global")];`;
+const client = `const c = window[Symbol.for("k client global")];`;
 
 export default [
 	basicTest({
 		name: "client-layers-order",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   const log = [];
@@ -21,7 +21,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-fn-and-next",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   c.Relay("Document.prototype.createComment", {
@@ -40,7 +40,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-call-chains",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   c.Relay("Document.prototype.createComment", {
@@ -54,7 +54,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-same-handler-once",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   let n = 0;
@@ -67,7 +67,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-over-intercept",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   // EventTarget.prototype.addEventListener belongs to shared/event.ts's
@@ -90,7 +90,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-identity",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   const before = EventTarget.prototype.addEventListener;
@@ -111,7 +111,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-construct-over-intercept",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   const log = [];
@@ -125,7 +125,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-trap-stack",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   c.Trap("Node.prototype.textContent", { get(ctx) { return "[" + ctx.get() + "]"; } });
@@ -139,7 +139,7 @@ export default [
 	}),
 	basicTest({
 		name: "client-layers-intercept-closed-after-hook",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
   ${client}
   let threw = false;
@@ -155,9 +155,9 @@ export default [
 	// a later layer must not drop a page wrapper installed in between
 	basicTest({
 		name: "client-layers-page-wrapper-survives-new-layer",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
-			const client = window[Symbol.for("ionjet client global")];
+			const client = window[Symbol.for("k client global")];
 			let page = 0, layer = 0;
 			const saved = EventTarget.prototype.addEventListener;
 			EventTarget.prototype.addEventListener = function (...args) { page++; return saved.apply(this, args); };
@@ -169,9 +169,9 @@ export default [
 	// Relay and Trap took an array of names in the v2 API
 	basicTest({
 		name: "client-layers-relay-array-names",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
-			const client = window[Symbol.for("ionjet client global")];
+			const client = window[Symbol.for("k client global")];
 			let hits = 0;
 			try {
 				client.Relay(["History.prototype.pushState", "History.prototype.replaceState"], { apply(ctx) { hits++; } });
@@ -185,9 +185,9 @@ export default [
 	// also intercepts must not make core's static super call recurse
 	basicTest({
 		name: "client-layers-static-relay-before-hook",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
-			const SJ = Symbol.for("ionjet client global");
+			const SJ = Symbol.for("k client global");
 			const parentClient = window[SJ];
 			const f = document.createElement("iframe");
 			document.body.appendChild(f);

@@ -1,3 +1,3 @@
-# Ionjet Controller
+# K Controller
 
-This package provides the reference implementation of the Ionjet controller. The controller connects your page(s) and the service worker and allows them to work together.
+This package provides the reference implementation of the K controller. The controller connects your page(s) and the service worker and allows them to work together.

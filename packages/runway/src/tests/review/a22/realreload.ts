@@ -1,5 +1,5 @@
 import { playwrightTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 // Real module-based SPAs: two client-side navigations, then a reload. Count
 // JS files that are requested under two different relay URLs after the reload

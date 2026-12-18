@@ -1,4 +1,4 @@
-import type { RawHeaders } from "@mercuryworkshop/proxy-transports";
+import type { RawHeaders } from "@m/proxy-transports";
 import type { CONTROLLERFRAME } from "./symbols";
 import type { Frame } from ".";
 export type BodyType =
@@ -106,7 +106,7 @@ export type FrameInitHooks = {
 	pre: {
 		context: {
 			window: Window;
-			client: IonjetClient;
+			client: ZClient;
 			isTopLevel: boolean;
 		};
 		props: {};
@@ -114,7 +114,7 @@ export type FrameInitHooks = {
 	post: {
 		context: {
 			window: Window;
-			client: IonjetClient;
+			client: ZClient;
 			isTopLevel: boolean;
 		};
 		props: {};

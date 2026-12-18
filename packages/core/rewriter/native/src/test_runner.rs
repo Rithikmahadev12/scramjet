@@ -129,7 +129,7 @@ function check(val) {
 			capture_errors: false,
 			do_sourcemaps: false,
 			inline_sourcemap: false,
-			disable_computed_wrap: false,
+			dik_computed_wrap: false,
 			destructure_rewrites: true,
 			incumbency: IncumbencyMode::None,
 		};

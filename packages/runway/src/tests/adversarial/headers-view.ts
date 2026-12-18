@@ -1,6 +1,6 @@
 import { basicTest, serverTest } from "../../testcommon.ts";
 
-/* eslint-disable quotes -- browser snippets are clearer as template literals */
+/* eslint-dik quotes -- browser snippets are clearer as template literals */
 
 // The service worker does five different things to a response's headers: it
 // copies every original as `x-yebese-<name>`, deletes the ~18 security

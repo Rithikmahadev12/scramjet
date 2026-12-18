@@ -1,5 +1,5 @@
 {
-	"name": "@mercuryworkshop/ionjet-controller",
+	"name": "@m/sable-controller",
 	"version": "0.2.0-alpha.1",
 	"type": "module",
 	"packageManager": "pnpm@10.12.1",
@@ -9,7 +9,7 @@
 	"types": "./dist/types/typesEntry.d.ts",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/MercuryWorkshop/scramjet.git",
+		"url": "https://github.com/m/k.git",
 		"directory": "packages/controller"
 	},
 	"exports": {
@@ -23,16 +23,16 @@
 		}
 	},
 	"peerDependencies": {
-		"@mercuryworkshop/ionjet": "*"
+		"@m/sable": "*"
 	},
 	"dependencies": {
 		"@fastify/deepmerge": "^3.2.1",
-		"@mercuryworkshop/proxy-transports": "catalog:",
+		"@m/proxy-transports": "catalog:",
 		"semver": "^7.7.3"
 	},
 	"devDependencies": {
-		"@mercuryworkshop/rpc": "workspace:*",
-		"@mercuryworkshop/ionjet": "workspace:*",
+		"@m/rpc": "workspace:*",
+		"@m/sable": "workspace:*",
 		"@types/semver": "^7.8.0",
 		"@types/serviceworker": "^0.0.197"
 	}

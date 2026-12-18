@@ -1,8 +1,8 @@
 import { rewriteCss } from "@rewriters/css";
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Constructor, idlDOMString, idlIsBufferSource } from "@client/webidl";
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	client.Intercept(
 		class extends FontFace {
 			// https://drafts.csswg.org/css-font-loading/#fontface-interface

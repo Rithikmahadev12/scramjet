@@ -1,6 +1,6 @@
 import { iswindow } from "@client/entry";
 import { Arguments, Returns } from "@client/webidl";
-import { IonjetClient, type Trap } from "@client/index";
+import { ZClient, type Trap } from "@client/index";
 import {
 	readAddEventListenerOptions,
 	readEventListenerOptions,
@@ -22,7 +22,7 @@ import {
 	Array_includes,
 } from "@/shared/snapshot";
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const handlers = {
 		message: {
 			init(this: MessageEvent) {
@@ -40,9 +40,9 @@ export default function (client: IonjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$yebese$messagetype")
+						Object_hasOwn(data, "$zq$messagetype")
 					) {
-						const cl = client.box.clientIds.get(data.$yebese$clientid);
+						const cl = client.box.clientIds.get(data.$zq$clientid);
 						// a sender whose client has since gone - its document
 						// navigated away - leaves nothing better than the native
 						if (cl) return cl.global;
@@ -54,7 +54,7 @@ export default function (client: IonjetClient, self: Self) {
 				 * The *sender's* origin, fixed when the message was posted.
 				 *
 				 * `postmessage.ts` stamps every message it sends with a
-				 * `$yebese$messagetype` saying which shape it is, so that is
+				 * `$zq$messagetype` saying which shape it is, so that is
 				 * what gets read here rather than guessing from whether an
 				 * origin happens to be present.
 				 */
@@ -64,15 +64,14 @@ export default function (client: IonjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$yebese$messagetype")
+						Object_hasOwn(data, "$zq$messagetype")
 					) {
 						// ports, workers and a worker's own `postMessage` carry no
 						// origin, and neither does the event a browser fires for
 						// them - it is the empty string
-						if (data.$yebese$messagetype === "worker") return "";
+						if (data.$zq$messagetype === "worker") return "";
 
-						if (Object_hasOwn(data, "$yebese$origin"))
-							return data.$yebese$origin;
+						if (Object_hasOwn(data, "$zq$origin")) return data.$zq$origin;
 					}
 
 					// not one of ours: a control message from the service worker or
@@ -86,9 +85,9 @@ export default function (client: IonjetClient, self: Self) {
 					if (
 						typeof data === "object" &&
 						data !== null &&
-						Object_hasOwn(data, "$yebese$data")
+						Object_hasOwn(data, "$zq$data")
 					)
-						return data.$yebese$data;
+						return data.$zq$data;
 
 					return data;
 				},
@@ -106,7 +105,7 @@ export default function (client: IonjetClient, self: Self) {
 		},
 		storage: {
 			init(this: StorageEvent) {
-				// `clear()` fires one event with a null key. ionjet's own clear
+				// `clear()` fires one event with a null key. k's own clear
 				// removes keys one at a time, so a null key is another origin's
 				// doing and cannot be attributed to this site
 				if (this.key === null) return false;
@@ -133,7 +132,7 @@ export default function (client: IonjetClient, self: Self) {
 	/**
 	 * https://dom.spec.whatwg.org/#dom-event-istrusted
 	 *
-	 * The props for an event ionjet dispatched on the platform's behalf - a
+	 * The props for an event k dispatched on the platform's behalf - a
 	 * fake WebSocket is an EventTarget, so its `open`, `message`, `close` and
 	 * `error` all go out through `dispatchEvent` and read back as page-made,
 	 * which is the one bit an `if (!event.isTrusted) return` guard turns on.
@@ -222,10 +221,10 @@ export default function (client: IonjetClient, self: Self) {
 		}
 
 		if (event && client.box.trustedEvents.has(event)) {
-			// one ionjet dispatched standing in for the platform. It is
+			// one k dispatched standing in for the platform. It is
 			// deliberately *not* run through `handlers`: a fake WebSocket's
 			// `message` is not a postMessage envelope, and unwrapping it as one
-			// would hand the page `$yebese$data`
+			// would hand the page `$zq$data`
 			return wrapEvent(event, trustedProps);
 		}
 
@@ -475,7 +474,7 @@ export default function (client: IonjetClient, self: Self) {
 	 *
 	 * Checked per call against `box.standIns`, so an event that has no stand-in
 	 * - nearly all of them - is untouched but for the lookup. The view itself
-	 * stays on the stand-in and nowhere else: ionjet's own listeners, and the
+	 * stays on the stand-in and nowhere else: k's own listeners, and the
 	 * embedder's, read the real events natively and must keep seeing the real
 	 * values.
 	 *
@@ -490,19 +489,19 @@ export default function (client: IonjetClient, self: Self) {
 		"MessageEvent",
 		"StorageEvent",
 		"HashChangeEvent",
-		// and the ones ionjet dispatches through `client.dispatchEvent`
+		// and the ones k dispatches through `client.dispatchEvent`
 		"CloseEvent",
 	];
 
 	// every one of these only looks the receiver up, in maps keyed by
-	// ionjet's own stand-ins, and swaps it for the real event - nothing is
+	// k's own stand-ins, and swaps it for the real event - nothing is
 	// read off it or called on it
 	const getter = (key: string | symbol): Trap<any>["get"] =>
 		function (ctx) {
-			// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+			// eslint-dik-next-line k-core/no-poisoned-ctx-value
 			const real = client.box.standIns.get(ctx.this);
 			if (real) {
-				// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+				// eslint-dik-next-line k-core/no-poisoned-ctx-value
 				const view = client.box.standInViews.get(ctx.this);
 				if (view && Object_hasOwn(view, key)) {
 					return Reflect_apply(view[key], real, []);
@@ -514,7 +513,7 @@ export default function (client: IonjetClient, self: Self) {
 			return ctx.get();
 		};
 	const setter: Trap<any>["set"] = (ctx, value) => {
-		// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+		// eslint-dik-next-line k-core/no-poisoned-ctx-value
 		const real = client.box.standIns.get(ctx.this);
 		if (real) ctx.this = real;
 
@@ -547,7 +546,7 @@ export default function (client: IonjetClient, self: Self) {
 			key as string,
 			{
 				apply(ctx) {
-					// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+					// eslint-dik-next-line k-core/no-poisoned-ctx-value
 					const real = client.box.standIns.get(ctx.this as Event);
 					if (real) ctx.this = real;
 				},
@@ -584,7 +583,7 @@ export default function (client: IonjetClient, self: Self) {
 		"dispatchEvent",
 		{
 			apply(ctx) {
-				// eslint-disable-next-line ionjet-core/no-poisoned-ctx-value
+				// eslint-dik-next-line k-core/no-poisoned-ctx-value
 				const real = client.box.standIns.get(ctx.args[0] as Event);
 				if (!real) return;
 
@@ -608,7 +607,7 @@ export default function (client: IonjetClient, self: Self) {
 	 *
 	 * `window.event` is the event currently being dispatched, and for a type we
 	 * wrap the page has to be handed the same stand-in its listeners were given
-	 * - otherwise it reads `$yebese$data` off the raw event and the relay's
+	 * - otherwise it reads `$zq$data` off the raw event and the relay's
 	 * origin off `origin`.
 	 *
 	 * Answered from the native rather than remembered: the browser already
@@ -637,7 +636,7 @@ export default function (client: IonjetClient, self: Self) {
 
 	// every object carrying an `on<type>` for a type we rewrite.
 	//
-	// less the interfaces ionjet fakes outright. A fake WebSocket is an
+	// less the interfaces k fakes outright. A fake WebSocket is an
 	// EventTarget wearing `WebSocket.prototype`, so its `onmessage` is not a
 	// native slot to wrap - `requests/WebSocket.ts` owns the member, and its
 	// events already reach us as synthetic ones through `client.dispatchEvent`.

@@ -13,14 +13,14 @@ export function hdrTest(props: {
 			type?: string;
 		}
 	>;
-	ionjetOnly?: boolean;
+	kOnly?: boolean;
 	log?: (req: http.IncomingMessage) => void;
 }): Test {
 	let server: http.Server;
 	const test: Test = {
 		name: props.name,
 		port: 0,
-		ionjetOnly: props.ionjetOnly,
+		kOnly: props.kOnly,
 		async start() {
 			server = http.createServer((req, res) => {
 				props.log?.(req);

@@ -1,6 +1,6 @@
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 
-export default function (client: IonjetClient) {
+export default function (client: ZClient) {
 	client.Relay("console.clear", {
 		apply(ctx) {
 			// fuck you
@@ -9,7 +9,7 @@ export default function (client: IonjetClient) {
 	});
 
 	// taken once, before page code can replace it
-	// eslint-disable-next-line ionjet-core/no-globals
+	// eslint-dik-next-line k-core/no-globals
 	const log = console.log;
 	client.Trap("console.log", {
 		set(_ctx, _v) {

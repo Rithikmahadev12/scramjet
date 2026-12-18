@@ -1,5 +1,5 @@
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 export default [
 	t(
 		"rv4-hash3-combined",

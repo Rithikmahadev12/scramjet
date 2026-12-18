@@ -9,7 +9,7 @@
  * concatenation of its Text children - held two ways at once:
  *
  *   - what the page wrote, per node, in `box.characterDataSources` (and, for a
- *     script, in the `yebese-attr_script-source` attribute, which is
+ *     script, in the `zq-a_script-source` attribute, which is
  *     where the HTML rewriter leaves it and which survives cloning)
  *   - what the document holds, which is the rewritten whole in the *first* Text
  *     child with every later one emptied, so that the browser's own
@@ -32,7 +32,7 @@
  * script's `innerHTML` is its source) and `dom/fragments.ts` (ranges).
  */
 
-import type { IonjetClient } from "@client/index";
+import type { ZClient } from "@client/index";
 import { HTML_NAMESPACE, SCRIPT_SOURCE_ATTRIBUTE } from "@client/attributes";
 import {
 	getScriptBlockTypeString,
@@ -87,7 +87,7 @@ export class TextLayer {
 	private readonly importMaps: Element[] = [];
 	private readonly importMapSources = new _WeakMap<Element, string>();
 
-	constructor(private readonly client: IonjetClient) {}
+	constructor(private readonly client: ZClient) {}
 
 	private get attrs() {
 		return this.client.attributes;

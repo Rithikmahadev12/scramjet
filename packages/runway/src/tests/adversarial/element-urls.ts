@@ -162,7 +162,7 @@ export default [
 			assertEqual(String(a), a.href, "String()");
 			assertEqual(a + "", a.href, "concatenation");
 			assertEqual(\`\${a}\`, a.href, "template literal");
-			assertEqual(new URL(a).href, a.href, "usable as a URL argument");
+			assertEqual(new URL(a).href, a.href, "uk as a URL argument");
 		`,
 	}),
 	basicTest({

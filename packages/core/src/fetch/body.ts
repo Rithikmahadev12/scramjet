@@ -1,10 +1,5 @@
-import { BareResponse } from "@mercuryworkshop/proxy-transports";
-import {
-	BodyType,
-	IonjetFetchHandler,
-	IonjetFetchParsed,
-	IonjetFetchRequest,
-} from ".";
+import { BareResponse } from "@m/proxy-transports";
+import { BodyType, KFetchHandler, KFetchParsed, KFetchRequest } from ".";
 import {
 	flagEnabled,
 	isHtmlMimeType,
@@ -23,9 +18,9 @@ import {
 } from "@/shared/snapshot";
 
 export async function rewriteBody(
-	handler: IonjetFetchHandler,
-	request: IonjetFetchRequest,
-	parsed: IonjetFetchParsed,
+	handler: KFetchHandler,
+	request: KFetchRequest,
+	parsed: KFetchParsed,
 	response: BareResponse,
 ): Promise<BodyType> {
 	switch (parsed.destination) {

@@ -1,4 +1,4 @@
-// HTTP cache plugin for IonjetFetchHandler.
+// HTTP cache plugin for KFetchHandler.
 //
 // Service-worker `fetch` ignores the browser's HTTP cache, so without this
 // every navigation re-runs the full network fetch even for unchanged
@@ -43,13 +43,10 @@
 // `rewriteBody` runs, without going through `rewriteBody` again. That can
 // come later.
 
-import { BareResponse } from "@mercuryworkshop/proxy-transports";
-import {
-	type IonjetFetchRequest,
-	type IonjetHeaders,
-} from "@mercuryworkshop/ionjet";
-import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
-import type { Frame } from "@mercuryworkshop/ionjet-controller";
+import { BareResponse } from "@m/proxy-transports";
+import { type KFetchRequest, type KHeaders } from "@m/sable";
+import { ManagedPlugin } from "@m/sable-controller";
+import type { Frame } from "@m/sable-controller";
 
 export const CACHE_NAME = "yebese-http-cache-v2";
 
@@ -165,7 +162,7 @@ function isCacheableMethod(method: string): boolean {
 /**
  * Whether a response (status + Cache-Control + Vary) is allowed to be stored.
  * RFC 9110 §15.1 + RFC 9111 §3. `headers` is the upstream's raw response
- * headers, not yet through ionjet's response-header rewriter.
+ * headers, not yet through k's response-header rewriter.
  */
 function responseIsStorable(
 	status: number,
@@ -178,7 +175,7 @@ function responseIsStorable(
 	const cc = parseCacheControl(headers.get("cache-control"));
 	if (cc["no-store"]) return false;
 
-	// "Vary: *" means "never reusable".
+	// "Vary: *" means "never reuk".
 	const vary = headers.get("vary");
 	if (vary && vary.split(",").some((v) => v.trim() === "*")) return false;
 
@@ -186,10 +183,7 @@ function responseIsStorable(
 }
 
 /** Build a synthetic cache-key Request keyed by the *underlying* URL. */
-function buildCacheKeyRequest(
-	parsedUrl: string,
-	headers: IonjetHeaders,
-): Request {
+function buildCacheKeyRequest(parsedUrl: string, headers: KHeaders): Request {
 	const native = new Headers();
 	for (const [k, v] of headers.toRawHeaders()) {
 		try {
@@ -295,7 +289,7 @@ export interface HttpCachePluginOptions {
 }
 
 /**
- * RFC-9111-ish HTTP cache for IonjetFetchHandler.
+ * RFC-9111-ish HTTP cache for KFetchHandler.
  *
  * One instance can be installed onto multiple Frames -- the WeakMap of
  * "did this request come from cache?" book-keeping is per-instance, not
@@ -308,7 +302,7 @@ export class HttpCachePlugin extends ManagedPlugin {
 	// Marks requests whose `earlyResponse` we sourced from the cache, so the
 	// preresponse hook below knows not to re-store them. WeakMap keys are
 	// the request objects so entries clean themselves up automatically.
-	private cameFromCache = new WeakMap<IonjetFetchRequest, true>();
+	private cameFromCache = new WeakMap<KFetchRequest, true>();
 
 	constructor(options: HttpCachePluginOptions = {}) {
 		super("yebese-http-cache", []);

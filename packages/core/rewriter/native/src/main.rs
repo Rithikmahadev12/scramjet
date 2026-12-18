@@ -63,7 +63,7 @@ pub struct RewriterOptions {
 	#[clap(long, default_value_t = false)]
 	inline_sourcemap: bool,
 	#[clap(long, default_value_t = false)]
-	disable_computed_wrap: bool,
+	dik_computed_wrap: bool,
 	#[clap(long, default_value_t = false)]
 	destructure_rewrites: bool,
 	#[clap(long, default_value = "none")]

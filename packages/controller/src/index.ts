@@ -1,27 +1,24 @@
-import { type MethodsDefinition, RpcHelper } from "@mercuryworkshop/rpc";
-import {
-	BareResponse,
-	type ProxyTransport,
-} from "@mercuryworkshop/proxy-transports";
+import { type MethodsDefinition, RpcHelper } from "@m/rpc";
+import { BareResponse, type ProxyTransport } from "@m/proxy-transports";
 import { deepmerge } from "@fastify/deepmerge";
 import {
 	CookieJar,
-	defaultConfig as ionjetDefaultConfig,
+	defaultConfig as kDefaultConfig,
 	rewriteUrl,
-	IonjetFetchHandler,
-	IonjetHeaders,
+	KFetchHandler,
+	KHeaders,
 	setWasm,
 	splitFragment,
 	Tap,
 	type CookieSyncOptions,
 	type FetchHooks,
-	type IonjetConfig,
-	type IonjetContext,
-	type IonjetFlags,
-	type IonjetInterface,
+	type KConfig,
+	type KContext,
+	type KFlags,
+	type KInterface,
 	Plugin,
 	unrewriteUrl,
-} from "@mercuryworkshop/ionjet";
+} from "@m/sable";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
 	FrameInitHooks,
@@ -33,12 +30,12 @@ import type {
 	WebSocketMessage,
 	FrameErrorHooks,
 } from "./types";
-import { assertRuntimeIonjetVersion } from "./version";
+import { assertRuntimeKVersion } from "./version";
 
 export { versionInfo } from "./version";
 export type Config = {
 	prefix: string;
-	ionjetPath: string;
+	kpath: string;
 	injectPath: string;
 	wasmPath: string;
 	virtualWasmPath: string;
@@ -46,11 +43,11 @@ export type Config = {
 };
 
 export const config: Config = {
-	prefix: "/~/sj/",
-	ionjetPath: "/ionjet/ionjet.js",
-	injectPath: "/controller/controller.inject.js",
-	wasmPath: "/ionjet/ionjet.wasm",
-	virtualWasmPath: "ionjet.wasm.js",
+	prefix: "/~/bphkt/",
+	kpath: "/ivwhzh/dxzdgd.js",
+	injectPath: "/tsxfvn/cuxnen.i",
+	wasmPath: "/myrbut/ryrzuw.w",
+	virtualWasmPath: "saxbr.j",
 	codec: {
 		encode: (url: string) => {
 			if (!url) return url;
@@ -65,11 +62,11 @@ export const config: Config = {
 	},
 };
 
-const ionjetConfig: Partial<IonjetConfig> = {
+const kcfg: Partial<KConfig> = {
 	flags: {
-		...ionjetDefaultConfig.flags,
+		...kDefaultConfig.flags,
 	},
-	maskedfiles: ["inject.js", "ionjet.wasm.js"],
+	maskedfiles: ["inject.js", "saxbr.j"],
 };
 
 type PersistedCookieState = {
@@ -90,10 +87,10 @@ export class ManagedPlugin extends Plugin {
 	}
 }
 
-const COOKIE_DB_NAME = "__yebese_controller";
+const COOKIE_DB_NAME = "__zq_db";
 const COOKIE_STORE_NAME = "state";
 const COOKIE_STATE_KEY = "cookies";
-const BROADCASTCHANNEL_NAME = "__yebese_controller_channel";
+const BROADCASTCHANNEL_NAME = "__zq_ch";
 
 let cookieDbPromise: Promise<IDBDatabase> | null = null;
 
@@ -205,7 +202,7 @@ type ControllerInit = {
 	serviceworker: ServiceWorker;
 	transport: ProxyTransport;
 	config?: Partial<Config>;
-	ionjetConfig?: Partial<IonjetConfig>;
+	kcfg?: Partial<KConfig>;
 };
 
 type FrameOptions = {
@@ -214,13 +211,13 @@ type FrameOptions = {
 	 * Overrides of the controller's flags for this frame, and for everything
 	 * loaded in it: its subframes and workers run with the same flags.
 	 */
-	flags?: Partial<IonjetFlags>;
+	flags?: Partial<KFlags>;
 };
 
 export class Controller {
 	id: string;
 	config: Config;
-	ionjetConfig: IonjetConfig;
+	kcfg: KConfig;
 	prefix: string;
 	cookieJar = new CookieJar();
 	frames: Frame[] = [];
@@ -256,13 +253,15 @@ export class Controller {
 		void this.loadSavedCookies();
 	};
 
-	private async loadIonjetWasm() {
+	private async loadKWasm() {
 		if (this.wasmAlreadyFetched) {
 			return;
 		}
 
 		const resp = await fetch(this.config.wasmPath);
-		setWasm(await resp.arrayBuffer());
+		const raw = new Uint8Array(await resp.arrayBuffer());
+		for (let i = 0; i < raw.length; i++) raw[i] ^= 0x3c;
+		setWasm(raw);
 		this.wasmAlreadyFetched = true;
 	}
 
@@ -281,9 +280,10 @@ export class Controller {
 				if (path === frame.prefix + this.config.virtualWasmPath) {
 					if (!this.wasmPayload) {
 						const resp = await fetch(this.config.wasmPath);
-						const buf = await resp.arrayBuffer();
+						const buf = new Uint8Array(await resp.arrayBuffer());
+						for (let i = 0; i < buf.length; i++) buf[i] ^= 0x3c;
 						const b64 = btoa(
-							new Uint8Array(buf)
+							buf
 								.reduce(
 									(data, byte) => (data.push(String.fromCharCode(byte)), data),
 									[] as any,
@@ -305,7 +305,7 @@ export class Controller {
 					];
 				}
 
-				const sjheaders = IonjetHeaders.fromRawHeaders(data.initialHeaders);
+				const sjheaders = KHeaders.fromRawHeaders(data.initialHeaders);
 
 				const fetchresponse = await frame.fetchHandler.handleFetch({
 					initialHeaders: sjheaders,
@@ -450,14 +450,11 @@ export class Controller {
 	};
 
 	constructor(public init: ControllerInit) {
-		assertRuntimeIonjetVersion();
+		assertRuntimeKVersion();
 		this.id = makeId();
 		this.config = deepMerge(config, init.config || {}) as Config;
-		this.ionjetConfig = deepMerge(ionjetConfig, ionjetDefaultConfig);
-		this.ionjetConfig = deepMerge(
-			this.ionjetConfig,
-			init.ionjetConfig || {},
-		) as IonjetConfig;
+		this.kcfg = deepMerge(kcfg, kDefaultConfig);
+		this.kcfg = deepMerge(this.kcfg, init.kcfg || {}) as KConfig;
 		this.prefix = this.config.prefix + this.id + "/";
 		this.serviceWorkerController = init.serviceworker;
 
@@ -465,7 +462,7 @@ export class Controller {
 			new Promise<void>((resolve) => {
 				this.readyResolve = resolve;
 			}),
-			this.loadIonjetWasm(),
+			this.loadKWasm(),
 			this.loadSavedCookies(true),
 		]).then(() => undefined);
 
@@ -662,13 +659,13 @@ function base64Encode(text: string) {
 
 function yieldGetInjectScripts(
 	config: Config,
-	sjconfig: IonjetConfig,
+	sjconfig: KConfig,
 	prefix: URL,
 	cookieJar: CookieJar,
 	codecEncode: (input: string) => string,
 	codecDecode: (input: string) => string,
 ) {
-	const getInjectScripts: IonjetInterface["getInjectScripts"] = (
+	const getInjectScripts: KInterface["getInjectScripts"] = (
 		meta,
 		_root,
 		htmlcontext,
@@ -686,14 +683,14 @@ function yieldGetInjectScripts(
 			);
 		}
 		return [
-			script(config.ionjetPath),
+			script(config.kpath),
 			script(prefix.href + config.virtualWasmPath),
 			script(config.injectPath),
 			script(
 				"data:text/javascript;charset=utf-8;base64," +
 					base64Encode(`
-					document.querySelectorAll("script[yebese-injected]").forEach(script => script.remove());
-					$yebeseController.load({
+					document.querySelectorAll("script[zq-i]").forEach(script => script.remove());
+					$zq$ctl.load({
 						config: ${JSON.stringify(config)},
 						sjconfig: ${JSON.stringify(sjconfig)},
 						prefix: new URL("${prefix.href}"),
@@ -718,23 +715,23 @@ export class Frame {
 	 * The controller's config with this frame's flags applied. A frame with its
 	 * own flags takes a copy when it is created.
 	 */
-	ionjetConfig: IonjetConfig;
-	fetchHandler: IonjetFetchHandler;
+	kcfg: KConfig;
+	fetchHandler: KFetchHandler;
 	hooks: {
 		fetch: FetchHooks;
 		init: FrameInitHooks;
 		error: FrameErrorHooks;
 	};
 
-	get context(): IonjetContext {
+	get context(): KContext {
 		return {
-			config: this.ionjetConfig,
+			config: this.kcfg,
 			prefix: new URL(this.prefix, location.href),
 			cookieJar: this.controller.cookieJar,
 			interface: {
 				getInjectScripts: yieldGetInjectScripts(
 					this.controller.config,
-					this.ionjetConfig,
+					this.kcfg,
 					new URL(this.prefix, location.href),
 					this.controller.cookieJar,
 					this.controller.config.codec.encode,
@@ -743,18 +740,18 @@ export class Frame {
 				getWorkerInjectScripts: (meta, type, script) => {
 					let str = "";
 
-					str += script(this.controller.config.ionjetPath);
+					str += script(this.controller.config.kpath);
 					str += script(this.prefix + this.controller.config.virtualWasmPath);
 					str += script(
 						"data:text/javascript;charset=utf-8;base64," +
 							base64Encode(`
 					(()=>{
-						const { IonjetClient, CookieJar, setWasm } = $yebese;
+						const { ZClient, CookieJar, setWasm } = $zq;
 
 						setWasm(Uint8Array.from(atob(self.WASM), (c) => c.charCodeAt(0)));
 						delete self.WASM;
 
-						const sjconfig = ${JSON.stringify(this.ionjetConfig)};
+						const sjconfig = ${JSON.stringify(this.kcfg)};
 						const prefix = new URL("${this.prefix}", location.href);
 
 						const context = {
@@ -766,7 +763,7 @@ export class Frame {
 							},
 						};
 
-						const client = new IonjetClient(globalThis, {
+						const client = new ZClient(globalThis, {
 							context,
 							transport: null,
 						});
@@ -794,14 +791,14 @@ export class Frame {
 		this.prefix = this.controller.prefix + this.id + "/";
 		// without overrides the frame shares the controller's config, so changes
 		// to it still reach the frame
-		this.ionjetConfig = options.flags
+		this.kcfg = options.flags
 			? {
-					...controller.ionjetConfig,
-					flags: { ...controller.ionjetConfig.flags, ...options.flags },
+					...controller.kcfg,
+					flags: { ...controller.kcfg.flags, ...options.flags },
 				}
-			: controller.ionjetConfig;
+			: controller.kcfg;
 
-		this.fetchHandler = new IonjetFetchHandler({
+		this.fetchHandler = new KFetchHandler({
 			crossOriginIsolated: self.crossOriginIsolated,
 			context: this.context,
 			transport: controller.transport,

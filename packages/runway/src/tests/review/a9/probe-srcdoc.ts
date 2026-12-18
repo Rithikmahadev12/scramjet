@@ -2,7 +2,7 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv9-probe-srcdoc-nested",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
 		const res = {};
 		const t = (k, f) => { try { f(); res[k] = "ok"; } catch (e) { res[k] = "THROW " + e.message; } };

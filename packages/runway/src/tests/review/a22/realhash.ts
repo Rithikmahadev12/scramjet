@@ -1,5 +1,5 @@
 import { playwrightTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const FIND = `(p) => [...document.querySelectorAll("a")].find((a) => { try { const u = new URL(a.href); return u.pathname === p && !u.hash; } catch { return false; } })`;
 const FINDA = `(c) => [...(document.querySelector(c) || document).querySelectorAll("a")].find((a) => /^#[^#]/.test(a.getAttribute("href") || ""))`;

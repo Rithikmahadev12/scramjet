@@ -3,7 +3,7 @@ import { basicTest } from "../../../testcommon.ts";
 export default [
 	basicTest({
 		name: "rv3-microperf",
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
 const N = 50000; const out = [];
 const bench = (name, fn) => { fn(100); const t = performance.now(); fn(N); out.push(name + "=" + ((performance.now() - t) * 1000 / N).toFixed(2) + "us"); };

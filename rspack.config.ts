@@ -201,13 +201,13 @@ class TscAliasRewritePlugin {
 }
 
 // Project directories
-const ionjetdir = join(__dirname, "packages/core");
+const kledir = join(__dirname, "packages/core");
 const controllerdir = join(__dirname, "packages/controller");
 const utilsdir = join(__dirname, "packages/utils");
 const bootstrapdir = join(__dirname, "packages/bootstrap");
 const createrelayappdir = join(__dirname, "packages/create-relay-app");
 
-const wasmPath = join(ionjetdir, "dist/ionjet.wasm");
+const wasmPath = join(kledir, "dist/k.wasm");
 let wasmB64: string;
 try {
 	wasmB64 = (await readFile(wasmPath)).toString("base64");
@@ -295,7 +295,7 @@ const createGenericConfig = (options: Partial<RspackOptions>) => {
 	return defineConfig(merge<RspackOptions>(def as RspackOptions, options));
 };
 
-type IonjetBuildConfig = {
+type KBuildConfig = {
 	entry: RspackOptions["entry"];
 	output: RspackOptions["output"];
 	rewriterWasm: string;
@@ -322,8 +322,8 @@ function buildInfoDefines(version: string) {
 	});
 }
 
-// Common configuration options for ionjet builds
-const createIonjetConfig = (options: IonjetBuildConfig) => {
+// Common configuration options for k builds
+const createKConfig = (options: KBuildConfig) => {
 	const { entry, output, rewriterWasm, extraConfig = {}, name } = options;
 
 	return createGenericConfig({
@@ -331,20 +331,20 @@ const createIonjetConfig = (options: IonjetBuildConfig) => {
 		entry,
 		resolve: {
 			alias: {
-				"@rewriters": join(ionjetdir, "src/shared/rewriters"),
-				"@client": join(ionjetdir, "src/client"),
-				"@": join(ionjetdir, "src"),
+				"@rewriters": join(kledir, "src/shared/rewriters"),
+				"@client": join(kledir, "src/client"),
+				"@": join(kledir, "src"),
 			},
 		},
 		output,
 		plugins: [
 			// new TsCheckerRspackPlugin({
 			// 	typescript: {
-			// 		configFile: resolve(ionjetdir, "tsconfig.json"),
+			// 		configFile: resolve(kledir, "tsconfig.json"),
 			// 	},
 			// }),
 			new rspack.ProvidePlugin({
-				dbg: [join(ionjetdir, "src/log.ts"), "default"],
+				dbg: [join(kledir, "src/log.ts"), "default"],
 			}),
 			new rspack.DefinePlugin({
 				REWRITERWASM: rewriterWasm,
@@ -364,17 +364,17 @@ const createIonjetConfig = (options: IonjetBuildConfig) => {
 };
 
 const sjpackagemeta = JSON.parse(
-	await readFile(join(ionjetdir, "package.json"), "utf-8"),
+	await readFile(join(kledir, "package.json"), "utf-8"),
 );
 // IIFE build that does NOT bundle the wasm, exposes global $yebese
-const iifeConfig = createIonjetConfig({
-	name: "ionjet-iife",
+const iifeConfig = createKConfig({
+	name: "k-iife",
 	entry: {
-		main: join(ionjetdir, "src/index.ts"),
+		main: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "ionjet.js",
-		path: join(ionjetdir, "dist"),
+		filename: "k.js",
+		path: join(kledir, "dist"),
 		iife: true,
 		library: {
 			type: "assign",
@@ -390,14 +390,14 @@ const iifeConfig = createIonjetConfig({
 });
 
 // IIFE build that BUNDLES the wasm and exposes global $yebese
-const iifeBundledConfig = createIonjetConfig({
-	name: "ionjet-iife-bundled",
+const iifeBundledConfig = createKConfig({
+	name: "k-iife-bundled",
 	entry: {
-		bundled: join(ionjetdir, "src/index.ts"),
+		bundled: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "ionjet_bundled.js",
-		path: join(ionjetdir, "dist"),
+		filename: "k_bundled.js",
+		path: join(kledir, "dist"),
 		iife: true,
 		library: {
 			type: "assign",
@@ -438,19 +438,19 @@ const knownCoreIssues: Pick<TsCheckerRspackPluginOptions, "issue"> = {
 // with tsc-alias to resolve path aliases in the generated .d.ts files.
 // Attached only to this build to avoid running a checker worker per config.
 iifeConfig.plugins!.push(
-	createTypeChecker(ionjetdir, knownCoreIssues),
-	new TscAliasRewritePlugin(join(ionjetdir, "tsconfig.types.json")),
+	createTypeChecker(kledir, knownCoreIssues),
+	new TscAliasRewritePlugin(join(kledir, "tsconfig.types.json")),
 );
 
 // no wasm bundled, esmodule
-const moduleConfig = createIonjetConfig({
-	name: "ionjet-esmodule",
+const moduleConfig = createKConfig({
+	name: "k-esmodule",
 	entry: {
-		bundle: join(ionjetdir, "src/index.ts"),
+		bundle: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "ionjet.mjs",
-		path: join(ionjetdir, "dist"),
+		filename: "k.mjs",
+		path: join(kledir, "dist"),
 		libraryTarget: "module",
 		iife: false,
 	},
@@ -467,22 +467,22 @@ const moduleConfig = createIonjetConfig({
 });
 moduleConfig.plugins!.push(
 	new ExternalStubPlugin({
-		bundleFilename: "ionjet.mjs",
-		stubFilename: "ionjet-external.mjs",
+		bundleFilename: "k.mjs",
+		stubFilename: "k-external.mjs",
 		globalName: "$yebese",
-		outputDir: join(ionjetdir, "dist"),
+		outputDir: join(kledir, "dist"),
 	}),
 );
 
 // wasm bundled, esmodule
-const moduleBundledConfig = createIonjetConfig({
-	name: "ionjet-esmodule-bundled",
+const moduleBundledConfig = createKConfig({
+	name: "k-esmodule-bundled",
 	entry: {
-		bundle: join(ionjetdir, "src/index.ts"),
+		bundle: join(kledir, "src/index.ts"),
 	},
 	output: {
-		filename: "ionjet_bundled.mjs",
-		path: join(ionjetdir, "dist"),
+		filename: "k_bundled.mjs",
+		path: join(kledir, "dist"),
 		libraryTarget: "module",
 		iife: false,
 	},
@@ -502,13 +502,13 @@ const controllermeta = JSON.parse(
 	await readFile(join(controllerdir, "package.json"), "utf-8"),
 );
 const controllerVersionDefines = new rspack.DefinePlugin({
-	IONJET_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
+	K_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
 	CONTROLLER_VERSION: JSON.stringify(controllermeta.version),
 });
 
 const controllerConfig = createGenericConfig({
-	name: "ionjet-controller",
-	dependencies: ["ionjet-iife"],
+	name: "k-controller",
+	dependencies: ["k-iife"],
 	entry: {
 		api: join(controllerdir, "src/index.ts"),
 		inject: join(controllerdir, "src/inject.ts"),
@@ -551,18 +551,18 @@ const utilsmeta = JSON.parse(
 	await readFile(join(utilsdir, "package.json"), "utf-8"),
 );
 const utilsVersionDefines = new rspack.DefinePlugin({
-	IONJET_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
+	K_EXPECTED_VERSION: JSON.stringify(sjpackagemeta.version),
 	CONTROLLER_EXPECTED_VERSION: JSON.stringify(controllermeta.version),
 });
 
 const utilsIifeConfig = createGenericConfig({
-	name: "ionjet-utils-iife",
-	dependencies: ["ionjet-iife", "ionjet-controller"],
+	name: "k-utils-iife",
+	dependencies: ["k-iife", "k-controller"],
 	entry: {
 		main: join(utilsdir, "src/index.ts"),
 	},
 	output: {
-		filename: "ionjet-utils.js",
+		filename: "k-utils.js",
 		path: join(utilsdir, "dist"),
 		iife: true,
 		library: {
@@ -579,13 +579,13 @@ const utilsIifeConfig = createGenericConfig({
 });
 
 const utilsModuleConfig = createGenericConfig({
-	name: "ionjet-utils-esmodule",
-	dependencies: ["ionjet-iife", "ionjet-controller"],
+	name: "k-utils-esmodule",
+	dependencies: ["k-iife", "k-controller"],
 	entry: {
 		main: join(utilsdir, "src/index.ts"),
 	},
 	output: {
-		filename: "ionjet-utils.mjs",
+		filename: "k-utils.mjs",
 		path: join(utilsdir, "dist"),
 		libraryTarget: "module",
 		iife: false,
@@ -598,8 +598,8 @@ const utilsModuleConfig = createGenericConfig({
 });
 
 const bootstrapConfig = createGenericConfig({
-	name: "ionjet-bootstrap",
-	dependencies: ["ionjet-controller"],
+	name: "k-bootstrap",
+	dependencies: ["k-controller"],
 	entry: {
 		server: join(bootstrapdir, "src/server.ts"),
 		client: join(bootstrapdir, "src/client.ts"),
@@ -626,8 +626,8 @@ const bootstrapConfig = createGenericConfig({
 });
 
 const bootstrapStaticConfig = createGenericConfig({
-	name: "ionjet-bootstrap-static",
-	dependencies: ["ionjet-controller"],
+	name: "k-bootstrap-static",
+	dependencies: ["k-controller"],
 	entry: {
 		static: join(bootstrapdir, "src/static.ts"),
 	},

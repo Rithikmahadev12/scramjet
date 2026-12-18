@@ -41,7 +41,7 @@ async function importDefault<T>(file: string): Promise<T> {
 /**
  * Locate the project definition that owns `startDir`: the nearest cv.ts, unless
  * an ancestor project `include`s it, in which case the ancestor wins so that a
- * vendored sub-project (ionjet inside browser.js) picks up the outer tasks.
+ * vendored sub-project (k inside browser.js) picks up the outer tasks.
  */
 export async function findProjectFile(
 	startDir: string,

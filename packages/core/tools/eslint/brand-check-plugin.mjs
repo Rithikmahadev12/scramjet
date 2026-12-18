@@ -230,7 +230,7 @@ const brandCheckPlugin = {
 				schema: [],
 				messages: {
 					missingBrandCheck:
-						"'{{name}}' can return without checking the receiver, so it answers objects that are not {{iface}}s where the browser throws 'Illegal invocation'. Invoke a native method or read a native getter on every path; a method reference or native wrapper alone does not check the receiver. Otherwise disable this rule with a reason.",
+						"'{{name}}' can return without checking the receiver, so it answers objects that are not {{iface}}s where the browser throws 'Illegal invocation'. Invoke a native method or read a native getter on every path; a method reference or native wrapper alone does not check the receiver. Otherwise dik this rule with a reason.",
 				},
 			},
 			create(context) {

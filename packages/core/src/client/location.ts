@@ -1,4 +1,4 @@
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Tap } from "@/Tap";
 import { iswindow } from "@client/entry";
 import {
@@ -10,7 +10,7 @@ import {
 	drain,
 } from "@/shared/snapshot";
 
-export function createLocationRelay(client: IonjetClient, self: GlobalThis) {
+export function createLocationRelay(client: ZClient, self: GlobalThis) {
 	const Location = iswindow ? self.Location : self.WorkerLocation;
 	// location cannot be Relay()d
 	const fakeLocation: any = {};

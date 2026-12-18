@@ -1,8 +1,8 @@
-import type * as IonjetController from "@mercuryworkshop/ionjet-controller";
+import type * as KController from "@m/sable-controller";
 
 declare global {
-	const $yebese: typeof import("@mercuryworkshop/ionjet");
-	const $yebeseController: typeof IonjetController;
+	const $yebese: typeof import("@m/sable");
+	const $yebeseController: typeof KController;
 }
 
 export {};

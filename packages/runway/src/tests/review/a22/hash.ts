@@ -1,5 +1,5 @@
 import { nav, page, find, expect, chk } from "../a4/navlib.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 // Each scenario runs on /p2, reached from / by an ordinary navigation (so the
 // document's real URL is one the relay made, as on any real second page).

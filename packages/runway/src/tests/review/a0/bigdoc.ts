@@ -5,7 +5,7 @@ const sizes = [1, 3, 6.5];
 export default sizes.map((mb) =>
 	serverTest({
 		name: `rv0-bigdoc-${mb}mb`,
-		ionjetOnly: true,
+		kOnly: true,
 		async start(server, port, { pass, fail }) {
 			const row = `<div class="r"><a href="/p/X">link X</a><img src="/i/X.png" alt=""><span>text text text text text text text text</span></div>\n`;
 			const n = Math.ceil((mb * 1024 * 1024) / row.length);

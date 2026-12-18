@@ -10,9 +10,9 @@ import {
 	isJavascriptMimeType,
 	isXmlMimeType,
 	parseMimeType,
-	Plugin as IonjetPlugin,
-} from "@mercuryworkshop/ionjet";
-import type { Frame } from "@mercuryworkshop/ionjet-controller";
+	Plugin as KPlugin,
+} from "@m/sable";
+import type { Frame } from "@m/sable-controller";
 import { demoSettingsStore } from "../store";
 import Monaco from "../components/Monaco";
 import { browserState } from "./BrowserView";
@@ -815,7 +815,7 @@ const RequestViewer: Component<
 	const initPlugin = (frame: Frame) => {
 		if (this.pluginReady) return;
 		this.pluginReady = true;
-		const plugin = new IonjetPlugin("demo-request-viewer");
+		const plugin = new KPlugin("demo-request-viewer");
 		plugin.tap(frame.hooks.fetch.request, (context, props) => {
 			const id = `${Date.now()}-${++this.requestSeq}`;
 			const url = props.url?.toString?.() ?? context.parsed.url.toString();
@@ -876,7 +876,7 @@ const RequestViewer: Component<
 					preBodyInfo = {
 						preview: shouldCaptureStreamBodies()
 							? "(pre-rewrite stream preview unavailable)"
-							: "(stream capture disabled)",
+							: "(stream capture dikled)",
 					};
 				} else {
 					const media = getMediaUrlFromBody(
@@ -893,7 +893,7 @@ const RequestViewer: Component<
 						inspectedResponse?.body instanceof ReadableStream
 					) {
 						preBodyInfo = {
-							preview: "(stream capture disabled)",
+							preview: "(stream capture dikled)",
 						};
 					}
 				}
@@ -971,7 +971,7 @@ const RequestViewer: Component<
 					inspectedResponse?.body instanceof ReadableStream
 				) {
 					respBodyInfo = {
-						preview: "(stream capture disabled)",
+						preview: "(stream capture dikled)",
 					};
 				}
 			}

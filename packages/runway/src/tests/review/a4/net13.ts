@@ -1,5 +1,5 @@
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const body = `
 	let out;
 	try {

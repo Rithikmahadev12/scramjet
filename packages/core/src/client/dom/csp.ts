@@ -1,7 +1,7 @@
-import type { IonjetClient } from "@client/index";
+import type { ZClient } from "@client/index";
 import { initializeCsp } from "@client/csp";
 
 export const order = -100;
-export default function (client: IonjetClient) {
+export default function (client: ZClient) {
 	initializeCsp(client);
 }

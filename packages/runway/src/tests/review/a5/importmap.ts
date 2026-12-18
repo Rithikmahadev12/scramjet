@@ -16,7 +16,7 @@ ${body}
 const T = (name: string, map: object, body: string, prelude = "") =>
 	serverTest({
 		name,
-		ionjetOnly: true,
+		kOnly: true,
 		start: async (server) => {
 			server.on("request", (req, res) => {
 				const path = (req.url || "/").split("?")[0];

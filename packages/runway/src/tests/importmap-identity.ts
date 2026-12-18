@@ -5,8 +5,8 @@ import { serverTest } from "../testcommon.ts";
 function identityTest(name: string, map: object, spec: string) {
 	return serverTest({
 		// one server serves both harnesses, and the bare side's answer would
-		// settle the test before ionjet's
-		ionjetOnly: true,
+		// settle the test before k's
+		kOnly: true,
 		name,
 		start: async (server, _port, { pass, fail }) => {
 			server.on("request", (req, res) => {

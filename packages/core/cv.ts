@@ -186,7 +186,7 @@ async function buildWasm(ctx: TaskContext) {
 	}
 
 	await fs.mkdir(dist, { recursive: true });
-	await fs.copyFile(optimized, join(dist, "ionjet.wasm"));
+	await fs.copyFile(optimized, join(dist, "k.wasm"));
 }
 
 export default definePackage(import.meta.dirname, {
@@ -202,7 +202,7 @@ export default definePackage(import.meta.dirname, {
 				"rewriter/rust-toolchain.toml",
 			],
 			outputs: [
-				"dist/ionjet.wasm",
+				"dist/k.wasm",
 				"rewriter/wasm/out/wasm.js",
 				"rewriter/wasm/out/wasm_bg.wasm",
 			],
@@ -218,7 +218,7 @@ export default definePackage(import.meta.dirname, {
 			run: buildWasm,
 		},
 		build: {
-			desc: "bundle ionjet (iife, esm, bundled variants)",
+			desc: "bundle k (iife, esm, bundled variants)",
 			deps: [":wasm"],
 			inputs: [
 				"src/**",
@@ -229,22 +229,17 @@ export default definePackage(import.meta.dirname, {
 				"tools/intercept-heritage-loader.mjs",
 			],
 			outputs: [
-				"dist/ionjet.js",
-				"dist/ionjet.mjs",
-				"dist/ionjet_bundled.js",
-				"dist/ionjet_bundled.mjs",
-				"dist/ionjet-external.mjs",
+				"dist/k.js",
+				"dist/k.mjs",
+				"dist/k_bundled.js",
+				"dist/k_bundled.mjs",
+				"dist/k-external.mjs",
 				"dist/types/index.d.ts",
 			],
 			run: (ctx) =>
 				runRspack(
 					join(ctx.dir, "../../rspack.config.ts"),
-					[
-						"ionjet-iife",
-						"ionjet-iife-bundled",
-						"ionjet-esmodule",
-						"ionjet-esmodule-bundled",
-					],
+					["k-iife", "k-iife-bundled", "k-esmodule", "k-esmodule-bundled"],
 					{ mode: "production", log: ctx.log },
 				),
 		},

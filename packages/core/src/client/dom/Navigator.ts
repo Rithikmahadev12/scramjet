@@ -1,7 +1,7 @@
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { Arguments, Returns } from "@client/webidl";
 
-export default function (client: IonjetClient) {
+export default function (client: ZClient) {
 	client.Intercept(
 		class extends Navigator {
 			@Arguments("USVString", "optional BodyInit?")

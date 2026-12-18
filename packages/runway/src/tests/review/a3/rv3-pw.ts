@@ -29,7 +29,7 @@ function probe(
 			const port = (server.address() as AddressInfo).port;
 			const log: string[] = [];
 			page.on("response", (r) => {
-				if (!/ionjet|wasm|harness|\/sw|controller|favicon/.test(r.url()))
+				if (!/k|wasm|harness|\/sw|controller|favicon/.test(r.url()))
 					log.push(
 						`RESP ${r.status()} ${decodeURIComponent(r.url()).slice(-90)}`,
 					);
@@ -42,8 +42,7 @@ function probe(
 			await new Promise((r) => setTimeout(r, waitMs));
 			server.close();
 			throw new Error(
-				"PROBE-LOG\n" +
-					log.filter((l) => !/\[ionjet\]|DevTools/.test(l)).join("\n"),
+				"PROBE-LOG\n" + log.filter((l) => !/\[k\]|DevTools/.test(l)).join("\n"),
 			);
 		},
 	});

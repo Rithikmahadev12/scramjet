@@ -1,8 +1,8 @@
 /**
  * @fileoverview
- * Ionjet path export for routing functionality
+ * K path export for routing functionality
  */
 
-declare const ionjetPath: string;
+declare const kPath: string;
 
-export { ionjetPath };
+export { kPath };

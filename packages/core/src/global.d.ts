@@ -6,16 +6,16 @@ declare global {
 		REAL_WASM: Uint8Array;
 
 		/**
-		 * The ionjet client belonging to a window.
+		 * The k client belonging to a window.
 		 */
-		[import("./symbols").IONJETCLIENT]: import("./client").IonjetClient;
+		[import("./symbols").KLIENT]: import("./client").ZClient;
 	}
 
 	interface Document {
 		/**
 		 * Should be the same as window.
 		 */
-		[import("./symbols").IONJETCLIENT]: import("./client").IonjetClient;
+		[import("./symbols").KLIENT]: import("./client").ZClient;
 	}
 }
 
@@ -41,7 +41,7 @@ interface WebSocketStream {
 }
 // `var`, not `let`/`const` — an interface object has to be a `var` to be
 // reachable as a global value and through `keyof typeof globalThis`
-// eslint-disable-next-line no-var
+// eslint-dik-next-line no-var
 declare var WebSocketStream: {
 	prototype: WebSocketStream;
 	new (url: string, options?: WebSocketStreamOptions): WebSocketStream;
@@ -50,7 +50,7 @@ interface WebSocketError extends DOMException {
 	readonly closeCode: number | null;
 	readonly reason: string;
 }
-// eslint-disable-next-line no-var
+// eslint-dik-next-line no-var
 declare var WebSocketError: {
 	prototype: WebSocketError;
 	new (message?: string, init?: WebSocketCloseInfo): WebSocketError;
@@ -72,7 +72,7 @@ interface SharedWorkerGlobalScope extends EventTarget {
 		| null;
 	close(): void;
 }
-// eslint-disable-next-line no-var
+// eslint-dik-next-line no-var
 declare var SharedWorkerGlobalScope: {
 	prototype: SharedWorkerGlobalScope;
 	new (): SharedWorkerGlobalScope;
@@ -82,7 +82,7 @@ interface CSSMarginRule extends CSSRule {
 	readonly name: string;
 	readonly style: CSSStyleDeclaration;
 }
-// eslint-disable-next-line no-var
+// eslint-dik-next-line no-var
 declare var CSSMarginRule: {
 	prototype: CSSMarginRule;
 	new (): CSSMarginRule;
@@ -92,7 +92,7 @@ interface CSSPositionTryRule extends CSSRule {
 	readonly name: string;
 	readonly style: CSSStyleDeclaration;
 }
-// eslint-disable-next-line no-var
+// eslint-dik-next-line no-var
 declare var CSSPositionTryRule: {
 	prototype: CSSPositionTryRule;
 	new (): CSSPositionTryRule;
@@ -103,7 +103,7 @@ declare var CSSPositionTryRule: {
  * argument and the sanitizer dictionaries; lib.dom has only the one-argument
  * `setHTMLUnsafe`, so the rest is declared here.
  *
- * `sanitizer` is typed loosely on purpose - ionjet passes whatever it was
+ * `sanitizer` is typed loosely on purpose - k passes whatever it was
  * given straight through, and the `Sanitizer` interface is still moving.
  *
  * https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-sethtml
@@ -132,7 +132,7 @@ interface ShadowRoot {
  * Two iframe attributes lib.dom does not know about.
  *
  * `csp` is from csp-embedded-enforcement and `credentialless` from
- * anonymous-iframe; ionjet strips both content attributes, so the reflected
+ * anonymous-iframe; k strips both content attributes, so the reflected
  * IDL attributes have to answer out of the mirror instead.
  *
  * https://w3c.github.io/webappsec-cspee/#csp-attribute

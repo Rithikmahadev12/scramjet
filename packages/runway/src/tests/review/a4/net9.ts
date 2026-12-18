@@ -1,5 +1,5 @@
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const u8 = (s: string) => Buffer.from(s, "utf8").toString("latin1");
 const extra = (server: any) => {
 	server.on("request", (req: any, res: any) => {

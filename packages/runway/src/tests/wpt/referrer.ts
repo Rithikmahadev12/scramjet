@@ -741,9 +741,9 @@ function wptPageTest(entryPath: string): Test {
 		name: testNameForPath(entryPath),
 		port: 0,
 		path: basePath,
-		ionjetOnly: true,
+		kOnly: true,
 		reloadHarness: true,
-		topLevelIonjet: false,
+		topLevelK: false,
 		warmRelayedNavigation: true,
 		timeoutMs: 15000,
 		async start({ pass, fail }) {

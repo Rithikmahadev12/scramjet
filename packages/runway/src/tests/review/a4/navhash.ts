@@ -1,5 +1,5 @@
 import { t } from "./net.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 const w = `await new Promise(r => setTimeout(r, 400));`;
 export default [
 	t(

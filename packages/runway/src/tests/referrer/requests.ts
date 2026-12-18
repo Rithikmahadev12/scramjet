@@ -623,7 +623,7 @@ export default [
 		await expectRef(fromShort, longB, "made at a short URL, sent from a long one");
 		await expectRef(nocors, longB, "a no-cors Request made at one long URL, sent from another");
 		const leaked = await (await fetch("/seen" + qs({ id: fromLong }), { cache: "no-store" })).json();
-		assertEqual(leaked.ionjetHeaders.join(), "", "no header of the relay's reaches the site");
+		assertEqual(leaked.kHeaders.join(), "", "no header of the relay's reaches the site");
 		history.replaceState(null, "", PAGE);
 		await fetch(backReq);
 		await expectRef(back, PAGE, "made at a long URL, sent from a short one");

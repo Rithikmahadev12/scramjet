@@ -146,7 +146,7 @@ where
 	}
 
 	fn handle_computed_member_expression(&mut self, it: &ComputedMemberExpression<'data>) {
-		if self.flags.disable_computed_wrap { return };
+		if self.flags.dik_computed_wrap { return };
 		match &it.expression {
 			Expression::NullLiteral(_)
 			| Expression::BigIntLiteral(_)
@@ -238,7 +238,7 @@ where
 						}
 
 						// this is really annoying, we have to list out all the things that *aren't* expressions, you can't just check if it is one
-						// otherwise { 0:location } rewrites to { ionjet$prop(0):location } which is obviously invalid syntax
+						// otherwise { 0:location } rewrites to { k$prop(0):location } which is obviously invalid syntax
 						PropertyKey::NumericLiteral(_) | PropertyKey::RegExpLiteral(_) | PropertyKey::BigIntLiteral(_) | PropertyKey::PrivateIdentifier(_) => {}
 
 						_ => {

@@ -14,16 +14,15 @@ import {
 	TypeError,
 	drain,
 } from "@/shared/snapshot";
-import { IonjetClient } from "@client/client";
+import { ZClient } from "@client/client";
 import {
 	readCookieInit,
 	readCookieStoreDeleteOptions,
 	readCookieStoreGetOptions,
 } from "@client/helpers";
 
-export const enabled = (_client: IonjetClient, self: Self) =>
-	"CookieStore" in self;
-export default function (client: IonjetClient, _self: Self) {
+export const enabled = (_client: ZClient, self: Self) => "CookieStore" in self;
+export default function (client: ZClient, _self: Self) {
 	/**
 	 * A stored cookie as the Cookie Store API reports it.
 	 *

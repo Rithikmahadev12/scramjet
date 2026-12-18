@@ -1,4 +1,4 @@
-import { server as wisp } from "@mercuryworkshop/wisp-js/server";
+import { server as relay } from "@m/relay-js/server";
 import http from "http";
 import { extract } from "tar";
 import { Readable } from "stream";
@@ -11,11 +11,11 @@ import {
 	LIBCURL_TRANSPORT_PACKAGE_NAME,
 	LIBCURL_TRANSPORT_PINNED_MAJOR_VERSION,
 	REGISTRY_URL,
-	IONJET_CONTROLLER_PACKAGE_NAME,
-	IONJET_CONTROLLER_PINNED_MAJOR_VERSION,
-	IONJET_PACKAGE_NAME,
-	IONJET_UTILS_PACKAGE_NAME,
-	IONJET_UTILS_PINNED_MAJOR_VERSION,
+	K_CONTROLLER_PACKAGE_NAME,
+	K_CONTROLLER_PINNED_MAJOR_VERSION,
+	K_PACKAGE_NAME,
+	K_UTILS_PACKAGE_NAME,
+	K_UTILS_PINNED_MAJOR_VERSION,
 	BootstrapOptions,
 } from "./common";
 
@@ -47,7 +47,7 @@ function routeRequest(
 
 	if (req.url === config.swPath) {
 		res.writeHead(200, { "Content-Type": "application/javascript" });
-		res.end(`importScripts("${config.ionjetControllerSwPath}");
+		res.end(`importScripts("${config.kControllerSwPath}");
 addEventListener("fetch", (e) => {
 	if ($yebeseController.shouldRoute(e)) {
 		e.respondWith($yebeseController.route(e));
@@ -67,19 +67,17 @@ addEventListener("fetch", (e) => {
 	}
 
 	const pathsToFiles = {
-		[config.ionjetControllerApiPath]:
+		[config.kControllerApiPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.api.js",
-		[config.ionjetControllerInjectPath]:
+		[config.kControllerInjectPath]:
 			config.downloadedFilesDir +
 			"controller/package/dist/controller.inject.js",
-		[config.ionjetControllerSwPath]:
+		[config.kControllerSwPath]:
 			config.downloadedFilesDir + "controller/package/dist/controller.sw.js",
-		[config.ionjetBundlePath]:
-			config.downloadedFilesDir + "ionjet/package/dist/ionjet.js",
-		[config.ionjetWasmPath]:
-			config.downloadedFilesDir + "ionjet/package/dist/ionjet.wasm",
-		[config.ionjetUtilsBundlePath]:
-			config.downloadedFilesDir + "ionjet-utils/package/dist/ionjet-utils.js",
+		[config.kBundlePath]: config.downloadedFilesDir + "k/package/dist/k.js",
+		[config.kWasmPath]: config.downloadedFilesDir + "k/package/dist/k.wasm",
+		[config.kUtilsBundlePath]:
+			config.downloadedFilesDir + "k-utils/package/dist/k-utils.js",
 
 		[config.libcurlClientPath]:
 			config.downloadedFilesDir + "libcurl-transport/package/dist/index.js",
@@ -102,9 +100,9 @@ function routeUpgrade(
 	head: Buffer,
 ): boolean {
 	if (!req.url) return false;
-	if (!req.url.startsWith("/wisp/")) return false;
+	if (!req.url.startsWith("/relay/")) return false;
 
-	wisp.routeRequest(req, socket, head);
+	relay.routeRequest(req, socket, head);
 	return true;
 }
 
@@ -159,17 +157,14 @@ async function getDownloadedPackageVersion(
 	}
 }
 
-async function updateIonjet(controllerMeta: any) {
-	const ionjetVersion =
-		controllerMeta.devDependencies["@mercuryworkshop/ionjet"];
+async function updateK(controllerMeta: any) {
+	const kVersion = controllerMeta.devDependencies["@m/sable"];
 
-	console.log(`Fetching ionjet version: ${ionjetVersion}`);
-	const ionjetRes = await fetch(
-		`${REGISTRY_URL}${IONJET_PACKAGE_NAME}/${ionjetVersion}`,
-	);
-	const ionjetMeta = await ionjetRes.json();
+	console.log(`Fetching k version: ${kVersion}`);
+	const kRes = await fetch(`${REGISTRY_URL}${K_PACKAGE_NAME}/${kVersion}`);
+	const kMeta = await kRes.json();
 
-	await unpack(ionjetMeta.dist.tarball, "ionjet");
+	await unpack(kMeta.dist.tarball, "k");
 	await unpack(controllerMeta.dist.tarball, "controller");
 }
 
@@ -231,7 +226,7 @@ export async function bootstrap(
 		await getDownloadedPackageVersion("controller");
 	if (downloadedControllerVersion) {
 		console.log(
-			`Found downloaded Ionjet Controller version: ${downloadedControllerVersion}`,
+			`Found downloaded K Controller version: ${downloadedControllerVersion}`,
 		);
 	}
 
@@ -254,34 +249,31 @@ export async function bootstrap(
 	}
 
 	const controllerMeta = await findLatestVersionOfPackage(
-		IONJET_CONTROLLER_PACKAGE_NAME,
-		IONJET_CONTROLLER_PINNED_MAJOR_VERSION,
+		K_CONTROLLER_PACKAGE_NAME,
+		K_CONTROLLER_PINNED_MAJOR_VERSION,
 	);
 
 	if (downloadedControllerVersion === controllerMeta.version) {
 		console.log(
-			`Ionjet Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`,
+			`K Controller is up to date (version: ${downloadedControllerVersion}), skipping download.`,
 		);
 	} else {
-		await updateIonjet(controllerMeta);
-		console.log(
-			`Downloaded Ionjet Controller version: ${controllerMeta.version}`,
-		);
+		await updateK(controllerMeta);
+		console.log(`Downloaded K Controller version: ${controllerMeta.version}`);
 	}
 
-	const downloadedUtilsVersion =
-		await getDownloadedPackageVersion("ionjet-utils");
+	const downloadedUtilsVersion = await getDownloadedPackageVersion("k-utils");
 	const utilsMeta = await findLatestVersionOfPackage(
-		IONJET_UTILS_PACKAGE_NAME,
-		IONJET_UTILS_PINNED_MAJOR_VERSION,
+		K_UTILS_PACKAGE_NAME,
+		K_UTILS_PINNED_MAJOR_VERSION,
 	);
 	if (downloadedUtilsVersion === utilsMeta.version) {
 		console.log(
-			`Ionjet Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`,
+			`K Utils is up to date (version: ${downloadedUtilsVersion}), skipping download.`,
 		);
 	} else {
-		await unpack(utilsMeta.dist.tarball, "ionjet-utils");
-		console.log(`Downloaded Ionjet Utils version: ${utilsMeta.version}`);
+		await unpack(utilsMeta.dist.tarball, "k-utils");
+		console.log(`Downloaded K Utils version: ${utilsMeta.version}`);
 	}
 
 	return {

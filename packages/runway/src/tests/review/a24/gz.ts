@@ -1,6 +1,6 @@
 import { serverTest } from "../../../testcommon.ts";
 import zlib from "node:zlib";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 export default [
 	serverTest({
 		name: "rv24-gzip",

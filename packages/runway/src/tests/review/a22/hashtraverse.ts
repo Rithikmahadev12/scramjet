@@ -1,5 +1,5 @@
 import { basicTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 // history traversal between two entries whose URLs differ only in the
 // fragment fires hashchange (after popstate) natively

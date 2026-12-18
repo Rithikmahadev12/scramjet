@@ -10,7 +10,7 @@ const bench = (
 ) =>
 	basicTest({
 		name: `rv2-perfstyle-${name}`,
-		ionjetOnly: true,
+		kOnly: true,
 		js: `
 			${setup}
 			const t0 = performance.now();

@@ -1,8 +1,8 @@
 /**
- * Version information for the current Ionjet build.
+ * Version information for the current K build.
  * Contains both the semantic version string and the git commit hash for build identification.
  */
-export interface IonjetVersionInfo {
+export interface KVersionInfo {
 	/** The semantic version */
 	version: string;
 	/** The git commit hash that this build was created from */
@@ -12,7 +12,7 @@ export interface IonjetVersionInfo {
 }
 
 /**
- * Ionjet Feature Flags, configured at build time
+ * K Feature Flags, configured at build time
  */
 /**
  * How a stack frame is traced back to the script that owns it, which is what
@@ -38,9 +38,9 @@ export interface IonjetVersionInfo {
  */
 export type IncumbencyMode = "pst" | "stamp" | "lazystamp" | "none";
 
-export type IonjetFlags = {
+export type KFlags = {
 	syncxhr: boolean;
-	disableComputedWrap: boolean;
+	dikComputedWrap: boolean;
 	rewriterLogs: boolean;
 	captureErrors: boolean;
 	cleanErrors: boolean;
@@ -53,7 +53,7 @@ export type IonjetFlags = {
 	encapsulateWorkers: boolean;
 };
 
-export interface IonjetConfig {
+export interface KConfig {
 	globals: {
 		wrapfn: string;
 		wrappropertybase: string;
@@ -72,21 +72,20 @@ export interface IonjetConfig {
 		tempcalleeid: string;
 		tempunusedid: string;
 	};
-	flags: IonjetFlags;
+	flags: KFlags;
 	maskedfiles: string[];
 }
 
 /**
- * The config for Ionjet initialization.
+ * The config for K initialization.
  */
-export interface IonjetInitConfig
-	extends Omit<IonjetConfig, "codec" | "flags"> {
-	flags: Partial<IonjetFlags>;
+export interface KInitConfig extends Omit<KConfig, "codec" | "flags"> {
+	flags: Partial<KFlags>;
 	codec: {
 		encode: (url: string) => string;
 		decode: (url: string) => string;
 	};
 }
 
-//eslint-disable-next-line
+//eslint-dik-next-line
 export type AnyFunction = Function;

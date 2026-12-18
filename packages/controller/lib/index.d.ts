@@ -1,6 +1,6 @@
 /**
  * @fileoverview
- * Ionjet path export for routing functionality
+ * K path export for routing functionality
  */
 
 declare const controllerPath: string;

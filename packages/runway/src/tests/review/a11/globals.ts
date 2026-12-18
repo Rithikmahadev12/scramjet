@@ -6,7 +6,7 @@ export default [
 		probes: {
 			enumerable_extra: `const f = document.createElement('iframe'); document.body.appendChild(f); const base = new Set(Object.keys(f.contentWindow)); return Object.keys(window).filter(k => !base.has(k) && !['runTest','assert','assertEqual','assertDeepEqual','ok','pass','fail','assertConsistent','checkglobal'].includes(k));`,
 			own_extra: `const f = document.createElement('iframe'); document.body.appendChild(f); const base = new Set(Object.getOwnPropertyNames(f.contentWindow)); return Object.getOwnPropertyNames(window).filter(k => !base.has(k) && !/^(runTest|assert|assertEqual|assertDeepEqual|ok|pass|fail|assertConsistent|checkglobal)$/.test(k));`,
-			ionjet_named: `return Object.getOwnPropertyNames(window).filter(k => /scram|\\$sj|__sj|^\\$[a-z]/i.test(k));`,
+			k_named: `return Object.getOwnPropertyNames(window).filter(k => /scram|\\$sj|__sj|^\\$[a-z]/i.test(k));`,
 			symbols: `return Object.getOwnPropertySymbols(window).map(String);`,
 			doc_symbols: `return Object.getOwnPropertySymbols(document).map(String).concat(Object.getOwnPropertyNames(document));`,
 			el_own: `const d = document.createElement('div'); d.innerHTML = '<a href="/x">x</a>'; const a = d.firstChild; a.getAttribute('href'); return Object.getOwnPropertyNames(a).concat(Object.getOwnPropertySymbols(a).map(String));`,

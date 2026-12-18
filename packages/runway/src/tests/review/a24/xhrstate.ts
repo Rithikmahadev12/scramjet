@@ -1,5 +1,5 @@
 import { serverTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 export default [
 	serverTest({
 		name: "rv24-xhrstates",

@@ -6,7 +6,7 @@ export default definePackage(import.meta.dirname, {
 	name: "controller",
 	tasks: {
 		build: {
-			desc: "bundle the ionjet controller",
+			desc: "bundle the k controller",
 			deps: ["core:build"],
 			inputs: [
 				"src/**",
@@ -21,14 +21,10 @@ export default definePackage(import.meta.dirname, {
 				"dist/controller.inject.js",
 			],
 			run: (ctx) =>
-				runRspack(
-					join(ctx.dir, "../../rspack.config.ts"),
-					["ionjet-controller"],
-					{
-						mode: "production",
-						log: ctx.log,
-					},
-				),
+				runRspack(join(ctx.dir, "../../rspack.config.ts"), ["k-controller"], {
+					mode: "production",
+					log: ctx.log,
+				}),
 		},
 	},
 });

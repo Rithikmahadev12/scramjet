@@ -151,7 +151,7 @@ export function exec(
 export type ShValue = string | number | false | null | undefined | ShValue[];
 
 /**
- * A shell-like function usable three ways:
+ * A shell-like function uk three ways:
  *   sh("cargo", ["build"], { cwd })
  *   sh`cargo build --target ${target} ${extraFlags}`
  *   sh({ cwd, env })`cargo build`

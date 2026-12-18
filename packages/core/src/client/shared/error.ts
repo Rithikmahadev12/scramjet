@@ -1,5 +1,5 @@
 import { unrewriteUrl } from "@rewriters/url";
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { isOwnScript } from "@client/nativeerror";
 import { RAWFRAMES } from "@/symbols";
 import {
@@ -10,13 +10,12 @@ import {
 	String_split,
 } from "@/shared/snapshot";
 
-export const enabled = (client: IonjetClient) =>
-	client.flagEnabled("cleanErrors");
+export const enabled = (client: ZClient) => client.flagEnabled("cleanErrors");
 
-export default function (client: IonjetClient, _self: Self) {
-	// v8 only. all we need to do is clean the ionjet urls from stack traces
+export default function (client: ZClient, _self: Self) {
+	// v8 only. all we need to do is clean the k urls from stack traces
 	const closure = (error: any, frames: any[]) => {
-		// ionjet reading a stack for itself wants the CallSites, not the string
+		// k reading a stack for itself wants the CallSites, not the string
 		// a page gets. this formatter refuses to be replaced, so this marker is
 		// the only way past it - see `shared/incumbency.ts`
 		if (error && error[RAWFRAMES]) return frames;
@@ -63,7 +62,7 @@ export default function (client: IonjetClient, _self: Self) {
 				// a frame with no file - eval, or native code - is kept as-is
 			}
 
-			// strip stack frames including ionjet handlers from the trace
+			// strip stack frames including k handlers from the trace
 			if (file && isOwnScript(file, client.config.maskedfiles)) continue;
 
 			let frame = String(frames[i]);

@@ -1,4 +1,4 @@
-import { GlobalScope, IonjetClient } from "@client/index";
+import { GlobalScope, ZClient } from "@client/index";
 import {
 	Arguments,
 	Constructor,
@@ -40,7 +40,7 @@ function rewriteUrlOptionsForFetch(init: Record<string, unknown>) {
 	};
 }
 
-export default function (client: IonjetClient, self: Self) {
+export default function (client: ZClient, self: Self) {
 	const nativeGlobal = new client.native.window(self);
 
 	const toNativeHeaders = (headers: Headers) => {
@@ -71,7 +71,7 @@ export default function (client: IonjetClient, self: Self) {
 	 * `new Headers(h)`, `new Request(u, {headers: h})` and
 	 * `new Response(b, {headers: h})` all fill from `h` by walking its internal
 	 * header list, not by calling the `entries()` we patched - so handing them a
-	 * tagged Headers copies the `x-yebese-` carriers straight through into a
+	 * tagged Headers copies the `x-zq-` carriers straight through into a
 	 * list nothing corrects afterwards. Substitute the corrected view.
 	 */
 	const restoreHeadersInit = (init: unknown): unknown =>
@@ -513,7 +513,7 @@ export default function (client: IonjetClient, self: Self) {
 	/**
 	 * Make the native reject a name the carrier prefix would otherwise rescue.
 	 *
-	 * `carriedHeaderName("")` is `x-yebese-`, which is a perfectly good header
+	 * `carriedHeaderName("")` is `x-zq-`, which is a perfectly good header
 	 * name, so prefixing first turns the TypeError Fetch owes the page for an
 	 * invalid name into a silent `null`. Asking the native about the page's own
 	 * string is the only way to get its verdict without restating the token
@@ -524,7 +524,7 @@ export default function (client: IonjetClient, self: Self) {
 		new client.native.Headers(headers).has(name);
 	};
 
-	/* eslint-disable ionjet-core/intercept-brand-check --
+	/* eslint-dik k-core/intercept-brand-check --
 	   `keys`, `values`, `entries` and `forEach` both reach the native: the
 	   untagged path through `super`, and the tagged path inside
 	   `toNativeHeaders`, which calls `new client.native.Headers(this).forEach`.

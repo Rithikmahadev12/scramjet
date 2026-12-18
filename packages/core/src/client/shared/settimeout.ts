@@ -1,9 +1,9 @@
 import { rewriteJs } from "@rewriters/js";
-import { GlobalScope, IonjetClient } from "@client/index";
+import { GlobalScope, ZClient } from "@client/index";
 import { String, TextDecoder_decode, Reflect_apply } from "@/shared/snapshot";
 import { Arguments, Returns } from "@client/webidl";
 
-export default function (client: IonjetClient, _self: Self) {
+export default function (client: ZClient, _self: Self) {
 	/**
 	 * `(handler, timeout, ...args)` as one array for `Reflect_apply`. Spreading
 	 * `args` into the call would run the page-replaceable iteration protocol,

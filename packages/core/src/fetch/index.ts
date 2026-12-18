@@ -3,16 +3,16 @@ import {
 	BareResponse,
 	ProxyTransport,
 	BareRequestInit,
-} from "@mercuryworkshop/proxy-transports";
+} from "@m/proxy-transports";
 
 import { type URLMeta } from "@rewriters/url";
-import { IonjetHeaders } from "@/shared/headers";
-import { HtmlRewriterHooks, IonjetContext } from "@/shared";
+import { KHeaders } from "@/shared/headers";
+import { HtmlRewriterHooks, KContext } from "@/shared";
 import { Tap, TapInstance } from "@/Tap";
 import { doHandleFetch } from "./fetch";
 import { _URL } from "@/shared/snapshot";
 
-export interface IonjetFetchRequest {
+export interface KFetchRequest {
 	rawUrl: URL;
 	rawReferrer: string | null;
 	/**
@@ -30,7 +30,7 @@ export interface IonjetFetchRequest {
 	body: BodyType | null;
 	cache: RequestCache;
 
-	initialHeaders: IonjetHeaders;
+	initialHeaders: KHeaders;
 
 	rawClientUrl?: URL;
 
@@ -38,7 +38,7 @@ export interface IonjetFetchRequest {
 	clientId: string;
 }
 
-export interface IonjetFetchParsed {
+export interface KFetchParsed {
 	url: _URL;
 	clientUrl?: _URL;
 	/**
@@ -72,7 +72,7 @@ export interface IonjetFetchParsed {
 	// tracks RequestInit.mode if set
 	fetchMode?: RequestMode;
 
-	// was this request made by an iframe? (ionjet's definition of an iframe, not the browser's)
+	// was this request made by an iframe? (k's definition of an iframe, not the browser's)
 	isIframe?: boolean;
 
 	// request.destination, but is overridden by $dest
@@ -83,9 +83,9 @@ export interface IonjetFetchParsed {
 	isFakeDataURL: boolean;
 }
 
-export interface IonjetFetchResponse {
+export interface KFetchResponse {
 	body: BodyType;
-	headers: IonjetHeaders;
+	headers: KHeaders;
 	status: number;
 	statusText: string;
 }
@@ -102,7 +102,7 @@ export type CookieSyncOptions = {
 
 export type FetchHandlerInit = {
 	transport: ProxyTransport;
-	context: IonjetContext;
+	context: KContext;
 	crossOriginIsolated?: boolean;
 
 	sendSetCookie: (
@@ -113,10 +113,10 @@ export type FetchHandlerInit = {
 	fetchBlobUrl(blobUrl: string): Promise<BareResponse>;
 };
 
-export class IonjetFetchHandler extends EventTarget {
+export class KFetchHandler extends EventTarget {
 	public client: BareCompatibleClient;
 	public crossOriginIsolated: boolean = false;
-	public context: IonjetContext;
+	public context: KContext;
 
 	public hooks: {
 		rewriter: {
@@ -151,24 +151,24 @@ export class IonjetFetchHandler extends EventTarget {
 		};
 	}
 
-	async handleFetch(request: IonjetFetchRequest): Promise<IonjetFetchResponse> {
+	async handleFetch(request: KFetchRequest): Promise<KFetchResponse> {
 		return doHandleFetch(this, request);
 	}
 }
 export type FetchHooks = {
 	intercept: {
 		context: {
-			request: IonjetFetchRequest;
-			parsed: IonjetFetchParsed;
+			request: KFetchRequest;
+			parsed: KFetchParsed;
 		};
 		props: {
-			response?: IonjetFetchResponse;
+			response?: KFetchResponse;
 		};
 	};
 	request: {
 		context: {
-			request: IonjetFetchRequest;
-			parsed: IonjetFetchParsed;
+			request: KFetchRequest;
+			parsed: KFetchParsed;
 			client: BareCompatibleClient;
 		};
 		props: {
@@ -179,8 +179,8 @@ export type FetchHooks = {
 	};
 	preresponse: {
 		context: {
-			request: IonjetFetchRequest;
-			parsed: IonjetFetchParsed;
+			request: KFetchRequest;
+			parsed: KFetchParsed;
 		};
 		props: {
 			response: BareResponse;
@@ -188,11 +188,11 @@ export type FetchHooks = {
 	};
 	response: {
 		context: {
-			request: IonjetFetchRequest;
-			parsed: IonjetFetchParsed;
+			request: KFetchRequest;
+			parsed: KFetchParsed;
 		};
 		props: {
-			response: IonjetFetchResponse;
+			response: KFetchResponse;
 		};
 	};
 };

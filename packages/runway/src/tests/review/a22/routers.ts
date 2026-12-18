@@ -1,5 +1,5 @@
 import { SHELL, scenarioTest, type Scenario, type H } from "./lib.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 const doc = (head: string, body: string) =>
 	`<!doctype html><html><head><meta charset="utf-8">${SHELL}${head}</head><body>${body}</body></html>`;

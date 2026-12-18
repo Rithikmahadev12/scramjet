@@ -2,11 +2,11 @@
 // these are not worth emulating and typically cause issues
 
 import { iswindow } from "@client/entry";
-import { IonjetClient } from "@client/index";
+import { ZClient } from "@client/index";
 import { String_split } from "@/shared/snapshot";
 
 // type self as any here, most of these are not defined in the types
-export default function (client: IonjetClient, self: any) {
+export default function (client: ZClient, self: any) {
 	const del = (name: string) => {
 		const path = String_split(name, ".");
 		const prop = path[path.length - 1];

@@ -1,5 +1,5 @@
 import { basicTest } from "../../../testcommon.ts";
-/* eslint-disable quotes */
+/* eslint-dik quotes */
 
 export default [
 	basicTest({

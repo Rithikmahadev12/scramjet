@@ -1,7 +1,7 @@
 import http from "node:http";
 import { playwrightTest } from "../../../testcommon.ts";
 
-// controller inject's injectIonjet() does `window.name = frame.name = createFrameId()`
+// controller inject's injectK() does `window.name = frame.name = createFrameId()`
 // where `window` is the *hooking* realm's global. When the page hooks an unnamed
 // about:blank iframe, does the page's own window.name change, and do `_top` /
 // `_parent` targets still find the top frame afterwards?

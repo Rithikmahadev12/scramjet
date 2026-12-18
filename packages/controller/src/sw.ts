@@ -1,8 +1,8 @@
 /// <reference lib="WebWorker" />
 /// <reference types="@types/serviceworker" />
-import { RpcHelper } from "@mercuryworkshop/rpc";
+import { RpcHelper } from "@m/rpc";
 import type { Controllerbound, SWbound } from "./types";
-import type { RawHeaders } from "@mercuryworkshop/proxy-transports";
+import type { RawHeaders } from "@m/proxy-transports";
 
 function makeId(): string {
 	return Math.random().toString(36).substring(2, 10);
