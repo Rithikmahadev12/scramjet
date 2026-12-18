@@ -13,29 +13,29 @@ const relayPath = `/${(process.env.RELAY_PATH || randomBytes(9).toString("base64
 // virtual URL -> file on disk. Extensions are deliberately boring/wrong.
 const files = {
 	"/": "public/index.html",
-	"/a": "public/a",
-	"/b": "public/b",
-	"/c": "public/c",
-	"/d": "public/d",
-	"/e": core + "k.js",
-	"/f": core + "k.wasm",
-	"/g": ctl + "controller.api.js",
-	"/h": ctl + "controller.inject.js",
-	"/i": ctl + "controller.sw.js",
-	"/j": "../packages/runway/node_modules/@m/libcurl-transport/dist/index.js",
+	"/XdAUDg.js": "public/XdAUDg.js",
+	"/N3GtQRy8C.js": "public/N3GtQRy8C.js",
+	"/yWKfq4f.css": "public/yWKfq4f.css",
+	"/XdAUDg.js": "public/XdAUDg.js",
+	"/XdAUDgk.js": core + "k.js",
+	"/XdAUDgk.wasm": core + "k.wasm",
+	"/N3GtQRy8Capi.js": ctl + "controller.api.js",
+	"/N3GtQRy8Cinj.js": ctl + "controller.inject.js",
+	"/N3GtQRy8Csw.js": ctl + "controller.sw.js",
+	"/yWKfq4ftr.js":
+		"../packages/runway/node_modules/@m/libcurl-transport/dist/index.js",
 };
 const types = {
 	"": "text/html;charset=utf-8",
-	a: "text/javascript",
-	b: "text/javascript",
-	c: "text/css",
-	d: "image/png",
-	e: "text/javascript",
-	f: "application/octet-stream",
-	g: "text/javascript",
-	h: "text/javascript",
-	i: "text/javascript",
-	j: "text/javascript",
+	"XdAUDg.js": "text/javascript",
+	"N3GtQRy8C.js": "text/javascript",
+	"yWKfq4f.css": "text/css",
+	"XdAUDgk.js": "text/javascript",
+	"XdAUDgk.wasm": "application/octet-stream",
+	"N3GtQRy8Capi.js": "text/javascript",
+	"N3GtQRy8Cinj.js": "text/javascript",
+	"N3GtQRy8Csw.js": "text/javascript",
+	"yWKfq4ftr.js": "text/javascript",
 };
 
 export function createServer({ relay, password }) {
@@ -86,7 +86,7 @@ export function createServer({ relay, password }) {
 		if (!file) return res.writeHead(404).end();
 		try {
 			let body = await readFile(here(file));
-			if (path === "/f") {
+			if (path === "/XdAUDgk.wasm") {
 				const b = Buffer.from(body);
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;
 				body = b;
@@ -95,9 +95,15 @@ export function createServer({ relay, password }) {
 				"content-type": types[path.slice(1)] ?? "application/octet-stream",
 				"accept-ranges": "bytes",
 			};
-			if (path === "/" || path === "/a" || path === "/b" || path === "/c")
+			if (
+				path === "/" ||
+				path === "/XdAUDg.js" ||
+				path === "/N3GtQRy8C.js" ||
+				path === "/yWKfq4f.css"
+			)
 				headers["cache-control"] = "no-store";
-			if (path === "/b") body = body.toString().replace("__WSP__", relayPath);
+			if (path === "/N3GtQRy8C.js")
+				body = body.toString().replace("__WSP__", relayPath);
 			res.writeHead(200, headers).end(body);
 		} catch {
 			res.writeHead(500).end();
