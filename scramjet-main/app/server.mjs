@@ -1,7 +1,9 @@
 // run from the repo root after `./cv build`: node app/server.mjs
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import http from "node:http";
+import { Buffer } from "node:buffer";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const core = "../packages/core/dist/";
@@ -28,7 +30,6 @@ const types = {"": "text/html;charset=utf-8", "XdAUDg.js": "text/javascript", "N
 
 export function createServer({ relay, password }) {
   const week = 7 * 24 * 60 * 60;
-  const { createHash, createHmac, timingSafeEqual } = crypto;
   const same = (a, b) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
   const sign = (e) => createHmac("sha256", password).update(e).digest("hex");
   const loggedIn = (req) => {
