@@ -22,12 +22,12 @@ export async function loadRest(sw: ServiceWorker, cfg: BootstrapOptions) {
 		await loadScript(cfg.epoxyClientPath);
 		const EpoxyCtor: typeof EpoxyClient = (window as any).EpoxyTransport
 			.EpoxyClient;
-		transport = new EpoxyCtor({ relay: resolvedRelayPath });
+		transport = new EpoxyCtor({ wisp: resolvedRelayPath });
 	} else if (cfg.transport === "libcurl") {
 		await loadScript(cfg.libcurlClientPath);
 		const LibcurlCtor: typeof LibcurlClient = (window as any).LibcurlTransport
 			.LibcurlClient;
-		transport = new LibcurlCtor({ relay: resolvedRelayPath });
+		transport = new LibcurlCtor({ wisp: resolvedRelayPath });
 	} else if (cfg.transport === "bare") {
 		throw new Error("Bare transport not implemented yet");
 		//...
@@ -36,7 +36,7 @@ export async function loadRest(sw: ServiceWorker, cfg: BootstrapOptions) {
 		.$yebeseController as typeof ControllerApi;
 	config.injectPath = cfg.kControllerInjectPath;
 	config.wasmPath = cfg.kWasmPath;
-	config.kPath = cfg.kBundlePath;
+	config.kpath = cfg.kBundlePath;
 
 	const controller = new Controller({
 		serviceworker: sw,
