@@ -1,3 +1,4 @@
+self.$c = self.$q7;
 const $ = (id) => document.getElementById(id);
 const store = {
 	get(k, d) {
