@@ -1,10 +1,10 @@
 import LoadInterstitial from "./components/LoadInterstitial";
 import App from "./App";
-import LibcurlClient from "@m/libcurl-transport";
-import EpoxyClient from "@m/epoxy-transport";
-import { defaultConfigDev } from "@m/sable";
-import { Controller } from "@m/sable-controller";
-import { HttpCachePlugin } from "@m/sable-utils";
+import LibcurlClient from "@mercuryworkshop/libcurl-transport";
+import EpoxyClient from "@mercuryworkshop/epoxy-transport";
+import { defaultConfigDev } from "@mercuryworkshop/ionjet";
+import { Controller } from "@mercuryworkshop/ionjet-controller";
+import { HttpCachePlugin } from "@mercuryworkshop/ionjet-utils";
 import { demoSettingsStore } from "./store";
 
 let app = document.getElementById("app")!;

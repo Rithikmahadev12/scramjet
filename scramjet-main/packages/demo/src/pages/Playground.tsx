@@ -1,13 +1,13 @@
 import { css, type Component } from "dreamland/core";
-import { BareResponse } from "@m/proxy-transports";
+import { BareResponse } from "@mercuryworkshop/proxy-transports";
 import {
 	Plugin,
 	rewriteUrl,
 	KFetchHandler,
 	KHeaders,
 	type KFetchRequest,
-} from "@m/sable";
-import type { Frame } from "@m/sable-controller";
+} from "@mercuryworkshop/ionjet";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 import { cachePlugin, controller } from "..";
 import Monaco from "../components/Monaco";
 

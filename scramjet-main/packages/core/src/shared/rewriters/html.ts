@@ -19,7 +19,7 @@ import { KContext } from "@/shared";
 import { htmlRules } from "@/shared/htmlRules";
 import { base64Decode, bytesToBase64 } from "@/shared/util";
 import { Tap } from "@/Tap";
-import { RawHeaders } from "@m/proxy-transports";
+import { RawHeaders } from "@mercuryworkshop/proxy-transports";
 import {
 	Error,
 	Performance_now,

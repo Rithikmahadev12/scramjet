@@ -11,8 +11,8 @@ import {
 	isXmlMimeType,
 	parseMimeType,
 	Plugin as KPlugin,
-} from "@m/sable";
-import type { Frame } from "@m/sable-controller";
+} from "@mercuryworkshop/ionjet";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 import { demoSettingsStore } from "../store";
 import Monaco from "../components/Monaco";
 import { browserState } from "./BrowserView";

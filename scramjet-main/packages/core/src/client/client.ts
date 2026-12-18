@@ -2,7 +2,7 @@ import {
 	BareCompatibleClient,
 	ProxyTransport,
 	RawHeaders,
-} from "@m/proxy-transports";
+} from "@mercuryworkshop/proxy-transports";
 import { KLIENT } from "@/symbols";
 import { IFACE_NAME } from "@client/iface";
 import {

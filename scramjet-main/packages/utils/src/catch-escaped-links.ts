@@ -1,6 +1,6 @@
-import { KHeaders } from "@m/sable";
-import { ManagedPlugin } from "@m/sable-controller";
-import type { Frame } from "@m/sable-controller";
+import { KHeaders } from "@mercuryworkshop/ionjet";
+import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 
 /**
  * Intercepts top-level navigation requests (triggered by clicking "open in new tab" on a link, or window.open)

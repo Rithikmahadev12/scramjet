@@ -1,5 +1,8 @@
-import { type MethodsDefinition, RpcHelper } from "@m/rpc";
-import { BareResponse, type ProxyTransport } from "@m/proxy-transports";
+import { type MethodsDefinition, RpcHelper } from "@mercuryworkshop/rpc";
+import {
+	BareResponse,
+	type ProxyTransport,
+} from "@mercuryworkshop/proxy-transports";
 import { deepmerge } from "@fastify/deepmerge";
 import {
 	CookieJar,
@@ -18,7 +21,7 @@ import {
 	type KInterface,
 	Plugin,
 	unrewriteUrl,
-} from "@m/sable";
+} from "@mercuryworkshop/ionjet";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
 	FrameInitHooks,

@@ -2,9 +2,9 @@ import type {
 	RawHeaders,
 	ProxyTransport,
 	TransferrableResponse,
-} from "@m/proxy-transports";
+} from "@mercuryworkshop/proxy-transports";
 
-import { RpcHelper } from "@m/rpc";
+import { RpcHelper } from "@mercuryworkshop/rpc";
 import type { Config } from ".";
 import { CONTROLLERFRAME } from "./symbols";
 import type {
@@ -22,7 +22,7 @@ import {
 	type CookieSyncOptions,
 	type KConfig,
 	type KContext,
-} from "@m/sable";
+} from "@mercuryworkshop/ionjet";
 
 const MessagePort_postMessage = MessagePort.prototype.postMessage;
 const postMessage = (

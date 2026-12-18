@@ -4,7 +4,7 @@
 </div>
 
 <div align="center">
-  <a href="https://www.npmjs.com/package/@m/k"><img src="https://img.shields.io/npm/v/@m/k.svg?maxAge=3600" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@mercuryworkshop/ionjet"><img src="https://img.shields.io/npm/v/@mercuryworkshop/ionjet.svg?maxAge=3600" alt="npm version" /></a>
   <img src="https://img.shields.io/github/issues/m/k?style=flat&color=orange" />
   <img src="https://img.shields.io/github/stars/m/k?style=flat&color=orange" />
 </div>

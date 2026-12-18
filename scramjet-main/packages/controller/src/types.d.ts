@@ -1,4 +1,4 @@
-import type { RawHeaders } from "@m/proxy-transports";
+import type { RawHeaders } from "@mercuryworkshop/proxy-transports";
 import type { CONTROLLERFRAME } from "./symbols";
 import type { Frame } from ".";
 export type BodyType =

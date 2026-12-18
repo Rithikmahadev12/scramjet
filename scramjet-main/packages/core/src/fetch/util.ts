@@ -1,5 +1,5 @@
 import { isHtmlMimeType, KHeaders } from "@/shared";
-import { BareResponse } from "@m/proxy-transports";
+import { BareResponse } from "@mercuryworkshop/proxy-transports";
 import { KFetchParsed } from ".";
 import { _Set, _URL } from "@/shared/snapshot";
 import { MAX_REFERRER_LENGTH } from "@rewriters/url";

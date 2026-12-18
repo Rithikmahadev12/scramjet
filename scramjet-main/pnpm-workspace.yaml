@@ -12,10 +12,10 @@ overrides:
   htmlparser2: 12.0.0
 
 catalog:
-  "@m/relay-js": 0.4.1
-  "@m/proxy-transports": 1.0.2
-  "@m/libcurl-transport": 2.0.6
-  "@m/epoxy-transport": 3.0.2
+  "@mercuryworkshop/wisp-js": 0.4.1
+  "@mercuryworkshop/proxy-transports": 1.0.2
+  "@mercuryworkshop/libcurl-transport": 2.0.6
+  "@mercuryworkshop/epoxy-transport": 3.0.2
   htmlparser2: 12.0.0
 
 patchedDependencies:

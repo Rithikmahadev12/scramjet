@@ -1,5 +1,5 @@
 {
-	"name": "@m/sable-demo",
+	"name": "@mercuryworkshop/ionjet-demo",
 	"version": "0.0.1",
 	"type": "module",
 	"packageManager": "pnpm@10.12.1",
@@ -9,12 +9,12 @@
 		"vite-plugin-static-copy": "^3.1.6"
 	},
 	"dependencies": {
-		"@m/sable-controller": "workspace:*",
-		"@m/sable-utils": "workspace:*",
-		"@m/sable": "workspace:*",
-		"@m/proxy-transports": "catalog:",
-		"@m/libcurl-transport": "catalog:",
-		"@m/epoxy-transport": "catalog:",
+		"@mercuryworkshop/ionjet-controller": "workspace:*",
+		"@mercuryworkshop/ionjet-utils": "workspace:*",
+		"@mercuryworkshop/ionjet": "workspace:*",
+		"@mercuryworkshop/proxy-transports": "catalog:",
+		"@mercuryworkshop/libcurl-transport": "catalog:",
+		"@mercuryworkshop/epoxy-transport": "catalog:",
 		"dreamland": "^0.1.3",
 		"monaco-editor": "^0.54.0"
 	}

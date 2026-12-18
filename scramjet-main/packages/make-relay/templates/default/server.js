@@ -1,6 +1,6 @@
 import http from "node:http";
 import express from "express";
-import { bootstrap } from "@m/relay-bootstrap";
+import { bootstrap } from "@mercuryworkshop/bootstrap";
 
 const { routeRequest, routeUpgrade } = await bootstrap();
 

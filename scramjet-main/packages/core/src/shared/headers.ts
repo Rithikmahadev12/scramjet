@@ -1,4 +1,4 @@
-import { RawHeaders } from "@m/proxy-transports";
+import { RawHeaders } from "@mercuryworkshop/proxy-transports";
 import {
 	String_startsWith,
 	String_substring,

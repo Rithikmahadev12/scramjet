@@ -10,7 +10,7 @@
 import {
 	type BareCompatibleWebSocket,
 	type RawHeaders,
-} from "@m/proxy-transports";
+} from "@mercuryworkshop/proxy-transports";
 import { ZClient } from "@client/index";
 import {
 	Object_setPrototypeOf,

@@ -22,7 +22,7 @@ import {
 	idlIsBufferSource,
 	idlUSVString,
 } from "@client/webidl";
-import { type BareCompatibleWebSocket } from "@m/proxy-transports";
+import { type BareCompatibleWebSocket } from "@mercuryworkshop/proxy-transports";
 import {
 	CLOSE_ABNORMAL,
 	OrderedSteps,

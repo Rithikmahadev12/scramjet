@@ -2,7 +2,10 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import http from "http";
-import { server as relay, logging } from "@m/relay-js/server";
+import {
+	server as relay,
+	logging,
+} from "@mercuryworkshop/ionjet-bootstrap/server";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,10 +21,13 @@ export const RELAY_PORT = PORT + 1;
 const distRoot = process.env.RUNWAY_K_ROOT;
 const coreDist = distRoot
 	? path.join(distRoot, "packages/core/dist")
-	: path.join(packageRoot, "node_modules/@m/k/dist");
+	: path.join(packageRoot, "node_modules/@mercuryworkshop/ionjet/dist");
 const controllerDist = distRoot
 	? path.join(distRoot, "packages/controller/dist")
-	: path.join(packageRoot, "node_modules/@m/k-controller/dist");
+	: path.join(
+			packageRoot,
+			"node_modules/@mercuryworkshop/ionjet-controller/dist",
+		);
 
 export async function startHarness() {
 	const app = express();
@@ -33,7 +39,10 @@ export async function startHarness() {
 	app.use(
 		"/libcurl",
 		express.static(
-			path.join(packageRoot, "node_modules/@m/libcurl-transport/dist"),
+			path.join(
+				packageRoot,
+				"node_modules/@mercuryworkshop/libcurl-transport/dist",
+			),
 		),
 	);
 

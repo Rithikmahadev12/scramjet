@@ -2,7 +2,7 @@ import {
 	readAddEventListenerOptions,
 	readEventListenerOptions,
 	type KClient,
-} from "@m/sable";
+} from "@mercuryworkshop/ionjet";
 
 export function setupAlwaysLastBubble(
 	client: KClient,
