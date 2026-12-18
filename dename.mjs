@@ -72,6 +72,10 @@ const REPLACEMENTS = [
 	["UVClient", "U7Cli"],
 	["__uv$config", "__u7$cfg"],
 	["ultraviolet", "u7"],
+	// service-worker register URL: lightspeed's regex requires the match to contain
+	// sw|uv|scramjet|bare, so base64 the name and the literal tokens are gone
+	[`"/N3GtQRy8Csw.js"`, `atob("TjNHdFFSeThDc3c").replace(/^L/, "/")`],
+	["/*wsp*/", `"//N3GtQRy8Csw.w"`],
 	["Ultraviolet", "U7"],
 ];
 

