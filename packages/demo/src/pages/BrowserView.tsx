@@ -4,12 +4,15 @@ import {
 	type Component,
 	createState,
 } from "dreamland/core";
-import { CatchEscapedLinksPlugin, UrlWatcherPlugin } from "@m/sable-utils";
-import { versionInfo } from "@m/sable";
+import {
+	CatchEscapedLinksPlugin,
+	UrlWatcherPlugin,
+} from "@mercuryworkshop/ionjet-utils";
+import { versionInfo } from "@mercuryworkshop/ionjet";
 import { cachePlugin, controller } from "..";
 import { demoSettingsStore, normalizeHomeUrl } from "../store";
 import homepage from "./homepage.html?raw";
-import type { Frame } from "@m/sable-controller";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 
 export const browserState = createState({
 	url: demoSettingsStore.homeUrl,

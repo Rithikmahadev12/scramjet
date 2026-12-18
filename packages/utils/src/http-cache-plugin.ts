@@ -43,10 +43,10 @@
 // `rewriteBody` runs, without going through `rewriteBody` again. That can
 // come later.
 
-import { BareResponse } from "@m/proxy-transports";
-import { type KFetchRequest, type KHeaders } from "@m/sable";
-import { ManagedPlugin } from "@m/sable-controller";
-import type { Frame } from "@m/sable-controller";
+import { BareResponse } from "@mercuryworkshop/proxy-transports";
+import { type KFetchRequest, type KHeaders } from "@mercuryworkshop/ionjet";
+import { ManagedPlugin } from "@mercuryworkshop/ionjet-controller";
+import type { Frame } from "@mercuryworkshop/ionjet-controller";
 
 export const CACHE_NAME = "yebese-http-cache-v2";
 

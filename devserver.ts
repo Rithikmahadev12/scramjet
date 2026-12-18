@@ -7,7 +7,7 @@ import http from "node:http";
 import chalk from "chalk";
 import { createServer } from "vite";
 //@ts-expect-error no typedefs
-import { server as relay } from "@m/relay-js/server";
+import { server as relay } from "@mercuryworkshop/ionjet-bootstrap/server";
 import {
 	normalizeWebsocketUrl,
 	warnOnUrlEscape,

@@ -1,4 +1,4 @@
-import { server as relay } from "@m/relay-js/server";
+import { server as relay } from "@mercuryworkshop/ionjet-bootstrap/server";
 import http from "http";
 import { extract } from "tar";
 import { Readable } from "stream";
@@ -158,7 +158,7 @@ async function getDownloadedPackageVersion(
 }
 
 async function updateK(controllerMeta: any) {
-	const kVersion = controllerMeta.devDependencies["@m/sable"];
+	const kVersion = controllerMeta.devDependencies["@mercuryworkshop/ionjet"];
 
 	console.log(`Fetching k version: ${kVersion}`);
 	const kRes = await fetch(`${REGISTRY_URL}${K_PACKAGE_NAME}/${kVersion}`);

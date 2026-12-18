@@ -1,6 +1,6 @@
 import { viteStaticCopy } from "vite-plugin-static-copy";
-import { kPath } from "@m/sable/path";
-import { controllerPath } from "@m/sable-controller/path";
+import { kPath } from "@mercuryworkshop/ionjet/path";
+import { controllerPath } from "@mercuryworkshop/ionjet-controller/path";
 
 export default {
 	plugins: [

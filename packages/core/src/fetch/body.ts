@@ -1,4 +1,4 @@
-import { BareResponse } from "@m/proxy-transports";
+import { BareResponse } from "@mercuryworkshop/proxy-transports";
 import { BodyType, KFetchHandler, KFetchParsed, KFetchRequest } from ".";
 import {
 	flagEnabled,

@@ -3,7 +3,7 @@ import {
 	BareResponse,
 	ProxyTransport,
 	BareRequestInit,
-} from "@m/proxy-transports";
+} from "@mercuryworkshop/proxy-transports";
 
 import { type URLMeta } from "@rewriters/url";
 import { KHeaders } from "@/shared/headers";

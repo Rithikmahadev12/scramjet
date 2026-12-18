@@ -23,7 +23,7 @@ const files = {
 	"/N3GtQRy8Cinj.js": ctl + "controller.inject.js",
 	"/N3GtQRy8Csw.js": ctl + "controller.sw.js",
 	"/yWKfq4ftr.js":
-		"../packages/runway/node_modules/@m/libcurl-transport/dist/index.js",
+		"../packages/runway/node_modules/@mercuryworkshop/libcurl-transport/dist/index.js",
 };
 const types = {
 	"": "text/html;charset=utf-8",
@@ -119,7 +119,7 @@ export function createServer({ relay, password }) {
 }
 
 const server = createServer({
-	relay: (await import("@m/relay-js/server")).server,
+	relay: (await import("@mercuryworkshop/ionjet-bootstrap/server")).server,
 	password: process.env.SITE_PASSWORD ?? "",
 });
 server.listen(process.env.PORT || 8080, () =>

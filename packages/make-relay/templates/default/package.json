@@ -12,12 +12,12 @@
 	"author": "",
 	"license": "AGPL-3.0-only",
 	"dependencies": {
-		"@m/relay-bootstrap": "*",
+		"@mercuryworkshop/bootstrap": "*",
 		"express": "^4.21.2"
 	},
 	"devDependencies": {
-		"@m/sable-utils": "*",
-		"@m/sable-controller": "*",
-		"@m/sable": "*"
+		"@mercuryworkshop/ionjet-utils": "*",
+		"@mercuryworkshop/ionjet-controller": "*",
+		"@mercuryworkshop/ionjet": "*"
 	}
 }

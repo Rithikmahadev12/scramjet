@@ -1,4 +1,8 @@
-import { rewriteCss, rewriteUrl, unrewriteCss } from "@m/sable/bundled";
+import {
+	rewriteCss,
+	rewriteUrl,
+	unrewriteCss,
+} from "@mercuryworkshop/ionjet/bundled";
 import { directTest, type Test } from "../testcommon.ts";
 
 function createRewriteContext() {

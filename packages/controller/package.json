@@ -1,5 +1,5 @@
 {
-	"name": "@m/sable-controller",
+	"name": "@mercuryworkshop/ionjet-controller",
 	"version": "0.2.0-alpha.1",
 	"type": "module",
 	"packageManager": "pnpm@10.12.1",
@@ -23,16 +23,16 @@
 		}
 	},
 	"peerDependencies": {
-		"@m/sable": "*"
+		"@mercuryworkshop/ionjet": "*"
 	},
 	"dependencies": {
 		"@fastify/deepmerge": "^3.2.1",
-		"@m/proxy-transports": "catalog:",
+		"@mercuryworkshop/proxy-transports": "catalog:",
 		"semver": "^7.7.3"
 	},
 	"devDependencies": {
-		"@m/rpc": "workspace:*",
-		"@m/sable": "workspace:*",
+		"@mercuryworkshop/rpc": "workspace:*",
+		"@mercuryworkshop/ionjet": "workspace:*",
 		"@types/semver": "^7.8.0",
 		"@types/serviceworker": "^0.0.197"
 	}

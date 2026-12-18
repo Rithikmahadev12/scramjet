@@ -1,9 +1,9 @@
 import { loadScript, registerSw } from "./clientcommon";
 import { BootstrapOptions } from "./common";
-import type { ProxyTransport } from "@m/proxy-transports";
-import type EpoxyClient from "@m/epoxy-transport";
-import type LibcurlClient from "@m/libcurl-transport";
-import * as ControllerApi from "@m/sable-controller";
+import type { ProxyTransport } from "@mercuryworkshop/proxy-transports";
+import type EpoxyClient from "@mercuryworkshop/epoxy-transport";
+import type LibcurlClient from "@mercuryworkshop/libcurl-transport";
+import * as ControllerApi from "@mercuryworkshop/ionjet-controller";
 
 export async function init(cfg: BootstrapOptions) {
 	const sw = await registerSw(cfg.swPath);

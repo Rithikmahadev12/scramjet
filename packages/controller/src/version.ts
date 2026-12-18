@@ -1,4 +1,4 @@
-import { versionInfo as kVersionInfo } from "@m/sable";
+import { versionInfo as kVersionInfo } from "@mercuryworkshop/ionjet";
 import parse from "semver/functions/parse";
 
 declare const K_EXPECTED_VERSION: string;
@@ -51,8 +51,14 @@ function assertVersionCompatible(
 
 export function assertRuntimeKVersion() {
 	if (typeof kVersionInfo === "undefined") {
-		throw new Error("@m/sable is not loaded. Load k before the controller.");
+		throw new Error(
+			"@mercuryworkshop/ionjet is not loaded. Load k before the controller.",
+		);
 	}
 
-	assertVersionCompatible("@m/sable", K_EXPECTED_VERSION, kVersionInfo.version);
+	assertVersionCompatible(
+		"@mercuryworkshop/ionjet",
+		K_EXPECTED_VERSION,
+		kVersionInfo.version,
+	);
 }

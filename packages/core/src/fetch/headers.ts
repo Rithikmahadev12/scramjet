@@ -7,7 +7,7 @@ import {
 	URLMeta,
 } from "@/shared";
 import { KFetchHandler, KFetchParsed, KFetchRequest } from ".";
-import { RawHeaders } from "@m/proxy-transports";
+import { RawHeaders } from "@mercuryworkshop/proxy-transports";
 import { SafeSet } from "@/shared/htmlparser/safe";
 import {
 	_URL,

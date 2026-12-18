@@ -1,4 +1,8 @@
-import { BareRequestInit, BareResponse, RawHeaders } from "@m/proxy-transports";
+import {
+	BareRequestInit,
+	BareResponse,
+	RawHeaders,
+} from "@mercuryworkshop/proxy-transports";
 import {
 	BodyType,
 	KFetchHandler,
