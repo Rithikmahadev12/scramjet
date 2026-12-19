@@ -1202,11 +1202,11 @@ let controllerP;
 async function startController() {
 	await navigator.serviceWorker.register("/" + atob("TjNHdFFSeThDc3cuanM="));
 	const reg = await navigator.serviceWorker.ready;
-	const wsProtocol = location.protocol === "https:" ? "ws:" : "";
+	const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
 	const controller = new $q8.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new T.LibcurlClient({
-			wx: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ`,
+			wisp: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ`,
 		}),
 		config: {
 			pfx: "/~/",
