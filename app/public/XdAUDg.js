@@ -1206,7 +1206,7 @@ async function startController() {
 	const controller = new $q8.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new T.LibcurlClient({
-			wisp: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ`,
+			wisp: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ/`,
 		}),
 		config: {
 			pfx: "/~/",
