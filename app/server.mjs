@@ -16,6 +16,7 @@ const core = "../packages/core/dist/";
 const ctl = "../packages/controller/dist/";
 
 const xk = 0x3c;
+const BRAND = process.env.BRAND || "StudyShelf";
 const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
 // burned host: skip the decoy and put the app at the root
 const rootIsApp = !!process.env.ROOT_IS_APP;
@@ -54,6 +55,18 @@ const files = {
 	"/yWKfq4ftr.js":
 		"../packages/runway/node_modules/@mercuryworkshop/libcurl-transport/dist/index.js",
 };
+// pages and scripts that carry __HOST__ / __BRAND__ / __RELAY__
+const SUBST = new Set([
+	"/",
+	"/s",
+	"/go",
+	"/about",
+	"/privacy",
+	"/robots.txt",
+	"/sitemap.xml",
+	"/XdAUDg.js",
+	"/icon.svg",
+]);
 const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
 const typeOf = (p) => {
 	if (p.endsWith(".wasm")) return "application/octet-stream";
@@ -193,18 +206,13 @@ export function createServer({ relay, password }) {
 		if (!file) return res.writeHead(404).end();
 		try {
 			let body = await readFile(here(file));
-			if (
-				path === "/" ||
-				path === "/s" ||
-				path.startsWith("/notes") ||
-				path === "/about" ||
-				path === "/privacy" ||
-				path === "/robots.txt"
-			)
+			if (SUBST.has(path) || path.startsWith("/notes"))
 				body = Buffer.from(
 					body
 						.toString("utf8")
-						.replaceAll("__HOST__", req.headers.host ?? "localhost"),
+						.replaceAll("__HOST__", req.headers.host ?? "localhost")
+						.replaceAll("__BRAND__", BRAND)
+						.replaceAll("__RELAY__", relayPath.slice(1)),
 				);
 			if (path === "/XdAUDgk.wasm") {
 				const b = Buffer.from(body);
@@ -215,7 +223,7 @@ export function createServer({ relay, password }) {
 				body = Buffer.concat([
 					body,
 					Buffer.from(
-						';if(!self.$zq$ctl){var g=self,n=["$q8","$q7Ctl","$q7Controller","$q7","$q"],c=null,i;for(i=0;i<n.length;i++){if(g[n[i]]&&typeof g[n[i]].load=="function"){c=g[n[i]];break}}if(!c){for(var k in g){try{if(g[k]&&typeof g[k].load=="function"){c=g[k];break}}catch(e){}}}if(c)g.$zq$ctl=c}',
+						';if(!self.$ssctl){var g=self,n=["$ss","$q7Ctl","$q7Controller","$q7","$q"],c=null,i;for(i=0;i<n.length;i++){if(g[n[i]]&&typeof g[n[i]].load=="function"){c=g[n[i]];break}}if(!c){for(var k in g){try{if(g[k]&&typeof g[k].load=="function"){c=g[k];break}}catch(e){}}}if(c)g.$ssctl=c}',
 					),
 				]);
 			const decoyRoute =

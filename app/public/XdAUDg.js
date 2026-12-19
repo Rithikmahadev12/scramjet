@@ -6,7 +6,7 @@ var $c = (function () {
 	}
 	return m;
 })();
-self.$c = self.$q8;
+self.$ss = self.$c = self.$q8;
 const $ = (id) => document.getElementById(id);
 const store = {
 	get(k, d) {
@@ -1198,7 +1198,8 @@ const noteBox = $("notetext");
 noteBox.value = store.get("notes", "");
 noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
-const RKEY = "ij-relay";
+const RKEY = "sb-relay";
+const RSEG = "/__RELAY__";
 let relayP;
 function relayNorm(v) {
 	if (!v) return "";
@@ -1206,7 +1207,16 @@ function relayNorm(v) {
 		localStorage.removeItem(RKEY);
 		return "";
 	}
-	return v.replace(/\/+$/, "") + "/";
+	let s = String(v).trim().replace(/^\/+/, "");
+	if (!/^(?:wss?|https?):\/\//i.test(s)) s = "wss://" + s;
+	const m = /^(?:wss?|https?):\/\/(.*)$/i.exec(s);
+	if (!m) return "";
+	let rest = m[1];
+	const seg = RSEG.slice(1) + "/";
+	while (rest.includes(seg + seg)) rest = rest.replace(seg + seg, seg);
+	rest = rest.replace(/\/+$/, "");
+	if (!rest.endsWith(RSEG.slice(1))) rest += RSEG;
+	return "wss://" + rest + "/";
 }
 function relayMeta() {
 	return document.querySelector('meta[name="relay"]')?.content ?? "";
@@ -1216,7 +1226,7 @@ async function relayFromServer() {
 		const r = await fetch("/r", { cache: "no-store" });
 		const h = (await r.json()).h;
 		if (h) {
-			const u = relayNorm("wss://" + h + "/cJRPQJ9zV7nQ");
+			const u = relayNorm("wss://" + h + RSEG);
 			localStorage.setItem(RKEY, u);
 			return u;
 		}
@@ -1248,12 +1258,11 @@ async function startController() {
 	await navigator.serviceWorker.register("/N3GtQRy8C.js", { scope: "/s/" });
 	const reg = await navigator.serviceWorker.ready;
 	const base = await relayBase();
-	const pv = base.slice(base.lastIndexOf("/", base.length - 2) + 1);
-	const controller = new $q8.Controller({
+	const controller = new $ss.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new T.LibcurlClient({
-			wx: base + pv,
-			wisp: base + pv,
+			wx: base,
+			wisp: base,
 		}),
 		config: {
 			prefix: "/s/",
