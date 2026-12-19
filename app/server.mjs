@@ -126,9 +126,24 @@ export function createServer({ relay, password }) {
 	return server;
 }
 
+const relay = await (async () => {
+	const tries = [
+		"@mercuryworkshop/wisp-js/server",
+		"../packages/bootstrap/node_modules/@mercuryworkshop/wisp-js/dist/server.js",
+		"../packages/runway/node_modules/@mercuryworkshop/wisp-js/dist/server.js",
+	];
+	for (const spec of tries) {
+		try {
+			const m = await import(spec);
+			const s = m.server ?? m.default?.server ?? m.default;
+			if (s?.routeRequest) return s;
+		} catch {}
+	}
+	throw new Error("wisp-js server not found in node_modules");
+})();
+console.log("wisp relay:", typeof relay.routeRequest);
 const server = createServer({
-	relay: (await import("../packages/bootstrap/dist/bootstrap-server.js"))
-		.server,
+	relay,
 	password: process.env.SITE_PASSWORD ?? "",
 });
 server.listen(process.env.PORT || 8080, () =>
