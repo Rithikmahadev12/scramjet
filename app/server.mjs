@@ -71,6 +71,12 @@ const SUBST = new Set([
 ]);
 const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
 
+// everything the map serves that is not a page: stylesheets, scripts, wasm.
+// these must load before anyone signs in — the sid cookie is per-host, so a
+// session on the origin does not follow to the CDN, and every asset 404s into
+// the decoy page, leaving a raw unstyled form.
+const isAsset = (p) => Object.hasOwn(files, p) && !OPEN.has(p);
+
 // a frame navigation the worker missed. answering with the shell nests the app
 // inside its own frame (dock, clock and all), so this is a deliberately bare doc
 // with no chrome, no frame and one sessionStorage-guarded reload so the worker
@@ -223,19 +229,26 @@ export function createServer({ relay, password }) {
 		if (path === "/r") return sendRelay(req, res);
 		if (path === "/sitemap.xml") return sendSitemap(req, res);
 
+		// a frame/document request that reached the server means the worker missed it
+		// no extension under the prefix = a frame document. the Accept header is
+		// neither guaranteed nor reliable here (curl, some workers omit it), so
+		// shape decides and Accept only widens it.
+		const isFrame =
+			path.startsWith(PREFIX) &&
+			path.length > PREFIX.length &&
+			(!path.slice(PREFIX.length).includes(".") ||
+				(req.headers.accept || "").includes("text/html"));
 		const open =
-			(OPEN.has(path) || path.startsWith("/notes/")) &&
+			(OPEN.has(path) ||
+				isAsset(path) ||
+				path.startsWith("/notes/") ||
+				isFrame) &&
 			!(rootIsApp && path === "/");
 		if (!open && !loggedIn(req))
 			return path === "/go" || path === "/"
 				? sendLogin(res, 200)
 				: notFound(res);
 
-		// a frame/document request that reached the server means the worker missed it
-		const isFrame =
-			(req.headers.accept || "").includes("text/html") &&
-			path.startsWith(PREFIX) &&
-			path.length > PREFIX.length;
 		if (isFrame)
 			return res
 				.writeHead(200, {
