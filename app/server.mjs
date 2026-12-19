@@ -87,7 +87,7 @@ export function createServer({ relay, password }) {
 				.end();
 		}
 		if (!loggedIn(req))
-			return path === "/" ? sendLogin(res, 200) : res.writeHead(404).end();}}
+			return path === "/" ? sendLogin(res, 200) : res.writeHead(404).end();
 
 		const file = Object.hasOwn(files, path) && files[path];
 		if (!file) return res.writeHead(404).end();
