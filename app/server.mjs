@@ -9,21 +9,40 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import http from "node:http";
 import { Buffer } from "node:buffer";
+import { classifyIp, clientIp } from "./ipclass.mjs";
 
-const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+export const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const core = "../packages/core/dist/";
 const ctl = "../packages/controller/dist/";
 
 const xk = 0x3c;
 const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
+// burned host: skip the decoy and put the app at the root
+const rootIsApp = !!process.env.ROOT_IS_APP;
+const ROOT_FILE = rootIsApp ? "public/index.html" : "public/decoy.html";
+const OPEN = new Set(
+	[
+		"/",
+		"/pc",
+		"/about",
+		"/privacy",
+		"/robots.txt",
+		"/sitemap.xml",
+		"/icon.svg",
+	].filter(Boolean),
+);
 
 // virtual URL -> file on disk. Extensions are deliberately boring/wrong.
 const files = {
 	"/": "public/index.html",
+	"/go": "public/index.html",
+	"/about": "public/about.html",
+	"/privacy": "public/privacy.html",
+	"/robots.txt": "public/robots.txt",
+	"/icon.svg": "public/icon.svg",
 	"/XdAUDg.js": "public/XdAUDg.js",
 	"/N3GtQRy8C.js": "public/N3GtQRy8C.js",
 	"/yWKfq4f.css": "public/yWKfq4f.css",
-	"/icon.svg": "public/icon.svg",
 	"/XdAUDgk.js": core + "k.js",
 	"/XdAUDgk.wasm": core + "k.wasm",
 	"/N3GtQRy8Capi.js": ctl + "controller.api.js",
@@ -32,29 +51,20 @@ const files = {
 	"/yWKfq4ftr.js":
 		"../packages/runway/node_modules/@mercuryworkshop/libcurl-transport/dist/index.js",
 };
-const types = {
-	"": "text/html;charset=utf-8",
-	"XdAUDg.js": "text/javascript",
-	"N3GtQRy8C.js": "text/javascript",
-	"yWKfq4f.css": "text/css",
-	"icon.svg": "image/svg+xml",
-	"XdAUDgk.js": "text/javascript",
-	"XdAUDgk.wasm": "application/octet-stream",
-	"N3GtQRy8Capi.js": "text/javascript",
-	"N3GtQRy8Cinj.js": "text/javascript",
-	"N3GtQRy8Csw.js": "text/javascript",
-	"yWKfq4ftr.js": "text/javascript",
+const typeOf = (p) => {
+	if (p.endsWith(".wasm")) return "application/octet-stream";
+	if (p.endsWith(".css")) return "text/css";
+	if (p.endsWith(".svg")) return "image/svg+xml";
+	if (p.endsWith(".txt")) return "text/plain;charset=utf-8";
+	if (
+		p === "/" ||
+		p === "/go" ||
+		p.endsWith(".html") ||
+		p.startsWith("/notes/")
+	)
+		return "text/html;charset=utf-8";
+	return "text/javascript";
 };
-
-const CACHEABLE = new Set([
-	"/yWKfq4f.css",
-	"/icon.svg",
-	"/XdAUDgk.js",
-	"/XdAUDgk.wasm",
-	"/N3GtQRy8Capi.js",
-	"/N3GtQRy8Cinj.js",
-	"/yWKfq4ftr.js",
-]);
 
 export function createServer({ relay, password }) {
 	const week = 7 * 24 * 60 * 60;
@@ -64,17 +74,56 @@ export function createServer({ relay, password }) {
 			createHash("sha256").update(b).digest(),
 		);
 	const sign = (e) => createHmac("sha256", password).update(e).digest("hex");
-	const valid = (t) => {
-		const m = /^(\d+)\.([0-9a-f]+)$/.exec(t ?? "");
-		return !!m && Number(m[1]) > Date.now() / 1000 && same(m[2], sign(m[1]));
+	const loggedIn = (req) => {
+		const t = /(?:^|;\s*)sid=(\d+)\.([0-9a-f]+)/.exec(req.headers.cookie ?? "");
+		return !!t && Number(t[1]) > Date.now() / 1000 && same(t[2], sign(t[1]));
 	};
-	const loggedIn = (req) =>
-		valid(
-			/(?:^|;\s*)sid=(\d+)\.([0-9a-f]+)/
-				.exec(req.headers.cookie ?? "")
-				?.slice(1)
-				.join("."),
-		);
+	// crawler verdicts, cached per address so a burst from one host is one lookup
+	const verdicts = new Map();
+	const V_TTL = 10 * 60 * 1000;
+	const V_MAX = 5000;
+	const sendVerdict = async (req, res) => {
+		const ip = clientIp(req);
+		let h;
+		const hit = verdicts.get(ip);
+		if (hit && hit.exp > Date.now()) h = hit.h;
+		else {
+			h = await classifyIp(ip, req.headers["user-agent"] ?? "");
+			if (verdicts.size >= V_MAX) verdicts.clear();
+			verdicts.set(ip, { h, exp: Date.now() + V_TTL });
+		}
+		res
+			.writeHead(200, {
+				"content-type": "application/json",
+				"access-control-allow-origin": "*",
+				"cache-control": "no-store",
+			})
+			.end(h ? '{"h":1}' : '{"h":0}');
+	};
+	const sendSitemap = (req, res) => {
+		const h = req.headers.host ?? "localhost";
+		const urls = [
+			"/",
+			"/about",
+			"/privacy",
+			"/notes/algorithms",
+			"/notes/complexity",
+			"/notes/databases",
+			"/notes/algebra",
+			"/notes/cells",
+			"/notes/circuits",
+		];
+		const body =
+			'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+			urls.map((u) => `  <url><loc>https://${h}${u}</loc></url>`).join("\n") +
+			"\n</urlset>\n";
+		res
+			.writeHead(200, {
+				"content-type": "application/xml;charset=utf-8",
+				"cache-control": "public, max-age=600",
+			})
+			.end(body);
+	};
 	const loginPage = (m) =>
 		`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>sign in</title><style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0}form{display:grid;gap:.75rem;width:16rem}input,button{font:inherit;padding:.6rem}</style><form method=post action="/login"><input type=password name=password placeholder=password required autofocus><button>sign in</button><span>${m}</span></form>`;
 	const sendLogin = (res, s, m = "") =>
@@ -99,40 +148,48 @@ export function createServer({ relay, password }) {
 				req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
 			return res
 				.writeHead(303, {
-					location: "/",
+					location: rootIsApp ? "/" : "/go",
 					"set-cookie": `sid=${e}.${sign(e)}; Path=/; Max-Age=${week}; HttpOnly; SameSite=Lax${sec}`,
 				})
 				.end();
 		}
-		if (!loggedIn(req))
-			return path === "/" ? sendLogin(res, 200) : res.writeHead(404).end();
-		const file = Object.hasOwn(files, path) && files[path];
+		// /pc answers "is this a robot", without needing a session
+		if (path === "/pc" || path.startsWith("/pc/")) return sendVerdict(req, res);
+		if (path === "/sitemap.xml") return sendSitemap(req, res);
+
+		const open =
+			(OPEN.has(path) || path.startsWith("/notes/")) &&
+			!(rootIsApp && path === "/");
+		if (!open && !loggedIn(req))
+			return path === "/go" || path === "/"
+				? sendLogin(res, 200)
+				: res.writeHead(404).end();
+
+		const file =
+			path === "/" || path === "/go"
+				? ROOT_FILE
+				: path.startsWith("/notes/")
+					? "public/notes.html"
+					: Object.hasOwn(files, path) && files[path];
 		if (!file) return res.writeHead(404).end();
-		const wispHost = (
-			process.env.WISP_HOST ||
-			process.env.RENDER_EXTERNAL_HOSTNAME ||
-			""
-		)
-			.replace(/^https?:\/\//, "")
-			.replace(/\/+$/, "");
 		try {
 			let body = await readFile(here(file));
+			if (
+				path === "/" ||
+				path.startsWith("/notes/") ||
+				path === "/about" ||
+				path === "/privacy" ||
+				path === "/robots.txt"
+			)
+				body = Buffer.from(
+					body
+						.toString("utf8")
+						.replaceAll("__HOST__", req.headers.host ?? "localhost"),
+				);
 			if (path === "/XdAUDgk.wasm") {
 				const b = Buffer.from(body);
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;
 				body = b;
-			}
-			if (path === "/") {
-				const base = wispHost ? `wss://${wispHost}${relayPath}/` : "";
-				const tok = base
-					? `${Math.floor(Date.now() / 1000) + week}.${sign(String(Math.floor(Date.now() / 1000) + week))}`
-					: "";
-				body = Buffer.from(
-					body
-						.toString("utf8")
-						.replace("__RELAY_BASE__", base)
-						.replace("__RELAY_TOK__", tok),
-				);
 			}
 			if (path === "/N3GtQRy8Cinj.js")
 				body = Buffer.concat([
@@ -141,13 +198,18 @@ export function createServer({ relay, password }) {
 						';if(!self.$zq$ctl){var g=self,n=["$q8","$q7Ctl","$q7Controller","$q7","$q"],c=null,i;for(i=0;i<n.length;i++){if(g[n[i]]&&typeof g[n[i]].load=="function"){c=g[n[i]];break}}if(!c){for(var k in g){try{if(g[k]&&typeof g[k].load=="function"){c=g[k];break}}catch(e){}}}if(c)g.$zq$ctl=c}console.log("ctl shim",!!self.$zq$ctl);',
 					),
 				]);
+			const decoyRoute =
+				!rootIsApp &&
+				(path === "/" ||
+					path === "/about" ||
+					path === "/privacy" ||
+					path === "/robots.txt" ||
+					path.startsWith("/notes/"));
 			res
 				.writeHead(200, {
-					"content-type": types[path.slice(1)] ?? "application/octet-stream",
+					"content-type": typeOf(path),
 					"accept-ranges": "bytes",
-					"cache-control": CACHEABLE.has(path)
-						? "public, max-age=3600, stale-while-revalidate=86400"
-						: "no-store",
+					"cache-control": decoyRoute ? "public, max-age=600" : "no-store",
 				})
 				.end(body);
 		} catch {
@@ -158,12 +220,9 @@ export function createServer({ relay, password }) {
 	server.on("upgrade", (req, socket, head) => {
 		socket.on("error", () => socket.destroy());
 		try {
-			const u = new URL(req.url ?? "/", "http://localhost");
-			const bare = u.pathname.replace(/\/+$/, "");
-			if (
-				bare === relayPath.replace(/\/+$/, "") &&
-				(loggedIn(req) || valid(u.searchParams.get("k")))
-			) {
+			const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+			const bare = pathname.replace(/\/+$/, "");
+			if (bare === relayPath.replace(/\/+$/, "") && loggedIn(req)) {
 				req.url = bare + "/";
 				relay.routeRequest(req, socket, head);
 			} else {
