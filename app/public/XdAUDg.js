@@ -1198,10 +1198,10 @@ const noteBox = $("notetext");
 noteBox.value = store.get("notes", "");
 noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
-const RKEY = "sb-relay";
+const RKEY = "sb-rn";
 const RSEG = "/__RELAY__";
-let relayP;
-function relayNorm(v) {
+let rnP;
+function rnNorm(v) {
 	if (!v) return "";
 	if (v === "0") {
 		localStorage.removeItem(RKEY);
@@ -1218,43 +1218,38 @@ function relayNorm(v) {
 	if (!rest.endsWith(RSEG.slice(1))) rest += RSEG;
 	return "wss://" + rest + "/";
 }
-function relayMeta() {
+function rnMeta() {
 	return document.querySelector('meta[name="app-host"]')?.content ?? "";
 }
-async function relayFromServer() {
+async function rnFromServer() {
 	try {
 		const r = await fetch("/r", { cache: "no-store" });
 		const h = (await r.json()).h;
 		if (h) {
-			const u = relayNorm("wss://" + h + RSEG);
+			const u = rnNorm("wss://" + h + RSEG);
 			localStorage.setItem(RKEY, u);
 			return u;
 		}
 	} catch {}
 	return "";
 }
-function relayBase() {
-	relayP ??= (async () => {
+function rnBase() {
+	rnP ??= (async () => {
 		const p = new URLSearchParams(location.search).get("r");
-		if (p)
-			return (
-				relayNorm(p) || relayNorm(relayMeta()) || relayNorm(location.origin)
-			);
+		if (p) return rnNorm(p) || rnNorm(rnMeta()) || rnNorm(location.origin);
 		const ls = localStorage.getItem(RKEY);
-		if (ls) return relayNorm(ls);
+		if (ls) return rnNorm(ls);
 		return (
-			(await relayFromServer()) ||
-			relayNorm(relayMeta()) ||
-			relayNorm(location.origin)
+			(await rnFromServer()) || rnNorm(rnMeta()) || rnNorm(location.origin)
 		);
 	})();
-	return relayP;
+	return rnP;
 }
 let controllerP;
 async function startController() {
 	await navigator.serviceWorker.register("/N3GtQRy8C.js", { scope: "/" });
 	const reg = await navigator.serviceWorker.ready;
-	const base = await relayBase();
+	const base = await rnBase();
 	const controller = new ss.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new T.Netch({
@@ -1262,7 +1257,7 @@ async function startController() {
 			wisp: base,
 		}),
 		config: {
-			prefix: "/s/",
+			prefix: "/s/bphkt/",
 			kpath: "/XdAUDgk.js",
 			wasmPath: "/XdAUDgk.wasm",
 			injectPath: "/N3GtQRy8Cinj.js",
