@@ -693,7 +693,7 @@ function yieldGetInjectScripts(
 				"data:text/javascript;charset=utf-8;base64," +
 					base64Encode(`
 					document.querySelectorAll("script[zq-i]").forEach(script => script.remove());
-					$zq$ctl.load({
+					(self.$q8&&typeof self.$q8.load==="function"?self.$q8:Object.values(self).find(function(v){return v&&typeof v.load==="function"})).load({
 						config: ${JSON.stringify(config)},
 						sjconfig: ${JSON.stringify(sjconfig)},
 						prefix: new URL("${prefix.href}"),
@@ -749,7 +749,7 @@ export class Frame {
 						"data:text/javascript;charset=utf-8;base64," +
 							base64Encode(`
 					(()=>{
-						const { ZClient, CookieJar, setWasm } = $zq;
+						const { ZClient, CookieJar, setWasm } = $q;
 
 						setWasm(Uint8Array.from(atob(self.WASM), (c) => c.charCodeAt(0)));
 						delete self.WASM;
