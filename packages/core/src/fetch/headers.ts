@@ -357,6 +357,20 @@ export function rewriteRequestHeaders(
 ): KHeaders {
 	const headers = request.initialHeaders.clone();
 
+	// framing headers are the transport to set: it frames the body itself
+	for (const name of [
+		"content-length",
+		"transfer-encoding",
+		"connection",
+		"keep-alive",
+		"proxy-connection",
+		"te",
+		"trailer",
+		"upgrade",
+		"http2-settings",
+		"host",
+	])
+		headers.delete(name);
 	// avoid leaking the k referer
 	headers.delete("Referer");
 

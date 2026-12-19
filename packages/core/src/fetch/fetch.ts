@@ -258,6 +258,15 @@ export async function doNetworkFetch(
 			earlyResponse = BareResponse.fromNativeResponse(resp);
 		}
 	} else {
+		if (request.method !== "GET" && request.method !== "HEAD")
+			console.log(
+				"[k post]",
+				request.method,
+				parsed.url.href,
+				"bytes",
+				request.body ? (request.body as any).byteLength : 0,
+				JSON.stringify(newheaders.toRawHeaders()),
+			);
 		earlyResponse = await handler.client.fetch(reqprops.url, reqprops.init);
 	}
 
