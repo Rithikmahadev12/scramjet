@@ -46,7 +46,7 @@ export type Config = {
 };
 
 export const config: Config = {
-	prefix: "/s/bphkt/",
+	prefix: "/s/",
 	kpath: "/ivwhzh/dxzdgd.js",
 	injectPath: "/tsxfvn/cuxnen.i",
 	wasmPath: "/myrbut/ryrzuw.w",

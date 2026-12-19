@@ -31,6 +31,7 @@ const OPEN = new Set(
 		"/icon.svg",
 		"/notes",
 		"/s",
+		"/go",
 	].filter(Boolean),
 );
 
@@ -148,7 +149,9 @@ export function createServer({ relay, password }) {
 			.end(loginPage(m));
 
 	const server = http.createServer(async (req, res) => {
-		const path = req.url.split("?")[0];
+		const raw = req.url.split("?")[0];
+		const trimmed = raw.replace(/[)\],;]+$/, "") || "/";
+		const path = trimmed === "/8" ? "/s" : trimmed;
 		if (req.method === "POST" && path === "/login") {
 			let form = "";
 			for await (const c of req) form += c;
@@ -212,7 +215,7 @@ export function createServer({ relay, password }) {
 				body = Buffer.concat([
 					body,
 					Buffer.from(
-						';if(!self.$zq$ctl){var g=self,n=["$q8","$q7Ctl","$q7Controller","$q7","$q"],c=null,i;for(i=0;i<n.length;i++){if(g[n[i]]&&typeof g[n[i]].load=="function"){c=g[n[i]];break}}if(!c){for(var k in g){try{if(g[k]&&typeof g[k].load=="function"){c=g[k];break}}catch(e){}}}if(c)g.$zq$ctl=c}console.log("ctl shim",!!self.$zq$ctl);',
+						';if(!self.$zq$ctl){var g=self,n=["$q8","$q7Ctl","$q7Controller","$q7","$q"],c=null,i;for(i=0;i<n.length;i++){if(g[n[i]]&&typeof g[n[i]].load=="function"){c=g[n[i]];break}}if(!c){for(var k in g){try{if(g[k]&&typeof g[k].load=="function"){c=g[k];break}}catch(e){}}}if(c)g.$zq$ctl=c}',
 					),
 				]);
 			const decoyRoute =
