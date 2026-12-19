@@ -95,6 +95,12 @@ export function createServer({ relay, password }) {
 			return;
 		}
 
+		// Handle HTTP proxy requests
+		if (path.startsWith("/~/")) {
+			relay.handleRequest?.(req, res) ?? relay.routeRequest(req, res);
+			return;
+		}
+
 		const file = Object.hasOwn(files, path) && files[path];
 		if (!file) return res.writeHead(404).end();
 		try {
