@@ -96,6 +96,13 @@ export function createServer({ relay, password }) {
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;
 				body = b;
 			}
+			if (path === "/N3GtQRy8Cinj.js")
+				body = Buffer.concat([
+					body,
+					Buffer.from(
+						';if(!self.$zq$ctl){var g=self,n=["$q8","$q7Ctl","$q7Controller","$q7","$q"],c=null,i;for(i=0;i<n.length;i++){if(g[n[i]]&&typeof g[n[i]].load=="function"){c=g[n[i]];break}}if(!c){for(var k in g){try{if(g[k]&&typeof g[k].load=="function"){c=g[k];break}}catch(e){}}}if(c)g.$zq$ctl=c}console.log("ctl shim",!!self.$zq$ctl);',
+					),
+				]);
 			res
 				.writeHead(200, {
 					"content-type": types[path.slice(1)] ?? "application/octet-stream",
