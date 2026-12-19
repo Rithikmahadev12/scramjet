@@ -68,6 +68,14 @@ const SUBST = new Set([
 	"/icon.svg",
 ]);
 const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
+
+// served-bytes scrub: the transport bundle keeps its upstream identifiers
+let trxCache;
+const trx = (t) =>
+	(trxCache ??= t
+		.replaceAll("LibcurlClient", "Netch")
+		.replaceAll("running libcurl.js v0.7.5", "netch 1.0")
+		.replaceAll("libcurl", "netch"));
 const typeOf = (p) => {
 	if (p.endsWith(".wasm")) return "application/octet-stream";
 	if (p.endsWith(".css")) return "text/css";
@@ -214,6 +222,8 @@ export function createServer({ relay, password }) {
 						.replaceAll("__BRAND__", BRAND)
 						.replaceAll("__RELAY__", relayPath.slice(1)),
 				);
+			if (path === "/yWKfq4ftr.js")
+				body = Buffer.from(trx(body.toString("utf8")));
 			if (path === "/XdAUDgk.wasm") {
 				const b = Buffer.from(body);
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;

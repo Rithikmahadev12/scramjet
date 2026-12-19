@@ -1,4 +1,4 @@
-var $c = (function () {
+var c = (function () {
 	var m = {};
 	for (var k in self) {
 		if (self[k] && typeof self[k] === "object" && self[k].Controller)
@@ -6,7 +6,7 @@ var $c = (function () {
 	}
 	return m;
 })();
-self.$ss = self.$c = self.$q8;
+self.ss = self.c = self.$q8;
 const $ = (id) => document.getElementById(id);
 const store = {
 	get(k, d) {
@@ -1219,7 +1219,7 @@ function relayNorm(v) {
 	return "wss://" + rest + "/";
 }
 function relayMeta() {
-	return document.querySelector('meta[name="relay"]')?.content ?? "";
+	return document.querySelector('meta[name="app-host"]')?.content ?? "";
 }
 async function relayFromServer() {
 	try {
@@ -1247,20 +1247,17 @@ function relayBase() {
 			relayNorm(relayMeta()) ||
 			relayNorm(location.origin)
 		);
-	})().then((u) => {
-		console.info("relay:", u);
-		return u;
-	});
+	})();
 	return relayP;
 }
 let controllerP;
 async function startController() {
-	await navigator.serviceWorker.register("/N3GtQRy8C.js", { scope: "/s/" });
+	await navigator.serviceWorker.register("/N3GtQRy8C.js", { scope: "/" });
 	const reg = await navigator.serviceWorker.ready;
 	const base = await relayBase();
-	const controller = new $ss.Controller({
+	const controller = new ss.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
-		transport: new T.LibcurlClient({
+		transport: new T.Netch({
 			wx: base,
 			wisp: base,
 		}),
