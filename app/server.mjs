@@ -44,6 +44,15 @@ const types = {
 	"yWKfq4ftr.js": "text/javascript",
 };
 
+const CACHEABLE = new Set([
+	"/yWKfq4f.css",
+	"/XdAUDgk.js",
+	"/XdAUDgk.wasm",
+	"/N3GtQRy8Capi.js",
+	"/N3GtQRy8Cinj.js",
+	"/yWKfq4ftr.js",
+]);
+
 export function createServer({ relay, password }) {
 	const week = 7 * 24 * 60 * 60;
 	const same = (a, b) =>
@@ -52,10 +61,17 @@ export function createServer({ relay, password }) {
 			createHash("sha256").update(b).digest(),
 		);
 	const sign = (e) => createHmac("sha256", password).update(e).digest("hex");
-	const loggedIn = (req) => {
-		const t = /(?:^|;\s*)sid=(\d+)\.([0-9a-f]+)/.exec(req.headers.cookie ?? "");
-		return !!t && Number(t[1]) > Date.now() / 1000 && same(t[2], sign(t[1]));
+	const valid = (t) => {
+		const m = /^(\d+)\.([0-9a-f]+)$/.exec(t ?? "");
+		return !!m && Number(m[1]) > Date.now() / 1000 && same(m[2], sign(m[1]));
 	};
+	const loggedIn = (req) =>
+		valid(
+			/(?:^|;\s*)sid=(\d+)\.([0-9a-f]+)/
+				.exec(req.headers.cookie ?? "")
+				?.slice(1)
+				.join("."),
+		);
 	const loginPage = (m) =>
 		`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>sign in</title><style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0}form{display:grid;gap:.75rem;width:16rem}input,button{font:inherit;padding:.6rem}</style><form method=post action="/login"><input type=password name=password placeholder=password required autofocus><button>sign in</button><span>${m}</span></form>`;
 	const sendLogin = (res, s, m = "") =>
@@ -89,12 +105,31 @@ export function createServer({ relay, password }) {
 			return path === "/" ? sendLogin(res, 200) : res.writeHead(404).end();
 		const file = Object.hasOwn(files, path) && files[path];
 		if (!file) return res.writeHead(404).end();
+		const wispHost = (
+			process.env.WISP_HOST ||
+			process.env.RENDER_EXTERNAL_HOSTNAME ||
+			""
+		)
+			.replace(/^https?:\/\//, "")
+			.replace(/\/+$/, "");
 		try {
 			let body = await readFile(here(file));
 			if (path === "/XdAUDgk.wasm") {
 				const b = Buffer.from(body);
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;
 				body = b;
+			}
+			if (path === "/") {
+				const base = wispHost ? `wss://${wispHost}${relayPath}/` : "";
+				const tok = base
+					? `${Math.floor(Date.now() / 1000) + week}.${sign(String(Math.floor(Date.now() / 1000) + week))}`
+					: "";
+				body = Buffer.from(
+					body
+						.toString("utf8")
+						.replace("__RELAY_BASE__", base)
+						.replace("__RELAY_TOK__", tok),
+				);
 			}
 			if (path === "/N3GtQRy8Cinj.js")
 				body = Buffer.concat([
@@ -107,7 +142,9 @@ export function createServer({ relay, password }) {
 				.writeHead(200, {
 					"content-type": types[path.slice(1)] ?? "application/octet-stream",
 					"accept-ranges": "bytes",
-					"cache-control": "no-store",
+					"cache-control": CACHEABLE.has(path)
+						? "public, max-age=3600, stale-while-revalidate=86400"
+						: "no-store",
 				})
 				.end(body);
 		} catch {
@@ -118,9 +155,12 @@ export function createServer({ relay, password }) {
 	server.on("upgrade", (req, socket, head) => {
 		socket.on("error", () => socket.destroy());
 		try {
-			const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
-			const bare = pathname.replace(/\/+$/, "");
-			if (bare === relayPath.replace(/\/+$/, "") && loggedIn(req)) {
+			const u = new URL(req.url ?? "/", "http://localhost");
+			const bare = u.pathname.replace(/\/+$/, "");
+			if (
+				bare === relayPath.replace(/\/+$/, "") &&
+				(loggedIn(req) || valid(u.searchParams.get("k")))
+			) {
 				req.url = bare + "/";
 				relay.routeRequest(req, socket, head);
 			} else {

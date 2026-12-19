@@ -1199,14 +1199,36 @@ noteBox.value = store.get("notes", "");
 noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
 let controllerP;
+function relayUrl() {
+	const wsP = location.protocol === "https:" ? "wss:" : "ws:";
+	const norm = (u) => {
+		const x = new URL(u, location.href);
+		if (x.protocol === "http:") x.protocol = "ws:";
+		else if (x.protocol === "https:") x.protocol = "wss:";
+		x.searchParams.delete("k");
+		x.pathname = x.pathname.replace(/\/+$/, "") + "/";
+		return x.href;
+	};
+	const q = new URLSearchParams(location.search).get("r");
+	if (q === "0") store.set("relay", "");
+	else if (q) store.set("relay", norm(q));
+	const base =
+		store.get("relay", "") ||
+		document.querySelector('meta[name="relay"]')?.content ||
+		"";
+	if (!base) return `${wsP}//${location.host}/cJRPQJ9zV7nQ/`;
+	const u = new URL(base, location.href);
+	const tok = document.querySelector('meta[name="relay-k"]')?.content;
+	if (tok) u.searchParams.set("k", tok);
+	return u.href;
+}
 async function startController() {
 	await navigator.serviceWorker.register("/N3GtQRy8C.js");
 	const reg = await navigator.serviceWorker.ready;
-	const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
 	const controller = new $q8.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new T.LibcurlClient({
-			wisp: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ/`,
+			wisp: relayUrl(),
 		}),
 		config: {
 			pfx: "/s/",
