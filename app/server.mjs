@@ -23,6 +23,7 @@ const files = {
 	"/XdAUDg.js": "public/XdAUDg.js",
 	"/N3GtQRy8C.js": "public/N3GtQRy8C.js",
 	"/yWKfq4f.css": "public/yWKfq4f.css",
+	"/icon.svg": "public/icon.svg",
 	"/XdAUDgk.js": core + "k.js",
 	"/XdAUDgk.wasm": core + "k.wasm",
 	"/N3GtQRy8Capi.js": ctl + "controller.api.js",
@@ -36,6 +37,7 @@ const types = {
 	"XdAUDg.js": "text/javascript",
 	"N3GtQRy8C.js": "text/javascript",
 	"yWKfq4f.css": "text/css",
+	"icon.svg": "image/svg+xml",
 	"XdAUDgk.js": "text/javascript",
 	"XdAUDgk.wasm": "application/octet-stream",
 	"N3GtQRy8Capi.js": "text/javascript",
@@ -46,6 +48,7 @@ const types = {
 
 const CACHEABLE = new Set([
 	"/yWKfq4f.css",
+	"/icon.svg",
 	"/XdAUDgk.js",
 	"/XdAUDgk.wasm",
 	"/N3GtQRy8Capi.js",
