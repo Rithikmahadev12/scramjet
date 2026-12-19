@@ -1186,7 +1186,7 @@ async function startController() {
 	await navigator.serviceWorker.register("/lively.js");
 	const reg = await navigator.serviceWorker.ready;
 	const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
-	const controller = new $yebeseController.Controller({
+	const controller = new $q8.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new LibcurlTransport.LibcurlClient({
 			wisp: `${wsProtocol}//${location.host}__WISP_PATH__`,
