@@ -8,7 +8,7 @@ const root = process.cwd();
 
 // longest first, so `$yebeseController` is replaced before `$yebese`
 const REPLACEMENTS = [
-	["$yebeseController", "$q7"],
+	["$yebeseController", "$q8"],
 	["$yebeseUtils", "$q8"],
 	["$yebese", "$q"],
 	["yebese-attr", "q7-a"],
