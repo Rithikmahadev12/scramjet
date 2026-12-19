@@ -1257,7 +1257,7 @@ async function startController() {
 			wisp: base,
 		}),
 		config: {
-			prefix: "/s/bphkt/",
+			prefix: "__PREFIX__",
 			kpath: "/XdAUDgk.js",
 			wasmPath: "/XdAUDgk.wasm",
 			injectPath: "/N3GtQRy8Cinj.js",

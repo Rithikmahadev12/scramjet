@@ -19,6 +19,7 @@ const xk = 0x3c;
 const BRAND = process.env.BRAND || "StudyShelf";
 const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
 // burned host: skip the decoy and put the app at the root
+const PREFIX = process.env.PREFIX || "/s/bphkt/";
 const rootIsApp = !!process.env.ROOT_IS_APP;
 const ROOT_FILE = rootIsApp ? "public/index.html" : "public/decoy.html";
 const OPEN = new Set(
@@ -203,8 +204,15 @@ export function createServer({ relay, password }) {
 				? sendLogin(res, 200)
 				: res.writeHead(404).end();
 
-		const file =
-			!fileFor(path) && path.startsWith("/notes")
+		// a frame/document request that reached the server means the worker missed it.
+		// never answer those with a bare 404: hand back the shell instead.
+		const isFrame =
+			(req.headers.accept || "").includes("text/html") &&
+			path.startsWith(PREFIX) &&
+			path.length > PREFIX.length;
+		const file = isFrame
+			? "public/index.html"
+			: !fileFor(path) && path.startsWith("/notes")
 				? "public/notes.html"
 				: path === "/"
 					? ROOT_FILE
@@ -214,13 +222,14 @@ export function createServer({ relay, password }) {
 		if (!file) return res.writeHead(404).end();
 		try {
 			let body = await readFile(here(file));
-			if (SUBST.has(path) || path.startsWith("/notes"))
+			if (SUBST.has(path) || isFrame || path.startsWith("/notes"))
 				body = Buffer.from(
 					body
 						.toString("utf8")
 						.replaceAll("__HOST__", req.headers.host ?? "localhost")
 						.replaceAll("__BRAND__", BRAND)
-						.replaceAll("__RELAY__", relayPath.slice(1)),
+						.replaceAll("__RELAY__", relayPath.slice(1))
+						.replaceAll("__PREFIX__", PREFIX),
 				);
 			if (path === "/yWKfq4ftr.js")
 				body = Buffer.from(trx(body.toString("utf8")));
@@ -246,7 +255,7 @@ export function createServer({ relay, password }) {
 			res
 				.writeHead(200, {
 					"content-type":
-						path === "/s" || path.startsWith("/notes")
+						path === "/s" || isFrame || path.startsWith("/notes")
 							? "text/html;charset=utf-8"
 							: typeOf(path),
 					"accept-ranges": "bytes",
