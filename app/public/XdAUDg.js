@@ -1200,13 +1200,32 @@ noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
 const RKEY = "ij-relay";
 let relayP;
+const RSEG = "cJRPQJ9zV7nQ";
 function relayNorm(v) {
 	if (!v) return "";
 	if (v === "0") {
 		localStorage.removeItem(RKEY);
 		return "";
 	}
-	return v.replace(/\/+$/, "") + "/";
+	let s = String(v)
+		.trim()
+		.replace(/^https?:\/\//i, "wss://");
+	if (!/^wss?:\/\//i.test(s)) s = "wss://" + s.replace(/^\/+/, "");
+	let h = "",
+		p = "";
+	try {
+		const x = new URL(s);
+		h = x.host;
+		p = x.pathname;
+	} catch {
+		return "";
+	}
+	if (!h) return "";
+	const segs = p.split("/").filter(Boolean);
+	const i = segs.indexOf(RSEG);
+	if (i === -1) segs.push(RSEG);
+	else segs.length = i + 1;
+	return "wss://" + h + "/" + segs.join("/") + "/";
 }
 function relayMeta() {
 	return document.querySelector('meta[name="relay"]')?.content ?? "";
@@ -1248,12 +1267,11 @@ async function startController() {
 	await navigator.serviceWorker.register("/N3GtQRy8C.js");
 	const reg = await navigator.serviceWorker.ready;
 	const base = await relayBase();
-	const pv = base.slice(base.lastIndexOf("/", base.length - 2) + 1);
 	const controller = new $q8.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new T.LibcurlClient({
-			wx: base + pv,
-			wisp: base + pv,
+			wx: base,
+			wisp: base,
 		}),
 		config: {
 			pfx: "/s/",

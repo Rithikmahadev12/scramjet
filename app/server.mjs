@@ -31,7 +31,6 @@ const OPEN = new Set(
 		"/icon.svg",
 		"/notes",
 		"/s",
-		"/go",
 	].filter(Boolean),
 );
 
@@ -149,9 +148,7 @@ export function createServer({ relay, password }) {
 			.end(loginPage(m));
 
 	const server = http.createServer(async (req, res) => {
-		const raw = req.url.split("?")[0];
-		const trimmed = raw.replace(/[)\],;]+$/, "") || "/";
-		const path = trimmed === "/8" ? "/s" : trimmed;
+		const path = req.url.split("?")[0];
 		if (req.method === "POST" && path === "/login") {
 			let form = "";
 			for await (const c of req) form += c;
