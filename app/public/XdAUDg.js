@@ -1489,6 +1489,13 @@ function hotkey(e) {
 	}
 }
 addEventListener("keydown", hotkey);
+addEventListener("message", (e) => {
+	const d = e.data;
+	if (!d || d.t !== "m" || !e.source) return;
+	try {
+		e.source.postMessage({ t: "m", u: (active && active.url) || "" }, "*");
+	} catch (err) {}
+});
 function guardHandler(e) {
 	if (leaving) return;
 	e.preventDefault();

@@ -19,7 +19,7 @@ const xk = 0x3c;
 const BRAND = process.env.BRAND || "StudyShelf";
 const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
 // burned host: skip the decoy and put the app at the root
-const PREFIX = process.env.PREFIX || "/__41827/";
+const PREFIX = process.env.PREFIX || "/s/bphkt/";
 const rootIsApp = !!process.env.ROOT_IS_APP;
 const ROOT_FILE = rootIsApp ? "public/index.html" : "public/decoy.html";
 const OPEN = new Set(
@@ -66,6 +66,7 @@ const SUBST = new Set([
 	"/robots.txt",
 	"/sitemap.xml",
 	"/XdAUDg.js",
+	"/N3GtQRy8C.js",
 	"/icon.svg",
 ]);
 const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
@@ -94,7 +95,7 @@ async function notFound(res) {
 	}
 }
 
-const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>frame</title><style>html,body{margin:0;padding:0;height:100%;background:#0d1222;overflow:hidden}#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style></head><body><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><script>(function(){console.info("miss");try{var q=new URLSearchParams(location.search),g=q.get("g");if(g){var u=atob(g.replace(/-/g,"+").replace(/_/g,"/"));document.getElementById("f").src=u;return}if(!sessionStorage.getItem("sb-m")){sessionStorage.setItem("sb-m","1");location.reload()}}catch(e){}})();<\/script></body></html>`;
+const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>frame</title><style>html,body{margin:0;padding:0;height:100%;background:#0d1222;overflow:hidden}#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}#s{position:fixed;left:7px;bottom:7px;z-index:2;background:#000a;color:#8fa3c8;padding:2px 7px;border-radius:5px;font:12px system-ui}</style></head><body><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><div id="s">__W__</div><script>(function(){var f=document.getElementById("f"),q=new URLSearchParams(location.search),g=q.get("g");function go(u){if(u)f.src=u}if(g){try{go(atob(g.replace(/-/g,"+").replace(/_/g,"/")))}catch(e){}}else if(!sessionStorage.getItem("sb-m")){sessionStorage.setItem("sb-m","1");location.reload();return}addEventListener("message",function(e){var d=e.data;if(d&&d.t==="m"&&d.u)go(d.u)});if(parent!==self)parent.postMessage({t:"m"},"*")})();<\/script></body></html>`;
 
 // served-bytes scrub: the transport bundle keeps its upstream identifiers
 let trxCache;
@@ -241,7 +242,7 @@ export function createServer({ relay, password }) {
 					"content-type": "text/html;charset=utf-8",
 					"cache-control": "no-store",
 				})
-				.end(MISS.replaceAll("__BRAND__", BRAND));
+				.end(MISS.replaceAll("__W__", "miss").replaceAll("__BRAND__", BRAND));
 		const file =
 			!fileFor(path) && path.startsWith("/notes")
 				? "public/notes.html"
