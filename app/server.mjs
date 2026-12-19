@@ -70,6 +70,12 @@ const SUBST = new Set([
 ]);
 const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
 
+// a frame navigation the worker missed. answering with the shell nests the app
+// inside its own frame (dock, clock and all), so this is a deliberately bare doc
+// with no chrome, no frame and one sessionStorage-guarded reload so the worker
+// that just installed can take the retry.
+const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>__BRAND__</title><link rel="icon" type="image/svg+xml" href="/icon.svg"><style>html,body{margin:0;height:100%;background:#0d1222;color:#f4f6fb;font:14px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center}p{margin:0;opacity:.72}</style></head><body><p>Opening\u2026</p><script>(function(){console.info("miss");try{if(!sessionStorage.getItem("sb-m")){sessionStorage.setItem("sb-m","1");location.reload();}}catch(e){}})();<\/script></body></html>`;
+
 // served-bytes scrub: the transport bundle keeps its upstream identifiers
 let trxCache;
 const trx = (t) =>
@@ -204,15 +210,20 @@ export function createServer({ relay, password }) {
 				? sendLogin(res, 200)
 				: res.writeHead(404).end();
 
-		// a frame/document request that reached the server means the worker missed it.
-		// never answer those with a bare 404: hand back the shell instead.
+		// a frame/document request that reached the server means the worker missed it
 		const isFrame =
 			(req.headers.accept || "").includes("text/html") &&
 			path.startsWith(PREFIX) &&
 			path.length > PREFIX.length;
-		const file = isFrame
-			? "public/index.html"
-			: !fileFor(path) && path.startsWith("/notes")
+		if (isFrame)
+			return res
+				.writeHead(200, {
+					"content-type": "text/html;charset=utf-8",
+					"cache-control": "no-store",
+				})
+				.end(MISS.replaceAll("__BRAND__", BRAND));
+		const file =
+			!fileFor(path) && path.startsWith("/notes")
 				? "public/notes.html"
 				: path === "/"
 					? ROOT_FILE

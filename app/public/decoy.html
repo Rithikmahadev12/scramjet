@@ -254,6 +254,9 @@
 				function go() {
 					if (done) return;
 					done = 1;
+					try {
+						sessionStorage.removeItem("sb-m");
+					} catch (e) {}
 					location.replace(GO);
 				}
 				function tryOne(i) {
