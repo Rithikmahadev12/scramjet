@@ -109,13 +109,22 @@ export function createServer({ relay, password }) {
 	});
 
 	server.on("upgrade", (req, socket, head) => {
-		if (
-			req.url.replace(/[?].*$/, "").replace(/\/+$/, "") ===
-				relayPath.replace(/\/+$/, "") &&
-			loggedIn(req)
-		)
-			relay.routeRequest(req, socket, head);
-		else socket.destroy();
+		socket.on("error", () => socket.destroy());
+		try {
+			const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+			const want = relayPath.replace(/\/+$/, "") + "/";
+			if (
+				pathname.replace(/\/+$/, "") === relayPath.replace(/\/+$/, "") &&
+				loggedIn(req)
+			) {
+				req.url = want;
+				relay.routeRequest(req, socket, head);
+			} else {
+				socket.destroy();
+			}
+		} catch {
+			socket.destroy();
+		}
 	});
 	return server;
 }
