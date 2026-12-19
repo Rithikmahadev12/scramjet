@@ -15,7 +15,7 @@ const core = "../packages/core/dist/";
 const ctl = "../packages/controller/dist/";
 
 const xk = 0x3c;
-const relayPath = `/${(process.env.RELAY_PATH || randomBytes(9).toString("base64url")).replace(/^\/+|\/+$/g, "")}`;
+const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
 
 // virtual URL -> file on disk. Extensions are deliberately boring/wrong.
 const files = {
