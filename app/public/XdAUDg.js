@@ -6,7 +6,7 @@ var $c = (function () {
 	}
 	return m;
 })();
-self.$c = self.$yebeseController;
+self.$c = self.$q8;
 const $ = (id) => document.getElementById(id);
 const store = {
 	get(k, d) {
@@ -1209,7 +1209,7 @@ async function startController() {
 			wisp: `${wsProtocol}//${location.host}/cJRPQJ9zV7nQ/`,
 		}),
 		config: {
-			pfx: "/~/",
+			pfx: "/s/",
 			kpath: "/XdAUDgk.js",
 			wasmPath: "/XdAUDgk.wasm",
 			injectPath: "/N3GtQRy8Cinj.js",
@@ -1408,7 +1408,7 @@ function decoyUrl() {
 function proxied(u) {
 	const h = location.hostname;
 	if (!h || h === "localhost") return u;
-	return "/~/" + encodeURIComponent(h) + "/" + u;
+	return "/s/" + encodeURIComponent(h) + "/" + u;
 }
 function panic() {
 	leaving = true;
