@@ -87,19 +87,7 @@ export function createServer({ relay, password }) {
 				.end();
 		}
 		if (!loggedIn(req))
-			return path === "/" ? sendLogin(res, 200) : res.writeHead(404).end();
-
-		// Handle HTTP proxy requests
-		if (path.startsWith("/~/")) {
-			relay.handleRequest?.(req, res) ?? relay.routeRequest(req, res);
-			return;
-		}
-
-		// Handle HTTP proxy requests
-		if (path.startsWith("/~/")) {
-			relay.handleRequest?.(req, res) ?? relay.routeRequest(req, res);
-			return;
-		}
+			return path === "/" ? sendLogin(res, 200) : res.writeHead(404).end();}}
 
 		const file = Object.hasOwn(files, path) && files[path];
 		if (!file) return res.writeHead(404).end();
