@@ -19,7 +19,7 @@ const xk = 0x3c;
 const BRAND = process.env.BRAND || "StudyShelf";
 const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
 // burned host: skip the decoy and put the app at the root
-const PREFIX = process.env.PREFIX || "/s/bphkt/";
+const PREFIX = process.env.PREFIX || "/__41827/";
 const rootIsApp = !!process.env.ROOT_IS_APP;
 const ROOT_FILE = rootIsApp ? "public/index.html" : "public/decoy.html";
 const OPEN = new Set(
@@ -74,7 +74,27 @@ const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
 // inside its own frame (dock, clock and all), so this is a deliberately bare doc
 // with no chrome, no frame and one sessionStorage-guarded reload so the worker
 // that just installed can take the retry.
-const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>__BRAND__</title><link rel="icon" type="image/svg+xml" href="/icon.svg"><style>html,body{margin:0;height:100%;background:#0d1222;color:#f4f6fb;font:14px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center}p{margin:0;opacity:.72}</style></head><body><p>Opening\u2026</p><script>(function(){console.info("miss");try{if(!sessionStorage.getItem("sb-m")){sessionStorage.setItem("sb-m","1");location.reload();}}catch(e){}})();<\/script></body></html>`;
+// A bare 404 is a tell; hand back the decoy page instead.
+async function notFound(res) {
+	try {
+		const body = (await readFile(here("public/decoy.html")))
+			.toString("utf8")
+			.replaceAll("__BRAND__", BRAND)
+			.replaceAll("__HOST__", "")
+			.replaceAll("__RELAY__", relayPath.slice(1))
+			.replaceAll("__PREFIX__", PREFIX);
+		res
+			.writeHead(404, {
+				"content-type": "text/html;charset=utf-8",
+				"cache-control": "no-store",
+			})
+			.end(body);
+	} catch {
+		res.writeHead(404).end();
+	}
+}
+
+const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>frame</title><style>html,body{margin:0;padding:0;height:100%;background:#0d1222;overflow:hidden}#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style></head><body><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><script>(function(){console.info("miss");try{var q=new URLSearchParams(location.search),g=q.get("g");if(g){var u=atob(g.replace(/-/g,"+").replace(/_/g,"/"));document.getElementById("f").src=u;return}if(!sessionStorage.getItem("sb-m")){sessionStorage.setItem("sb-m","1");location.reload()}}catch(e){}})();<\/script></body></html>`;
 
 // served-bytes scrub: the transport bundle keeps its upstream identifiers
 let trxCache;
@@ -208,7 +228,7 @@ export function createServer({ relay, password }) {
 		if (!open && !loggedIn(req))
 			return path === "/go" || path === "/"
 				? sendLogin(res, 200)
-				: res.writeHead(404).end();
+				: notFound(res);
 
 		// a frame/document request that reached the server means the worker missed it
 		const isFrame =
@@ -230,7 +250,7 @@ export function createServer({ relay, password }) {
 					: path === "/s" || path === "/go"
 						? "public/index.html"
 						: files[path];
-		if (!file) return res.writeHead(404).end();
+		if (!file) return notFound(res);
 		try {
 			let body = await readFile(here(file));
 			if (SUBST.has(path) || isFrame || path.startsWith("/notes"))

@@ -1250,7 +1250,10 @@ let controllerP;
 const SWF = "/N3GtQRy8C.js";
 async function startController() {
 	if (/sw|uv|bare/i.test(SWF)) console.warn("worker filename is guessable");
-	await navigator.serviceWorker.register(SWF, { scope: "/" });
+	await navigator.serviceWorker.register(SWF, {
+		scope: "/",
+		updateViaCache: "none",
+	});
 	const reg = await navigator.serviceWorker.ready;
 	const base = await rnBase();
 	// the transport reads a property called wisp; key it computed so the literal
