@@ -1198,37 +1198,62 @@ const noteBox = $("notetext");
 noteBox.value = store.get("notes", "");
 noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
-let controllerP;
-function relayUrl() {
-	const wsP = location.protocol === "https:" ? "wss:" : "ws:";
-	const norm = (u) => {
-		const x = new URL(u, location.href);
-		if (x.protocol === "http:") x.protocol = "ws:";
-		else if (x.protocol === "https:") x.protocol = "wss:";
-		x.searchParams.delete("k");
-		x.pathname = x.pathname.replace(/\/+$/, "") + "/";
-		return x.href;
-	};
-	const q = new URLSearchParams(location.search).get("r");
-	if (q === "0") store.set("relay", "");
-	else if (q) store.set("relay", norm(q));
-	const base =
-		store.get("relay", "") ||
-		document.querySelector('meta[name="relay"]')?.content ||
-		"";
-	if (!base) return `${wsP}//${location.host}/cJRPQJ9zV7nQ/`;
-	const u = new URL(base, location.href);
-	const tok = document.querySelector('meta[name="relay-k"]')?.content;
-	if (tok) u.searchParams.set("k", tok);
-	return u.href;
+const RKEY = "ij-relay";
+let relayP;
+function relayNorm(v) {
+	if (!v) return "";
+	if (v === "0") {
+		localStorage.removeItem(RKEY);
+		return "";
+	}
+	return v.replace(/\/+$/, "") + "/";
 }
+function relayMeta() {
+	return document.querySelector('meta[name="relay"]')?.content ?? "";
+}
+async function relayFromServer() {
+	try {
+		const r = await fetch("/r", { cache: "no-store" });
+		const h = (await r.json()).h;
+		if (h) {
+			const u = relayNorm("wss://" + h + "/cJRPQJ9zV7nQ");
+			localStorage.setItem(RKEY, u);
+			return u;
+		}
+	} catch {}
+	return "";
+}
+function relayBase() {
+	relayP ??= (async () => {
+		const p = new URLSearchParams(location.search).get("r");
+		if (p)
+			return (
+				relayNorm(p) || relayNorm(relayMeta()) || relayNorm(location.origin)
+			);
+		const ls = localStorage.getItem(RKEY);
+		if (ls) return relayNorm(ls);
+		return (
+			(await relayFromServer()) ||
+			relayNorm(relayMeta()) ||
+			relayNorm(location.origin)
+		);
+	})().then((u) => {
+		console.info("relay:", u);
+		return u;
+	});
+	return relayP;
+}
+let controllerP;
 async function startController() {
 	await navigator.serviceWorker.register("/N3GtQRy8C.js");
 	const reg = await navigator.serviceWorker.ready;
+	const base = await relayBase();
+	const pv = base.slice(base.lastIndexOf("/", base.length - 2) + 1);
 	const controller = new $q8.Controller({
 		serviceworker: navigator.serviceWorker.controller ?? reg.active,
 		transport: new T.LibcurlClient({
-			wisp: relayUrl(),
+			wx: base + pv,
+			wisp: base + pv,
 		}),
 		config: {
 			pfx: "/s/",

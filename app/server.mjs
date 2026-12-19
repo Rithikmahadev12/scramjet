@@ -29,6 +29,8 @@ const OPEN = new Set(
 		"/robots.txt",
 		"/sitemap.xml",
 		"/icon.svg",
+		"/notes",
+		"/s",
 	].filter(Boolean),
 );
 
@@ -51,6 +53,7 @@ const files = {
 	"/yWKfq4ftr.js":
 		"../packages/runway/node_modules/@mercuryworkshop/libcurl-transport/dist/index.js",
 };
+const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
 const typeOf = (p) => {
 	if (p.endsWith(".wasm")) return "application/octet-stream";
 	if (p.endsWith(".css")) return "text/css";
@@ -100,6 +103,16 @@ export function createServer({ relay, password }) {
 			})
 			.end(h ? '{"h":1}' : '{"h":0}');
 	};
+	const relayHost =
+		process.env.WISP_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || "";
+	const sendRelay = (req, res) => {
+		res
+			.writeHead(200, {
+				"content-type": "application/json",
+				"cache-control": "no-store",
+			})
+			.end(JSON.stringify({ h: relayHost }));
+	};
 	const sendSitemap = (req, res) => {
 		const h = req.headers.host ?? "localhost";
 		const urls = [
@@ -148,13 +161,14 @@ export function createServer({ relay, password }) {
 				req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
 			return res
 				.writeHead(303, {
-					location: rootIsApp ? "/" : "/go",
+					location: rootIsApp ? "/" : "/s",
 					"set-cookie": `sid=${e}.${sign(e)}; Path=/; Max-Age=${week}; HttpOnly; SameSite=Lax${sec}`,
 				})
 				.end();
 		}
 		// /pc answers "is this a robot", without needing a session
 		if (path === "/pc" || path.startsWith("/pc/")) return sendVerdict(req, res);
+		if (path === "/r") return sendRelay(req, res);
 		if (path === "/sitemap.xml") return sendSitemap(req, res);
 
 		const open =
@@ -166,17 +180,20 @@ export function createServer({ relay, password }) {
 				: res.writeHead(404).end();
 
 		const file =
-			path === "/" || path === "/go"
-				? ROOT_FILE
-				: path.startsWith("/notes/")
-					? "public/notes.html"
-					: Object.hasOwn(files, path) && files[path];
+			!fileFor(path) && path.startsWith("/notes")
+				? "public/notes.html"
+				: path === "/" || path === "/go"
+					? ROOT_FILE
+					: path === "/s"
+						? "public/decoy.html"
+						: files[path];
 		if (!file) return res.writeHead(404).end();
 		try {
 			let body = await readFile(here(file));
 			if (
 				path === "/" ||
-				path.startsWith("/notes/") ||
+				path === "/s" ||
+				path.startsWith("/notes") ||
 				path === "/about" ||
 				path === "/privacy" ||
 				path === "/robots.txt"
@@ -204,10 +221,14 @@ export function createServer({ relay, password }) {
 					path === "/about" ||
 					path === "/privacy" ||
 					path === "/robots.txt" ||
-					path.startsWith("/notes/"));
+					path === "/s" ||
+					path.startsWith("/notes"));
 			res
 				.writeHead(200, {
-					"content-type": typeOf(path),
+					"content-type":
+						path === "/s" || path.startsWith("/notes")
+							? "text/html;charset=utf-8"
+							: typeOf(path),
 					"accept-ranges": "bytes",
 					"cache-control": decoyRoute ? "public, max-age=600" : "no-store",
 				})
