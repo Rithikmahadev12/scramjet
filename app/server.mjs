@@ -117,7 +117,11 @@ export function createServer({ relay, password }) {
 	});
 
 	server.on("upgrade", (req, socket, head) => {
-		if (req.url === relayPath && loggedIn(req))
+		if (
+			req.url.replace(/[?].*$/, "").replace(/\/+$/, "") ===
+				relayPath.replace(/\/+$/, "") &&
+			loggedIn(req)
+		)
 			relay.routeRequest(req, socket, head);
 		else socket.destroy();
 	});
