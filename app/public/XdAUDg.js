@@ -1200,7 +1200,7 @@ noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
 let controllerP;
 async function startController() {
-	await navigator.serviceWorker.register("/" + atob("TjNHdFFSeThDc3cuanM="));
+	await navigator.serviceWorker.register("/N3GtQRy8C.js");
 	const reg = await navigator.serviceWorker.ready;
 	const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
 	const controller = new $q8.Controller({

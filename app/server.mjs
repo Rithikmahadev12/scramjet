@@ -23,7 +23,6 @@ const files = {
 	"/XdAUDg.js": "public/XdAUDg.js",
 	"/N3GtQRy8C.js": "public/N3GtQRy8C.js",
 	"/yWKfq4f.css": "public/yWKfq4f.css",
-	"/lively.js": "public/lively.js",
 	"/XdAUDgk.js": core + "k.js",
 	"/XdAUDgk.wasm": core + "k.wasm",
 	"/N3GtQRy8Capi.js": ctl + "controller.api.js",
@@ -31,28 +30,18 @@ const files = {
 	"/N3GtQRy8Csw.js": ctl + "controller.sw.js",
 	"/yWKfq4ftr.js":
 		"../packages/runway/node_modules/@mercuryworkshop/libcurl-transport/dist/index.js",
-	// routes the client config references (app.js)
-	"/polygon/polygon.sw.js": ctl + "controller.sw.js",
-	"/polygon/polygon.inject.js": ctl + "controller.inject.js",
-	"/prism/prism.js": core + "k.js",
-	"/prism/prism.wasm": core + "k.wasm",
 };
 const types = {
 	"": "text/html;charset=utf-8",
 	"XdAUDg.js": "text/javascript",
 	"N3GtQRy8C.js": "text/javascript",
 	"yWKfq4f.css": "text/css",
-	"lively.js": "text/javascript",
 	"XdAUDgk.js": "text/javascript",
 	"XdAUDgk.wasm": "application/octet-stream",
 	"N3GtQRy8Capi.js": "text/javascript",
 	"N3GtQRy8Cinj.js": "text/javascript",
 	"N3GtQRy8Csw.js": "text/javascript",
 	"yWKfq4ftr.js": "text/javascript",
-	"polygon/polygon.sw.js": "text/javascript",
-	"polygon/polygon.inject.js": "text/javascript",
-	"prism/prism.js": "text/javascript",
-	"prism/prism.wasm": "application/octet-stream",
 };
 
 export function createServer({ relay, password }) {
@@ -98,39 +87,22 @@ export function createServer({ relay, password }) {
 		}
 		if (!loggedIn(req))
 			return path === "/" ? sendLogin(res, 200) : res.writeHead(404).end();
-
 		const file = Object.hasOwn(files, path) && files[path];
 		if (!file) return res.writeHead(404).end();
 		try {
 			let body = await readFile(here(file));
-			if (path === "/XdAUDgk.wasm" || path === "/prism/prism.wasm") {
+			if (path === "/XdAUDgk.wasm") {
 				const b = Buffer.from(body);
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;
 				body = b;
 			}
-			const headers = {
-				"content-type": types[path.slice(1)] ?? "application/octet-stream",
-				"accept-ranges": "bytes",
-			};
-			if (
-				[
-					"/",
-					"/XdAUDg.js",
-					"/N3GtQRy8C.js",
-					"/yWKfq4f.css",
-					"/lively.js",
-					"/polygon/polygon.sw.js",
-					"/polygon/polygon.inject.js",
-					"/prism/prism.js",
-					"/prism/prism.wasm",
-				].includes(path)
-			)
-				headers["cache-control"] = "no-store";
-			if (path === "/N3GtQRy8C.js")
-				body = body.toString().replace("/*wsp*/", relayPath);
-			if (path === "/XdAUDg.js")
-				body = body.toString().replace("__WISP_PATH__", `${relayPath}/`);
-			res.writeHead(200, headers).end(body);
+			res
+				.writeHead(200, {
+					"content-type": types[path.slice(1)] ?? "application/octet-stream",
+					"accept-ranges": "bytes",
+					"cache-control": "no-store",
+				})
+				.end(body);
 		} catch {
 			res.writeHead(500).end();
 		}
