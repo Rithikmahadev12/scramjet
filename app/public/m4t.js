@@ -1,4 +1,3 @@
-const D = atob;
 var c = (function () {
 	var m = {};
 	for (var k in self) {
@@ -30,13 +29,25 @@ const codec = {
 	encode: (url) => {
 		if (!url) return url;
 		const key = "astolfo";
-		const s = encodeURIComponent(url);
-		let out = "";
-		for (let i = 0; i < s.length; i++)
-			out += String.fromCharCode(
-				s.charCodeAt(i) ^ key.charCodeAt(i % key.length),
-			);
-		return btoa(out).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+		const src = url.startsWith("https://") ? url.slice(8) : url;
+		const s = encodeURIComponent(src);
+		const a = "abcdefghijklmnopqrstuvwxyz234567";
+		let bits = 0,
+			val = 0,
+			out = "";
+		for (let i = 0; i < s.length; i++) {
+			val = (val << 8) | (s.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+			bits += 8;
+			while (bits >= 5) {
+				out += a[(val >>> (bits - 5)) & 31];
+				bits -= 5;
+			}
+		}
+		if (bits > 0) out += a[(val << (5 - bits)) & 31];
+		let g = "";
+		for (let i = 0; i < out.length; i += 5)
+			g += (i ? "-" : "") + out.slice(i, i + 5);
+		return g;
 	},
 	decode: (path) => {
 		if (!path) return path;
@@ -44,13 +55,31 @@ const codec = {
 		const cut = path.indexOf("/");
 		const head = cut < 0 ? path : path.slice(0, cut);
 		const tail = cut < 0 ? "" : path.slice(cut);
-		const raw = D(head.replace(/-/g, "+").replace(/_/g, "/"));
+		const a = "abcdefghijklmnopqrstuvwxyz234567";
+		const h = head.replace(/-/g, "").toLowerCase();
+		let bits = 0,
+			val = 0,
+			raw = "";
+		for (let i = 0; i < h.length; i++) {
+			const n = a.indexOf(h[i]);
+			if (n < 0) continue;
+			val = (val << 5) | n;
+			bits += 5;
+			if (bits >= 8) {
+				raw += String.fromCharCode((val >>> (bits - 8)) & 255);
+				bits -= 8;
+			}
+		}
 		let out = "";
 		for (let i = 0; i < raw.length; i++)
 			out += String.fromCharCode(
 				raw.charCodeAt(i) ^ key.charCodeAt(i % key.length),
 			);
-		return decodeURIComponent(out) + decodeURIComponent(tail);
+		const sd = decodeURIComponent(out);
+		return (
+			(/^[a-z][a-z0-9+.-]*:\/\//i.test(sd) ? sd : "https://" + sd) +
+			decodeURIComponent(tail)
+		);
 	},
 };
 function el(tag, cls, text) {
@@ -387,7 +416,7 @@ const themes = [
 	},
 	{
 		name: "Green Terminal",
-		desc: "Browser only, in a hard-edged retro skin.",
+		desc: "Reading only, in a hard-edged retro skin.",
 		patch: {
 			shell: "retro",
 			wall: "stars",
@@ -464,7 +493,7 @@ const quotes = [
 	"you showed up. that counts.",
 	"small steps still move you forward.",
 	"quiet days build loud things.",
-	"wander anywhere, return whenever.",
+	"steady beats clever.",
 	"one tab at a time.",
 ];
 $("quote").textContent =
@@ -571,7 +600,7 @@ const CZ_PANES = [
 	["cursor", "Cursor", "pointer"],
 ];
 const CZ_EXTRA = [
-	["cloak", "Cloak", "shield"],
+	["name", "Name", "shield"],
 	["account", "Account", "user"],
 ];
 const SHELLS = [
@@ -623,7 +652,7 @@ function opts(items, current, onPick) {
 	}
 	return w;
 }
-const extraNodes = { cloak: $("x-name"), account: $("x-account") };
+const extraNodes = { name: $("x-name"), account: $("x-account") };
 function createCz(host, { setup: setup }) {
 	let cur = "themes";
 	const panes = setup ? CZ_PANES : [...CZ_PANES, ...CZ_EXTRA];
@@ -873,8 +902,8 @@ function createCz(host, { setup: setup }) {
 					),
 				),
 			);
-		} else if (id === "cloak") {
-			p.append(extraNodes.cloak);
+		} else if (id === "name") {
+			p.append(extraNodes.name);
 		} else if (id === "account") {
 			const nm = el("input");
 			nm.placeholder = "Your name or a nickname";
@@ -1421,7 +1450,7 @@ async function navigate(raw) {
 	let url = normalize(raw);
 	if (!url) return;
 	if (url.startsWith("/s?q="))
-		url = "https://duckduckgo.com/?q=" + url.slice(5);
+		url = "https://search.brave.com/search?q=" + url.slice(5);
 	if (!/^https?:\/\//.test(url)) url = "https://" + url;
 	const t = active ?? newTab();
 	try {
@@ -1489,22 +1518,22 @@ const icon = (color, text) =>
 	encodeURIComponent(
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="${color}"/><text x="8" y="12" font-size="11" text-anchor="middle" fill="white">${text}</text></svg>`,
 	);
-const cloaks = {
-	none: ["shell os", "data:,"],
-	drive: ["My Drive", icon("#188038", "D")],
-	docs: ["Untitled document", icon("#1a73e8", '"61')],
+const tabNames = {
+	none: [BRAND + " \u2014 study workspace", "data:,"],
+	reading: ["Reading list", icon("#188038", "R")],
+	sheet: ["Worksheet", icon("#1a73e8", "W")],
 	tab: ["New Tab", "data:,"],
 };
-function cloakFor() {
+function nameFor() {
 	if ($("tabname").value === "custom")
 		return [
-			$("cname").value.trim() || cloaks.none[0],
+			$("cname").value.trim() || tabNames.none[0],
 			$("cicon").value.trim() || "data:,",
 		];
-	return cloaks[$("tabname").value] || cloaks.none;
+	return tabNames[$("tabname").value] || tabNames.none;
 }
-function applyCloak(doc, link) {
-	const [title, href] = cloakFor();
+function applyName(doc, link) {
+	const [title, href] = nameFor();
 	doc.title = title;
 	link.href = href;
 }
@@ -1624,27 +1653,27 @@ function restore(id, key, fallback) {
 	n.value = store.get(key, fallback);
 	if (n.value === "") n.value = fallback;
 }
-restore("tabname", "cloak", "none");
+restore("tabname", "tn", "none");
 restore("auto", "auto", "off");
 $("cname").value = store.get("cname", "");
 $("cicon").value = store.get("cicon", "");
 $("front").value = store.get("decoy", "https://www.bing.com/");
 $("guard").checked = store.get("guard", "0") === "1";
 showCustom();
-applyCloak(document, $("icon"));
+applyName(document, $("icon"));
 setAntiClose($("guard").checked);
 $("tabname").onchange = () => {
-	store.set("cloak", $("tabname").value);
+	store.set("tn", $("tabname").value);
 	showCustom();
-	applyCloak(document, $("icon"));
+	applyName(document, $("icon"));
 };
 $("cname").oninput = () => {
 	store.set("cname", $("cname").value);
-	applyCloak(document, $("icon"));
+	applyName(document, $("icon"));
 };
 $("cicon").oninput = () => {
 	store.set("cicon", $("cicon").value);
-	applyCloak(document, $("icon"));
+	applyName(document, $("icon"));
 };
 $("auto").onchange = () => store.set("auto", $("auto").value);
 $("front").onchange = () => store.set("decoy", $("front").value);
@@ -1655,6 +1684,9 @@ $("guard").onchange = () => {
 $("blank").onclick = () => launch("blank");
 $("blob").onclick = () => launch("blob");
 autoLaunch();
+// start the worker registration and the relay socket now, not in the same
+// second the first frame mounts
+getController().catch(() => {});
 
 // the injected scorer blanks the page when it decides to block:
 // document.body.innerHTML = " ". snapshot the shell once after init, watch for

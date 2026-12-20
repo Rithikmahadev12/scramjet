@@ -263,7 +263,7 @@
 					<b>Make it yours</b>
 					<p>Pick a wallpaper, a colour and a layout. It updates instantly.</p>
 					<div class="row">
-						<button id="wk-open" class="accent">Open Settings</button>
+						<button id="wk-open" class="accent">Open Options</button>
 						<button id="wk-later">Later</button>
 					</div>
 				</aside>
@@ -277,7 +277,7 @@
 				>
 					<header class="bar">
 						<span class="ttl"
-							><i data-ic="globe"></i>Browser
+							><i data-ic="globe"></i>Reading
 							<small class="mono">/study</small></span
 						>
 						<div class="wc">
@@ -302,12 +302,14 @@
 							</div>
 							<div id="tablist"></div>
 							<div class="pinned">
-								<button data-soon title="Arcade">
-									<i data-ic="game"></i>Arcade
+								<button data-soon title="Revision">
+									<i data-ic="game"></i>Revision
 								</button>
-								<button data-soon title="AI"><i data-ic="spark"></i>AI</button>
+								<button data-soon title="Desk AI">
+									<i data-ic="spark"></i>Desk AI
+								</button>
 								<button data-open="settings">
-									<i data-ic="gear"></i>Settings
+									<i data-ic="gear"></i>Options
 								</button>
 							</div>
 						</aside>
@@ -367,9 +369,11 @@
 									</div>
 									<div class="nt-mid">
 										<div class="sprite nt-sprite" data-sprite></div>
-										<div class="mono nt-sub">THE OPEN WEB, FROM HOME</div>
+										<div class="mono nt-sub">
+											NOTES · PRACTICE · PAST PAPERS
+										</div>
 										<h1 class="nt-brand">__BRAND__</h1>
-										<p>wander anywhere — return whenever.</p>
+										<p>notes, practice and past papers in one window.</p>
 										<form id="ntform">
 											<input
 												id="ntq"
@@ -377,7 +381,7 @@
 												aria-label="Search"
 												autocomplete="off"
 											/>
-											<span class="mono engine">DUCKDUCKGO</span>
+											<span class="mono engine">BRAVE</span>
 											<i data-ic="arrow"></i>
 										</form>
 									</div>
@@ -407,7 +411,7 @@
 				hidden
 			>
 				<header class="bar">
-					<span class="ttl"><i data-ic="gear"></i>Settings</span>
+					<span class="ttl"><i data-ic="gear"></i>Options</span>
 					<div class="wc">
 						<button data-min aria-label="Minimize">–</button>
 						<button data-max aria-label="Maximize">▢</button>
@@ -452,26 +456,26 @@
 					/>
 				</label>
 				<div class="apps">
-					<button data-open="browser" title="Browser">
-						<i data-ic="globe"></i><span class="lb">Browse</span>
+					<button data-open="browser" title="Reading">
+						<i data-ic="globe"></i><span class="lb">Reading</span>
 					</button>
-					<button data-soon title="Files">
-						<i data-ic="folder"></i><span class="lb">Files</span>
+					<button data-soon title="Handouts">
+						<i data-ic="folder"></i><span class="lb">Handouts</span>
 					</button>
 					<button data-open="notes" title="Notes">
 						<i data-ic="doc"></i><span class="lb">Notes</span>
 					</button>
-					<button data-soon title="Games">
-						<i data-ic="game"></i><span class="lb">Games</span>
+					<button data-soon title="Practice">
+						<i data-ic="game"></i><span class="lb">Practice</span>
 					</button>
-					<button data-soon title="AI">
-						<i data-ic="spark"></i><span class="lb">Study</span>
+					<button data-soon title="Desk AI">
+						<i data-ic="spark"></i><span class="lb">Desk</span>
 					</button>
-					<button data-soon title="Chat">
-						<i data-ic="chat"></i><span class="lb">Chat</span>
+					<button data-soon title="Tutor">
+						<i data-ic="chat"></i><span class="lb">Tutor</span>
 					</button>
-					<button data-open="settings" title="Settings">
-						<i data-ic="gear"></i><span class="lb">Settings</span>
+					<button data-open="settings" title="Options">
+						<i data-ic="gear"></i><span class="lb">Options</span>
 					</button>
 				</div>
 				<span class="sep"></span>
@@ -541,8 +545,8 @@
 					>Tab name
 					<select id="tabname">
 						<option value="none">Off</option>
-						<option value="drive">My Drive</option>
-						<option value="docs">Untitled document</option>
+						<option value="reading">Reading list</option>
+						<option value="sheet">Worksheet</option>
 						<option value="tab">New Tab</option>
 						<option value="custom">Custom</option>
 					</select>

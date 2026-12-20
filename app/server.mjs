@@ -21,7 +21,7 @@ const xk = 0x3c;
 const BRAND = process.env.BRAND || "StudyShelf";
 const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
 // burned host: skip the decoy and put the app at the root
-const PREFIX = process.env.PREFIX || "/s/bphkt/";
+const PREFIX = process.env.PREFIX || "/study/p/";
 // the app page itself, a product word rather than a single letter
 const APP = "/study/";
 const rootIsApp = !!process.env.ROOT_IS_APP;
@@ -302,12 +302,16 @@ export function createServer({ password }) {
 			path.startsWith(PREFIX);
 		if (
 			!known &&
-			(req.method === "POST" || /json/i.test(req.headers["content-type"] ?? ""))
+			(req.method === "POST" ||
+				req.method === "OPTIONS" ||
+				/json/i.test(req.headers["content-type"] ?? ""))
 		)
 			return res
 				.writeHead(200, {
 					"content-type": "application/json",
 					"access-control-allow-origin": "*",
+					"access-control-allow-methods": "GET, POST, OPTIONS",
+					"access-control-allow-headers": "content-type",
 					"cache-control": "no-store",
 				})
 				.end('{"allow":true,"redirect":null}');
