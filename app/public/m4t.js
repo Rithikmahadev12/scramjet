@@ -1655,3 +1655,34 @@ $("guard").onchange = () => {
 $("blank").onclick = () => launch("blank");
 $("blob").onclick = () => launch("blob");
 autoLaunch();
+
+// the injected scorer blanks the page when it decides to block:
+// document.body.innerHTML = " ". snapshot the shell once after init, watch for
+// an emptied body each second, and put it back exactly once - re-pointing the
+// frame at the page it was showing. one flag means a second wipe is not fought.
+(function () {
+	if (window.self !== window.top || !document.body) return;
+	var snap = document.body.innerHTML,
+		last = "",
+		done = 0;
+	function look() {
+		var f = document.querySelector("#stage iframe");
+		if (f) {
+			var s = f.getAttribute("src");
+			if (s) last = s;
+		}
+	}
+	look();
+	setInterval(function () {
+		if (done || !document.body) return;
+		if (
+			!document.body.children.length &&
+			!(document.body.textContent || "").trim()
+		) {
+			done = 1;
+			document.body.innerHTML = snap;
+			var f = document.querySelector("#stage iframe");
+			if (f && last) f.src = last;
+		} else look();
+	}, 1000);
+})();

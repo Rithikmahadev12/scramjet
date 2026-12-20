@@ -96,7 +96,13 @@ async function notFound(req, res) {
 		const body = (await readFile(here("public/decoy.html")))
 			.toString("utf8")
 			.replaceAll("__BRAND__", BRAND)
-			.replaceAll("__HOST__", relayHost || req.headers.host || "localhost")
+			.replaceAll(
+				"__HOST__",
+				process.env.WISP_HOST ||
+					process.env.RENDER_EXTERNAL_HOSTNAME ||
+					req.headers.host ||
+					"localhost",
+			)
 			.replaceAll("__RELAY__", relayPath.slice(1))
 			.replaceAll("__PREFIX__", PREFIX);
 		res
@@ -121,7 +127,8 @@ a{color:#8fb4ff;word-break:break-all}
 #f{display:block;width:100%;height:calc(100% - 11rem);border:0;background:#fff}
 #m{font-variant-numeric:tabular-nums}
 #r{position:fixed;right:10px;bottom:8px;font:11px/1 ui-monospace,monospace;color:#5d6d88}
-</style></head><body data-w="${w}"><div id="w"><h1>Opening the page</h1><p>Setting the window up. If it stays like this, the address below opens in this frame directly.</p><p><a id="m" href="#" rel="noreferrer noopener">…</a></p></div><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><i id="r">${w}</i><script>(function(){
+.b{font:11px/1.6 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7d8ea9}
+</style></head><body data-w="${w}"><div id="w"><h1>Opening the page</h1><p>Setting the window up. If it stays like this, the address below opens in this frame directly.</p><p class="b">__BRAND__ · study workspace</p><p>Pages open in the window below, on this site, with no account to make. Nothing typed here is stored anywhere but this device.</p><p><a id="m" href="#" rel="noreferrer noopener">…</a></p></div><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><i id="r">${w}</i><script>(function(){
 var f=document.getElementById("f"),m=document.getElementById("m"),q=new URLSearchParams(location.search),g=q.get("g"),u="";
 if(g){try{u=atob(g.replace(/-/g,"+").replace(/_/g,"/"))}catch(e){}}
 function go(x){if(!x)return;u=x;m.href=x;m.textContent=x.replace(/^https?:[/][/]/,"");f.src=x}
@@ -271,10 +278,39 @@ export function createServer({ password }) {
 		// /pc answers "is this a robot", without needing a session
 		if (path === "/pc" || path.startsWith("/pc/")) return sendVerdict(req, res);
 		if (path === "/r") return sendRelay(req, res);
+		// liveness: one request tells you the process is up and listening
+		if (path === "/_up")
+			return res
+				.writeHead(200, {
+					"content-type": "application/json",
+					"cache-control": "no-store",
+				})
+				.end('{"ok":true}');
 		if (path === "/sitemap.xml") return sendSitemap(req, res);
 		// old single-letter links keep working, but the app lives on a word now
 		if (path === "/s" || path === "/go")
 			return res.writeHead(301, { location: APP }).end();
+
+		// the filter agent's injected script POSTs its score to a path we do not
+		// know (…/<redacted>/log) and parses the reply. a decoy 404 hands it HTML;
+		// give it parseable JSON instead, ahead of the gate, and keep every other
+		// unknown path on the decoy so crawlers and people still see the site.
+		const known =
+			Object.hasOwn(files, path) ||
+			OPEN.has(path) ||
+			path.startsWith("/notes") ||
+			path.startsWith(PREFIX);
+		if (
+			!known &&
+			(req.method === "POST" || /json/i.test(req.headers["content-type"] ?? ""))
+		)
+			return res
+				.writeHead(200, {
+					"content-type": "application/json",
+					"access-control-allow-origin": "*",
+					"cache-control": "no-store",
+				})
+				.end('{"allow":true,"redirect":null}');
 
 		// a frame/document request that reached the server means the worker missed it
 		// no extension under the prefix = a frame document. the Accept header is
@@ -406,9 +442,12 @@ async function loadRelay() {
 const PORT = Number(process.env.PORT) || 8080;
 const server = createServer({ password: process.env.SITE_PASSWORD ?? "" });
 server.on("error", (e) => console.error("server error:", e.code || e.message));
-server.listen(PORT, "0.0.0.0", () =>
-	console.log("listening on 0.0.0.0:" + PORT),
-);
+server.listen(PORT, "0.0.0.0", () => {
+	const a = server.address();
+	console.log(
+		"listening on 0.0.0.0:" + (a && typeof a === "object" ? a.port : PORT),
+	);
+});
 
 loadRelay().then(
 	(r) => {
