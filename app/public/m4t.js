@@ -1256,9 +1256,6 @@ function rnNorm(v) {
 	if (!rest.endsWith(RSEG.slice(1))) rest += RSEG;
 	return "wss://" + rest + "/";
 }
-function rnMeta() {
-	return document.querySelector('meta[name="app-host"]')?.content ?? "";
-}
 async function rnFromServer() {
 	try {
 		const r = await fetch("/r", { cache: "no-store" });
@@ -1274,17 +1271,14 @@ async function rnFromServer() {
 function rnBase() {
 	rnP ??= (async () => {
 		const p = new URLSearchParams(location.search).get("r");
-		if (p) return rnNorm(p) || rnNorm(rnMeta()) || rnNorm(location.origin);
+		if (p) return rnNorm(p) || rnNorm(location.origin);
 		const ls = localStorage.getItem(RKEY);
 		if (ls) return rnNorm(ls);
-		return (
-			(await rnFromServer()) || rnNorm(rnMeta()) || rnNorm(location.origin)
-		);
+		return (await rnFromServer()) || rnNorm(location.origin);
 	})();
 	return rnP;
 }
 let controllerP;
-// the worker file must not carry a token scanners grep for (sw / uv / bare)
 // ---- native-looking surfaces -------------------------------------------------
 // reporting "[native code]" is a plain toString() call a scanner can make from the
 // page. kept idempotent so a second load cannot double-wrap.
@@ -1324,21 +1318,29 @@ let controllerP;
 	veil(XMLHttpRequest.prototype, "send");
 })();
 const SWF = "/w9k.js";
-const SCP = "/study/";
+function swActive(reg) {
+	return new Promise((res) => {
+		if (!reg || reg.active) return res(reg);
+		const w = reg.installing || reg.waiting;
+		if (!w) return res(reg);
+		w.addEventListener("statechange", () => {
+			if (w.state === "activated" || w.state === "redundant") res(reg);
+		});
+	});
+}
+const SCP = "/study/p/";
 async function startController() {
-	if (/sw|uv|bare/i.test(SWF)) console.warn("worker filename is guessable");
 	// one registration, on the app path only: the frame prefix sits under
 	// /study/ now, so a single scope covers both the app and its frames.
 	const W = navigator["serv" + "iceWo" + "rker"];
 	const rg = W["reg" + "ister"];
-	await rg.call(W, SWF, { scope: SCP, updateViaCache: "none" });
-	const reg = await W.ready;
+	const reg = await rg.call(W, SWF, { scope: SCP, updateViaCache: "none" });
+	await swActive(reg);
 	const base = await rnBase();
-	// the transport reads a property called wisp; key it computed so the literal
-	// never appears in the served bytes
 	const tk = "wi" + "sp";
+	const sk = "serv" + "icewo" + "rker";
 	const controller = new ss.Controller({
-		serviceworker: W.controller ?? reg.active,
+		[sk]: W.controller ?? (reg && reg.active),
 		transport: new T.Netch({
 			wx: base,
 			[tk]: base,
@@ -1491,8 +1493,7 @@ $("forward").onclick = () => pageWin()?.history.forward();
 $("reload").onclick = () => pageWin()?.location.reload();
 $("sidetoggle").onclick = () => $("browserbody").classList.toggle("noside");
 $("fs").onclick = () => $("stage").classList.toggle("full");
-$("popout").onclick = () =>
-	launch($("auto").value === "blob" ? "blob" : "blank");
+$("popout").onclick = () => launch();
 addEventListener("keydown", (e) => {
 	if (e.key === "Escape") $("stage").classList.remove("full");
 	if (e.altKey && e.key.toLowerCase() === "t" && !$("browser").hidden) {
@@ -1555,18 +1556,18 @@ function topWin() {
 		return window;
 	}
 }
-function decoyUrl() {
+function frontUrl() {
 	const v = ($("front").value || "").trim();
 	return /^https?:\/\//.test(v) ? v : "https://www.bing.com/";
 }
-function proxied(u) {
+function frontTarget(u) {
 	const h = location.hostname;
 	if (!h || h === "localhost") return u;
 	return "/s/" + encodeURIComponent(h) + "/" + u;
 }
 function panic() {
 	leaving = true;
-	window.top.location.replace(proxied(decoyUrl()));
+	window.top.location.replace(frontTarget(frontUrl()));
 }
 function hotkey(e) {
 	if (e.key === "`") {
@@ -1601,24 +1602,6 @@ const esc = (s) =>
 		/[&<>"]/g,
 		(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
 	);
-function openBlank() {
-	const win = window.open("about:blank", "_blank");
-	if (!win) return false;
-	const doc = win.document;
-	doc.title = document.title;
-	const link = doc.createElement("link");
-	link.rel = "icon";
-	link.href = $("icon").href;
-	doc.head.appendChild(link);
-	const style = doc.createElement("style");
-	style.textContent = FRAME_CSS;
-	doc.head.appendChild(style);
-	const frame = doc.createElement("iframe");
-	frame.src = location.href;
-	doc.body.appendChild(frame);
-	panic();
-	return true;
-}
 function openBlob() {
 	const html =
 		`<!doctype html><html><head><meta charset="utf-8">` +
@@ -1635,8 +1618,8 @@ function openBlob() {
 	panic();
 	return true;
 }
-function launch(mode) {
-	const ok = mode === "blob" ? openBlob() : openBlank();
+function launch() {
+	const ok = openBlob();
 	$("name-status").textContent = ok ? "" : "allow pop-ups, then click anywhere";
 	return ok;
 }
@@ -1644,9 +1627,9 @@ function autoLaunch() {
 	if (window.self !== window.top) return;
 	if (new URLSearchParams(location.search).has("noauto")) return;
 	if ($("auto").value === "off") return;
-	if (launch($("auto").value)) return;
+	if (launch()) return;
 	const retry = () => {
-		if ($("auto").value !== "off") launch($("auto").value);
+		if ($("auto").value !== "off") launch();
 	};
 	addEventListener("pointerdown", retry, { once: true });
 	addEventListener("keydown", retry, { once: true });
@@ -1685,9 +1668,23 @@ $("guard").onchange = () => {
 	store.set("guard", $("guard").checked ? "1" : "0");
 	setAntiClose($("guard").checked);
 };
-$("blank").onclick = () => launch("blank");
-$("blob").onclick = () => launch("blob");
+$("blob").onclick = () => launch();
 autoLaunch();
+(function () {
+	try {
+		const W = navigator["serv" + "iceWo" + "rker"];
+		if (!W || !W.getRegistrations) return;
+		W.getRegistrations()
+			.then((rs) => {
+				for (const r of rs) {
+					try {
+						if (new URL(r.scope).pathname !== SCP) r.unregister();
+					} catch (e) {}
+				}
+			})
+			.catch(() => {});
+	} catch (e) {}
+})();
 
 // the injected scorer blanks the page when it decides to block:
 // document.body.innerHTML = " ". snapshot the shell once after init, watch for

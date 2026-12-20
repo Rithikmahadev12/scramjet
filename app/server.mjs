@@ -369,7 +369,7 @@ export function createServer({ password }) {
 		res
 			.writeHead(200, {
 				"content-type": "application/xml;charset=utf-8",
-				"cache-control": "public, max-age=600",
+				"cache-control": "no-store",
 			})
 			.end(body);
 	};
@@ -526,7 +526,7 @@ export function createServer({ password }) {
 							? "text/html;charset=utf-8"
 							: typeOf(path),
 					"accept-ranges": "bytes",
-					"cache-control": decoyRoute ? "public, max-age=600" : "no-store",
+					"cache-control": "no-store",
 				})
 				.end(body);
 		} catch {
