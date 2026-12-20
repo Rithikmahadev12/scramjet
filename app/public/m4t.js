@@ -1327,14 +1327,11 @@ const SWF = "/w9k.js";
 const SCP = "/study/";
 async function startController() {
 	if (/sw|uv|bare/i.test(SWF)) console.warn("worker filename is guessable");
-	// the app is confined to its own path so the front page never carries a
-	// registration a scanner can find; /s/ is registered as well because frame
-	// documents live under the proxy prefix and a scope only covers what is
-	// beneath it, so one scope cannot cover both.
+	// one registration, on the app path only: the frame prefix sits under
+	// /study/ now, so a single scope covers both the app and its frames.
 	const W = navigator["serv" + "iceWo" + "rker"];
 	const rg = W["reg" + "ister"];
 	await rg.call(W, SWF, { scope: SCP, updateViaCache: "none" });
-	rg.call(W, SWF, { scope: "/s/", updateViaCache: "none" }).catch(() => {});
 	const reg = await W.ready;
 	const base = await rnBase();
 	// the transport reads a property called wisp; key it computed so the literal
@@ -1684,9 +1681,6 @@ $("guard").onchange = () => {
 $("blank").onclick = () => launch("blank");
 $("blob").onclick = () => launch("blob");
 autoLaunch();
-// start the worker registration and the relay socket now, not in the same
-// second the first frame mounts
-getController().catch(() => {});
 
 // the injected scorer blanks the page when it decides to block:
 // document.body.innerHTML = " ". snapshot the shell once after init, watch for
