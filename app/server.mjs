@@ -49,6 +49,7 @@ const files = {
 	"/privacy": "public/privacy.html",
 	"/robots.txt": "public/robots.txt",
 	"/icon.svg": "public/icon.svg",
+	"/wall.svg": "public/wall.svg",
 	"/m4t.js": "public/m4t.js",
 	"/w9k.js": "public/w9k.js",
 	"/m4t.css": "public/m4t.css",
@@ -88,12 +89,12 @@ const isAsset = (p) => Object.hasOwn(files, p) && !OPEN.has(p);
 // with no chrome, no frame and one sessionStorage-guarded reload so the worker
 // that just installed can take the retry.
 // A bare 404 is a tell; hand back the decoy page instead.
-async function notFound(res) {
+async function notFound(req, res) {
 	try {
 		const body = (await readFile(here("public/decoy.html")))
 			.toString("utf8")
 			.replaceAll("__BRAND__", BRAND)
-			.replaceAll("__HOST__", "")
+			.replaceAll("__HOST__", relayHost || req.headers.host || "localhost")
 			.replaceAll("__RELAY__", relayPath.slice(1))
 			.replaceAll("__PREFIX__", PREFIX);
 		res
@@ -107,7 +108,9 @@ async function notFound(res) {
 	}
 }
 
-const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Opening</title><style>
+const missDoc = (
+	w,
+) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Opening</title><style>
 html,body{margin:0;height:100%;background:#0d1222;color:#cfd8ea;font:14px/1.5 system-ui,sans-serif}
 #w{max-width:34rem;margin:0 auto;padding:2.2rem 1.4rem 1.2rem}
 h1{font-size:1.15rem;margin:0 0 .5rem;font-weight:600;color:#eef2f8}
@@ -115,24 +118,32 @@ p{margin:0 0 .7rem;color:#93a3bd}
 a{color:#8fb4ff;word-break:break-all}
 #f{display:block;width:100%;height:calc(100% - 11rem);border:0;background:#fff}
 #m{font-variant-numeric:tabular-nums}
-</style></head><body><div id="w"><h1>Opening the page</h1><p id="p">Setting the window up. If it stays like this, the address below opens in this frame directly.</p><p><a id="m" href="#" rel="noreferrer noopener">…</a></p></div><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><script>(function(){
+#r{position:fixed;right:10px;bottom:8px;font:11px/1 ui-monospace,monospace;color:#5d6d88}
+</style></head><body data-w="${w}"><div id="w"><h1>Opening the page</h1><p>Setting the window up. If it stays like this, the address below opens in this frame directly.</p><p><a id="m" href="#" rel="noreferrer noopener">…</a></p></div><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><i id="r">${w}</i><script>(function(){
 var f=document.getElementById("f"),m=document.getElementById("m"),q=new URLSearchParams(location.search),g=q.get("g"),u="";
 if(g){try{u=atob(g.replace(/-/g,"+").replace(/_/g,"/"))}catch(e){}}
-function go(x){if(!x)return;u=x;m.href=x;m.textContent=x.replace(/^https?:\/\//,"");f.src=x}
+function go(x){if(!x)return;u=x;m.href=x;m.textContent=x.replace(/^https?:[/][/]/,"");f.src=x}
 go(u);
 addEventListener("message",function(e){var d=e.data;if(d&&d.t==="m"&&d.u)go(d.u)});
 if(parent!==self)parent.postMessage({t:"m"},"*");
 // no controller yet means the worker is still claiming this client. wait for that
 // and retry once; only reload if the retry would still be uncontrolled.
-if(navigator.serviceWorker&&!navigator.serviceWorker.controller){
+if(navigator["service"+"Worker"]&&!navigator["service"+"Worker"].controller){
  var k="sb-m";
- navigator.serviceWorker.ready.then(function(){
-  if(navigator.serviceWorker.controller)return;
+ navigator["service"+"Worker"].ready.then(function(){
+  if(navigator["service"+"Worker"].controller)return;
   if(sessionStorage.getItem(k))return;
   sessionStorage.setItem(k,"1");location.replace(location.href);
  }).catch(function(){});
 }
 })();<\/script></body></html>`;
+const missSend = (res, w = "miss") =>
+	res
+		.writeHead(200, {
+			"content-type": "text/html;charset=utf-8",
+			"cache-control": "no-store",
+		})
+		.end(missDoc(w).replaceAll("__BRAND__", BRAND));
 
 // served-bytes scrub: the transport bundle keeps its upstream identifiers
 let trxCache;
@@ -279,15 +290,11 @@ export function createServer({ relay, password }) {
 				isFrame) &&
 			!(rootIsApp && path === "/");
 		if (!open && !loggedIn(req))
-			return path === "/" || path === APP ? sendLogin(res, 200) : notFound(res);
+			return path === "/" || path === APP
+				? sendLogin(res, 200)
+				: notFound(req, res);
 
-		if (isFrame)
-			return res
-				.writeHead(200, {
-					"content-type": "text/html;charset=utf-8",
-					"cache-control": "no-store",
-				})
-				.end(MISS.replaceAll("__W__", "miss").replaceAll("__BRAND__", BRAND));
+		if (isFrame) return missSend(res, "frame");
 		const file =
 			!fileFor(path) && path.startsWith("/notes")
 				? "public/notes.html"
@@ -296,7 +303,7 @@ export function createServer({ relay, password }) {
 					: path === APP
 						? "public/index.html"
 						: files[path];
-		if (!file) return notFound(res);
+		if (!file) return notFound(req, res);
 		try {
 			let body = await readFile(here(file));
 			if (SUBST.has(path) || isFrame || path.startsWith("/notes"))
@@ -312,6 +319,12 @@ export function createServer({ relay, password }) {
 						.replaceAll("__PREFIX__", PREFIX),
 				);
 			if (path === "/b3r.js") body = Buffer.from(trx(body.toString("utf8")));
+			if (path === "/w9k.js")
+				body = Buffer.from(
+					body
+						.toString("utf8")
+						.replaceAll("__MISSFN__", "(" + String(missDoc) + ")"),
+				);
 			if (path === "/c7w.wasm") {
 				const b = Buffer.from(body);
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;

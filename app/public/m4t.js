@@ -145,6 +145,12 @@ const photo = (id, w) =>
 	`https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=${w}`;
 const walls = [
 	[
+		"paper",
+		"Study paper",
+		"/wall.svg",
+		"linear-gradient(160deg,#05070d,#141b33)",
+	],
+	[
 		"aurora",
 		"Aurora",
 		"photo-1531366936337-7c912a4589a7",
@@ -219,6 +225,8 @@ const walls = [
 ];
 const GRAD_INK = "linear-gradient(160deg,#05070d,#141b33)";
 function wallInfo(w, width = 2200, urlOverride) {
+	if (w === "paper")
+		return { src: "/wall.svg", fb: GRAD_INK, name: "Study paper" };
 	if (w === "url")
 		return {
 			src: urlOverride ?? state.wallurl,
@@ -256,7 +264,7 @@ function paintWall(node, src, fb, cb) {
 const DEFAULTS = {
 	name: "",
 	shell: "classic",
-	wall: "aurora",
+	wall: "paper",
 	wallurl: "",
 	accent: "#7aa7ff",
 	mode: "dark",
@@ -491,7 +499,7 @@ function toast(msg) {
 let curWallCss = GRAD_INK;
 let lastTiled = false;
 function pvHTML() {
-	return '<div class="pvbar"><i></i><i></i><i></i><b>YOUR JARVIS \u00b7 LIVE</b><em class="pvtag"></em></div><div class="pvscreen"><div class="pvclock time"></div><div class="pvdate"><span class="pvd"></span><span class="black pvw"></span></div><div class="pvsprite" data-sprite></div><div class="pvnotif"><b>Make it yours</b>Pick a wallpaper, a colour and a layout.</div><div class="pvwin a"></div><div class="pvwin b"></div><div class="pvdock"><i></i><i></i><i></i><i></i><i></i></div></div>';
+	return '<div class="pvbar"><i></i><i></i><i></i><b>YOUR DESK \u00b7 LIVE</b><em class="pvtag"></em></div><div class="pvscreen"><div class="pvclock time"></div><div class="pvdate"><span class="pvd"></span><span class="black pvw"></span></div><div class="pvsprite" data-sprite></div><div class="pvnotif"><b>Make it yours</b>Pick a wallpaper, a colour and a layout.</div><div class="pvwin a"></div><div class="pvwin b"></div><div class="pvdock"><i></i><i></i><i></i><i></i><i></i></div></div>';
 }
 for (const pv of document.querySelectorAll("[data-pv]"))
 	pv.innerHTML = pvHTML();
@@ -1373,6 +1381,7 @@ function selectTab(t) {
 	renderTabs();
 	paintTitle();
 }
+let seqId = 0;
 function newTab() {
 	const iframe = document.createElement("iframe");
 	iframe.title = "Page";
@@ -1422,7 +1431,7 @@ async function navigate(raw) {
 			t.title = new URL(url).hostname;
 		} catch {}
 		const c = await getController();
-		t.frame ??= c.createFrame(t.iframe);
+		t.frame ??= c.createFrame(t.iframe, String(++seqId).padStart(2, "0"));
 		t.frame.go(url);
 		if (active === t) selectTab(t);
 		else renderTabs();
@@ -1610,10 +1619,12 @@ function autoLaunch() {
 	addEventListener("keydown", retry, { once: true });
 }
 function restore(id, key, fallback) {
-	$(id).value = store.get(key, fallback);
-	if ($(id).value === "") $(id).value = fallback;
+	const n = $(id);
+	if (!n) return;
+	n.value = store.get(key, fallback);
+	if (n.value === "") n.value = fallback;
 }
-restore("cloak", "cloak", "none");
+restore("tabname", "cloak", "none");
 restore("auto", "auto", "off");
 $("cname").value = store.get("cname", "");
 $("cicon").value = store.get("cicon", "");

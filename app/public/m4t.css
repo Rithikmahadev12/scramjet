@@ -55,7 +55,8 @@ body {
 #wall {
 	position: fixed;
 	inset: 0;
-	background: #0b1224 center / cover no-repeat;
+	background: #0b1224 url(/wall.svg) center / cover no-repeat;
+	background-attachment: fixed;
 }
 #shade {
 	position: fixed;
