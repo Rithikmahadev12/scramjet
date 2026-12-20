@@ -1236,7 +1236,7 @@ const noteBox = $("notetext");
 noteBox.value = store.get("notes", "");
 noteBox.oninput = () => store.set("notes", noteBox.value);
 createCz($("settings-body"), { setup: false });
-const RKEY = "sb-rn";
+const RKEY = "sb-rk";
 const RSEG = "/__RELAY__";
 let rnP;
 function rnNorm(v) {
@@ -1398,11 +1398,18 @@ function paintTitle() {
 			? `${t.title} · ${BRAND}`
 			: `${BRAND} — study workspace`;
 }
+function hostOf(u) {
+	try {
+		return u ? new URL(u).hostname : "";
+	} catch {
+		return u || "";
+	}
+}
 function selectTab(t) {
 	active = t;
 	for (const x of tabs) x.iframe.hidden = x !== t || !x.url;
 	$("newtab").hidden = !!t.url;
-	$("address").value = t.url || "";
+	$("address").value = hostOf(t.url);
 	$("status").textContent = "";
 	renderTabs();
 	paintTitle();

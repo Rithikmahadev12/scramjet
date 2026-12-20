@@ -19,7 +19,7 @@ const ctl = "../packages/controller/dist/";
 
 const xk = 0x3c;
 const BRAND = process.env.BRAND || "StudyShelf";
-const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
+const relayPath = `/${(process.env.RELAY_PATH || "ws").replace(/^\/+|\/+$/g, "")}`;
 // burned host: skip the decoy and put the app at the root
 const PREFIX = process.env.PREFIX || "/study/p/";
 // the app page itself, a product word rather than a single letter

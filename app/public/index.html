@@ -8,7 +8,6 @@
 			content="A study workspace for computer science and maths: subject notes, a scratchpad and a window for reading sites without retyping addresses."
 		/>
 		<title>__BRAND__ — study workspace</title>
-		<meta name="app-host" content="wss://__HOST__/__RELAY__/" />
 		<link id="icon" rel="icon" type="image/svg+xml" href="/icon.svg" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link
@@ -330,9 +329,18 @@
 								<form id="go">
 									<div class="addr">
 										<i data-ic="globe"></i>
+										<span
+											class="mono cap"
+											style="
+												font-size: 10px;
+												letter-spacing: 0.14em;
+												text-transform: uppercase;
+												opacity: 0.55;
+											"
+											>look up</span
+										>
 										<input
 											id="address"
-											placeholder="an address, or a search"
 											aria-label="Address"
 											autocomplete="off"
 										/>
@@ -375,12 +383,17 @@
 										<h1 class="nt-brand">__BRAND__</h1>
 										<p>notes, practice and past papers in one window.</p>
 										<form id="ntform">
-											<input
-												id="ntq"
-												placeholder="an address, or a search"
-												aria-label="Search"
-												autocomplete="off"
-											/>
+											<span
+												class="mono cap"
+												style="
+													font-size: 10px;
+													letter-spacing: 0.14em;
+													text-transform: uppercase;
+													opacity: 0.55;
+												"
+												>look up</span
+											>
+											<input id="ntq" aria-label="Search" autocomplete="off" />
 											<span class="mono engine">BRAVE</span>
 											<i data-ic="arrow"></i>
 										</form>
@@ -451,8 +464,8 @@
 					<i data-ic="search"></i>
 					<input
 						id="dsearch"
-						placeholder="Search apps or the web"
-						aria-label="Search apps or the web"
+						placeholder="look for a page"
+						aria-label="Look for a page"
 					/>
 				</label>
 				<div class="apps">
@@ -503,8 +516,8 @@
 					</div>
 					<h1>welcome back</h1>
 					<p class="lead">
-						Your personal desktop inside a browser tab: apps, wallpapers and a
-						look that is yours. Pick a starting layout below.
+						Your own study space inside a browser tab: notes, layouts and a look
+						that is yours. Pick a starting layout below.
 					</p>
 					<label class="mono lbl" for="sname">WHAT SHOULD WE CALL YOU?</label>
 					<input
@@ -512,7 +525,7 @@
 						placeholder="Your name or a nickname (optional)"
 						autocomplete="off"
 					/>
-					<div class="mono lbl">CHOOSE YOUR DESKTOP</div>
+					<div class="mono lbl">CHOOSE YOUR LAYOUT</div>
 					<div class="layouts" id="layouts"></div>
 					<div class="sc-foot">
 						<button id="skip" class="link">Skip setup</button>
