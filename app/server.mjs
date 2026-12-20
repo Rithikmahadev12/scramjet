@@ -12,6 +12,8 @@ import { Buffer } from "node:buffer";
 import { classifyIp, clientIp } from "./ipclass.mjs";
 
 export const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+// resolved after the port is open; a slow or missing relay must not gate the bind
+let relay = null;
 const core = "../packages/core/dist/";
 const ctl = "../packages/controller/dist/";
 
@@ -167,7 +169,7 @@ const typeOf = (p) => {
 	return "text/javascript";
 };
 
-export function createServer({ relay, password }) {
+export function createServer({ password }) {
 	const week = 7 * 24 * 60 * 60;
 	const same = (a, b) =>
 		timingSafeEqual(
@@ -361,6 +363,10 @@ export function createServer({ relay, password }) {
 
 	server.on("upgrade", (req, socket, head) => {
 		socket.on("error", () => socket.destroy());
+		if (!relay) {
+			console.error("upgrade before relay ready");
+			return socket.destroy();
+		}
 		try {
 			const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
 			const bare = pathname.replace(/\/+$/, "");
@@ -377,9 +383,13 @@ export function createServer({ relay, password }) {
 	return server;
 }
 
-const relay = await (async () => {
+// the relay is optional at boot: resolve it in the background so a missing or
+// slow module can never hold the port shut. Render kills a service that has not
+// bound within the scan window, and the whole app is served without it.
+async function loadRelay() {
 	const tries = [
 		"@mercuryworkshop/wisp-js/server",
+		"@mercuryworkshop/wisp-js",
 		"../packages/bootstrap/node_modules/@mercuryworkshop/wisp-js/dist/server.js",
 		"../packages/runway/node_modules/@mercuryworkshop/wisp-js/dist/server.js",
 	];
@@ -391,12 +401,19 @@ const relay = await (async () => {
 		} catch {}
 	}
 	throw new Error("wisp-js server not found in node_modules");
-})();
-console.log("wisp relay:", typeof relay.routeRequest);
-const server = createServer({
-	relay,
-	password: process.env.SITE_PASSWORD ?? "",
-});
-server.listen(process.env.PORT || 8080, () =>
-	console.log(`http://localhost:${process.env.PORT || 8080}/`),
+}
+
+const PORT = Number(process.env.PORT) || 8080;
+const server = createServer({ password: process.env.SITE_PASSWORD ?? "" });
+server.on("error", (e) => console.error("server error:", e.code || e.message));
+server.listen(PORT, "0.0.0.0", () =>
+	console.log("listening on 0.0.0.0:" + PORT),
+);
+
+loadRelay().then(
+	(r) => {
+		relay = r;
+		console.log("relay ready:", typeof relay.routeRequest);
+	},
+	(e) => console.error("relay unavailable:", e.message),
 );
