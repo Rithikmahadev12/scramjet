@@ -176,6 +176,43 @@ const typeOf = (p) => {
 	return "text/javascript";
 };
 
+// ---- door pool -------------------------------------------------------------
+// one service answers on any hostname pointed at it, so a burnt address only
+// costs a request: DOORS lists fixed ones, /newdoor mints a fresh KeyCDN pull
+// zone through the API, and /door hands out a random live one.
+const DOOR_RE = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d+)?$/i;
+const doorHost = (v) => {
+	const h = String(v || "")
+		.trim()
+		.toLowerCase()
+		.replace(/^https?:\/\//, "")
+		.replace(/\/.*$/, "");
+	return DOOR_RE.test(h) && h.includes(".") ? h : "";
+};
+const DOOR_WORDS = [
+	"revision",
+	"notes",
+	"study",
+	"maths",
+	"science",
+	"lesson",
+	"worksheets",
+	"classwork",
+	"paper",
+	"topics",
+];
+const KEYCDN_ADD =
+	process.env.KEYCDN_API_URL || "https://api.keycdn.com/zones/add.json";
+const jsonOut = (res, code, obj, extra = {}) =>
+	res
+		.writeHead(code, {
+			"content-type": "application/json",
+			"cache-control": "no-store",
+			"access-control-allow-origin": "*",
+			...extra,
+		})
+		.end(JSON.stringify(obj));
+
 export function createServer({ password }) {
 	const week = 7 * 24 * 60 * 60;
 	const same = (a, b) =>
@@ -219,6 +256,98 @@ export function createServer({ password }) {
 				"cache-control": "no-store",
 			})
 			.end(JSON.stringify({ h: relayHost }));
+	};
+	const minted = new Set();
+	const doorPool = (req) => {
+		const out = [];
+		const add = (v) => {
+			const h = doorHost(v);
+			if (h && !out.includes(h)) out.push(h);
+		};
+		for (const v of String(process.env.DOORS || "").split(",")) add(v);
+		for (const v of minted) add(v);
+		add(req.headers["x-forwarded-host"] || req.headers.host || "");
+		return out;
+	};
+	const sendDoors = (req, res) =>
+		jsonOut(res, 200, {
+			doors: doorPool(req).map((h) => "https://" + h),
+		});
+	const sendDoor = (req, res) => {
+		const mine = doorHost(
+			req.headers["x-forwarded-host"] || req.headers.host || "",
+		);
+		const pool = doorPool(req);
+		const alt = pool.filter((h) => h !== mine);
+		const from = alt.length ? alt : pool;
+		const pick = from[Math.floor(Math.random() * from.length)] || mine;
+		if (!pick) return jsonOut(res, 404, { error: "no door" });
+		res
+			.writeHead(302, {
+				location: "https://" + pick + APP,
+				"cache-control": "no-store",
+			})
+			.end();
+	};
+	const sendNewDoor = async (req, res) => {
+		const k = new URL(req.url ?? "/", "http://x").searchParams.get("k") ?? "";
+		if (!loggedIn(req) && !(password && k && same(k, password)))
+			return jsonOut(res, 401, { error: "password needed" });
+		const key = (process.env.KEYCDN_API_KEY || "").trim();
+		if (!key) return jsonOut(res, 400, { error: "KEYCDN_API_KEY is not set" });
+		const origin = doorHost(
+			process.env.RENDER_EXTERNAL_HOSTNAME ||
+				relayHost ||
+				req.headers.host ||
+				"",
+		);
+		if (!origin) return jsonOut(res, 400, { error: "no origin host" });
+		const name =
+			DOOR_WORDS[Math.floor(Math.random() * DOOR_WORDS.length)] +
+			"-" +
+			randomBytes(2).toString("hex");
+		const form = new URLSearchParams({
+			name,
+			origin: "https://" + origin,
+			zone_type: "pull",
+			type: "https",
+		});
+		let text = "",
+			status = 0;
+		try {
+			const r = await fetch(KEYCDN_ADD, {
+				method: "POST",
+				headers: {
+					authorization: "Basic " + Buffer.from(key + ":").toString("base64"),
+					"content-type": "application/x-www-form-urlencoded",
+					accept: "application/json",
+				},
+				body: form.toString(),
+				signal: AbortSignal.timeout(20000),
+			});
+			status = r.status;
+			text = await r.text();
+		} catch (e) {
+			return jsonOut(res, 502, {
+				error: "keycdn: " + (e && e.message ? e.message : String(e)),
+			});
+		}
+		let j = null;
+		try {
+			j = JSON.parse(text);
+		} catch {}
+		const why = j && (j.error?.message || j.error || j.message);
+		if (status < 200 || status >= 300 || (j && j.status === "error"))
+			return jsonOut(res, 502, {
+				error: String(why || text.slice(0, 400) || "HTTP " + status),
+			});
+		const z = (j && (j.data?.zone || j.data || j.zone)) || {};
+		const host =
+			doorHost(z.url) ||
+			doorHost(z.name ? z.name + ".kxcdn.com" : "") ||
+			name + ".kxcdn.com";
+		minted.add(host);
+		return jsonOut(res, 200, { ok: true, door: "https://" + host, name });
 	};
 	const sendSitemap = (req, res) => {
 		const h = req.headers.host ?? "localhost";
@@ -278,6 +407,10 @@ export function createServer({ password }) {
 		// /pc answers "is this a robot", without needing a session
 		if (path === "/pc" || path.startsWith("/pc/")) return sendVerdict(req, res);
 		if (path === "/r") return sendRelay(req, res);
+		// doors: the pool, a random one, and minting a fresh pull zone
+		if (path === "/doors") return sendDoors(req, res);
+		if (path === "/door") return sendDoor(req, res);
+		if (path === "/newdoor") return sendNewDoor(req, res);
 		// liveness: one request tells you the process is up and listening
 		if (path === "/_up")
 			return res
