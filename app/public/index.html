@@ -4,6 +4,10 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
+		<meta
+			name="description"
+			content="A study workspace for computer science and maths: subject notes, a scratchpad and a window for reading sites without retyping addresses."
+		/>
 		<title>__BRAND__ — study workspace</title>
 		<meta name="app-host" content="wss://__HOST__/__RELAY__/" />
 		<link id="icon" rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -14,7 +18,7 @@
 		/>
 		<link rel="stylesheet" href="/yWKfq4f.css" />
 		<style>
-			/* a visible shell strip above the frame: a frame that is not exactly
+			/* a visible strip above the frame: a frame that is not exactly
 			   full viewport is not a single full-viewport frame any more */
 			#stage::before {
 				content: "";
@@ -31,6 +35,134 @@
 			}
 			#newtab {
 				top: 30px;
+			}
+			/* the page is a document, not a desktop: header, intro, window,
+			   footer, all in normal flow inside one scrolling column */
+			#doc {
+				position: absolute;
+				inset: 0;
+				overflow-y: auto;
+				overflow-x: hidden;
+				padding: 0 0 130px;
+			}
+			.site {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				padding: 14px max(20px, 6vw);
+			}
+			.site-brand {
+				font-weight: 600;
+				font-size: 19px;
+				text-decoration: none;
+				color: var(--ink);
+			}
+			.site-nav {
+				display: flex;
+				gap: 18px;
+				align-items: center;
+				font-size: 13px;
+			}
+			.site-nav a {
+				text-decoration: none;
+				color: var(--mut);
+			}
+			.site-nav a:hover {
+				color: var(--ink);
+			}
+			.site-nav .site-open {
+				border: 1px solid var(--line);
+				border-radius: 99px;
+				padding: 7px 14px;
+				color: var(--ink);
+			}
+			.intro {
+				max-width: 780px;
+				padding: 26px max(20px, 6vw) 18px;
+			}
+			.intro h1 {
+				margin: 0 0 12px;
+				font: 600 clamp(26px, 3.4vw, 40px) var(--ui);
+				letter-spacing: -0.01em;
+			}
+			.intro p {
+				margin: 0 0 12px;
+				color: var(--mut);
+				font-size: 15px;
+				line-height: 1.65;
+			}
+			.intro ul {
+				margin: 0;
+				padding-left: 20px;
+				color: var(--mut);
+				font-size: 14px;
+				line-height: 1.7;
+			}
+			.sites {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				padding: 6px max(20px, 6vw) 22px;
+			}
+			.sites a {
+				border: 1px solid var(--line);
+				border-radius: 99px;
+				padding: 7px 12px;
+				color: var(--mut);
+				font-size: 12.5px;
+				text-decoration: none;
+			}
+			.sites a:hover {
+				color: var(--ink);
+			}
+			/* place() positions every window absolutely; these win over its
+			   inline left/top/width/height so the window sits in the column */
+			#browser {
+				position: relative !important;
+				left: auto !important;
+				top: auto !important;
+				width: auto !important;
+				height: clamp(430px, 66vh, 720px) !important;
+				margin: 0 max(16px, 4vw);
+			}
+			#browser.max {
+				position: fixed !important;
+				inset: 12px 12px 96px !important;
+				height: auto !important;
+				margin: 0 !important;
+			}
+			footer.site {
+				display: grid;
+				gap: 4px;
+				margin-top: 22px;
+				padding: 16px max(20px, 6vw);
+				border-top: 1px solid var(--line);
+				color: var(--mut);
+				font-size: 12.5px;
+			}
+			footer.site a {
+				color: var(--mut);
+			}
+			#hero,
+			#spritebox,
+			#nowshow,
+			#weekcard {
+				display: none;
+			}
+			.apps button {
+				flex-direction: column;
+				gap: 3px;
+			}
+			.apps button .lb {
+				color: var(--mut);
+				font-size: 8.5px;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+			}
+			#newtab h1.nt-brand {
+				font-size: clamp(26px, 3.6vw, 50px);
+				letter-spacing: 0.06em;
 			}
 		</style>
 	</head>
@@ -77,150 +209,201 @@
 				</form>
 			</section>
 			<div class="sprite lock-sprite" data-sprite></div>
-			<div class="ospill"><i class="dot"></i>shell os</div>
+			<div class="ospill"><i class="dot"></i>study desk</div>
 		</main>
 
 		<div id="desk" hidden>
-			<div id="hero">
-				<div class="clock time"></div>
-				<div class="dateline">
-					<span id="dnum"></span><span class="black" id="dday"></span>
-				</div>
-				<div class="rule"></div>
-				<div class="mono tagline" id="tagline"></div>
-			</div>
-			<div id="spritebox">
-				<div class="sprite" data-sprite></div>
-				<button id="badge" class="badge mono"></button>
-			</div>
-			<div id="nowshow" class="mono"></div>
-			<aside id="weekcard" class="panel">
-				<div class="mono kick">THIS WEEK</div>
-				<b>Make it yours</b>
-				<p>Pick a wallpaper, a colour and a layout. It updates instantly.</p>
-				<div class="row">
-					<button id="wk-open" class="accent">Open Settings</button>
-					<button id="wk-later">Later</button>
-				</div>
-			</aside>
-
-			<section
-				class="window panel"
-				id="browser"
-				data-w="1180"
-				data-h="720"
-				hidden
-			>
-				<header class="bar">
-					<span class="ttl"
-						><i data-ic="globe"></i>Browser
-						<small class="mono">JARVIS://</small></span
-					>
-					<div class="wc">
-						<button data-fsw aria-label="Full screen">
-							<i data-ic="fullscreen"></i>
-						</button>
-						<button data-min aria-label="Minimize">–</button>
-						<button data-max aria-label="Maximize">▢</button>
-						<button data-close aria-label="Close">✕</button>
-					</div>
+			<div id="doc">
+				<header class="site">
+					<a class="site-brand" href="/">__BRAND__</a>
+					<nav class="site-nav">
+						<a href="/notes">Notes</a>
+						<a href="/about">About</a>
+						<a href="/privacy">Privacy</a>
+						<a class="site-open" href="/s">Workspace</a>
+					</nav>
 				</header>
-				<div class="browser" id="browserbody">
-					<aside class="side" id="side">
-						<div class="brand"><span class="logo"></span><b>__BRAND__</b></div>
-						<button id="newtab-btn" class="newtab">
-							<i data-ic="plus"></i>New tab<kbd>Alt T</kbd>
-						</button>
-						<div class="label mono">
-							<span>OPEN</span><span id="tabcount">01</span>
-						</div>
-						<div id="tablist"></div>
-						<div class="pinned">
-							<button data-soon title="Arcade">
-								<i data-ic="game"></i>Arcade
-							</button>
-							<button data-soon title="AI"><i data-ic="spark"></i>AI</button>
-							<button data-open="settings">
-								<i data-ic="gear"></i>Settings
-							</button>
-						</div>
-					</aside>
-					<div class="main">
-						<div class="toolbar">
-							<button id="sidetoggle" aria-label="Toggle sidebar">
-								<i data-ic="panel"></i>
-							</button>
-							<button id="back" aria-label="Back">
-								<i data-ic="back"></i>
-							</button>
-							<button id="forward" aria-label="Forward">
-								<i data-ic="fwd"></i>
-							</button>
-							<button id="reload" aria-label="Reload">
-								<i data-ic="reload"></i>
-							</button>
-							<form id="go">
-								<div class="addr">
-									<i data-ic="globe"></i>
-									<input
-										id="address"
-										placeholder="Search or enter a URL"
-										aria-label="Address"
-										autocomplete="off"
-									/>
-									<i data-ic="star"></i>
-									<kbd>Ctrl K</kbd>
-								</div>
-								<button class="gobtn mono">GO ↗</button>
-							</form>
-							<button id="fs" aria-label="Fullscreen page">
+				<section class="intro">
+					<h1>Read any site without leaving the page</h1>
+					<p>
+						__BRAND__ is a study workspace for computer science and maths. Type
+						an address, open a topic from the notes, and the page appears in the
+						window below with the notes and the scratchpad still beside it.
+					</p>
+					<p>
+						It is built for classroom machines where only a handful of sites are
+						reachable. Jumping from a question to a mark scheme is a click, not
+						a fresh address bar, and nothing is stored anywhere but this device.
+					</p>
+					<ul>
+						<li>
+							Notes for algorithms, algebra, databases, cells and circuits
+						</li>
+						<li>One window with a tab per topic, closable and reopenable</li>
+						<li>No sign-up, no account, no sync to wait for</li>
+					</ul>
+				</section>
+				<nav class="sites" aria-label="Popular subjects and sites">
+					<a data-site="https://www.bbc.co.uk/bitesize">BBC Bitesize</a>
+					<a data-site="https://www.khanacademy.org">Khan Academy</a>
+					<a data-site="https://en.wikipedia.org">Wikipedia</a>
+					<a data-site="https://www.desmos.com/calculator">Desmos</a>
+					<a data-site="https://senecalearning.com">Seneca</a>
+				</nav>
+				<div id="hero">
+					<div class="clock time"></div>
+					<div class="dateline">
+						<span id="dnum"></span><span class="black" id="dday"></span>
+					</div>
+					<div class="rule"></div>
+					<div class="mono tagline" id="tagline"></div>
+				</div>
+				<div id="spritebox">
+					<div class="sprite" data-sprite></div>
+					<button id="badge" class="badge mono"></button>
+				</div>
+				<div id="nowshow" class="mono"></div>
+				<aside id="weekcard" class="panel">
+					<div class="mono kick">THIS WEEK</div>
+					<b>Make it yours</b>
+					<p>Pick a wallpaper, a colour and a layout. It updates instantly.</p>
+					<div class="row">
+						<button id="wk-open" class="accent">Open Settings</button>
+						<button id="wk-later">Later</button>
+					</div>
+				</aside>
+
+				<section
+					class="window panel"
+					id="browser"
+					data-w="1180"
+					data-h="720"
+					hidden
+				>
+					<header class="bar">
+						<span class="ttl"
+							><i data-ic="globe"></i>Browser
+							<small class="mono">JARVIS://</small></span
+						>
+						<div class="wc">
+							<button data-fsw aria-label="Full screen">
 								<i data-ic="fullscreen"></i>
 							</button>
-							<button id="popout" aria-label="Open in a cloaked tab">
-								<i data-ic="popout"></i>
-							</button>
+							<button data-min aria-label="Minimize">–</button>
+							<button data-max aria-label="Maximize">▢</button>
+							<button data-close aria-label="Close">✕</button>
 						</div>
-						<span id="status" role="status"></span>
-						<div id="stage">
-							<div id="newtab">
-								<div class="nt-top">
-									<div>
-										<div class="ntclock time"></div>
-										<div class="mono ntdate" id="ntdate"></div>
-									</div>
-									<div class="nt-right">
-										<button id="nt-custom">
-											<i data-ic="brush"></i>Customize
-										</button>
-										<div class="mono nt-lines">
-											<span>◆ WELCOME BACK</span>
-											<span id="ntvisit"></span>
-											<span class="dim">CTRL K · COMMAND</span>
-										</div>
-									</div>
-								</div>
-								<div class="nt-mid">
-									<div class="sprite nt-sprite" data-sprite></div>
-									<div class="mono nt-sub">THE OPEN WEB, FROM HOME</div>
-									<h1>S h e l l</h1>
-									<p>wander anywhere — return whenever.</p>
-									<form id="ntform">
-										<span class="mono seek">SEEK</span>
+					</header>
+					<div class="browser" id="browserbody">
+						<aside class="side" id="side">
+							<div class="brand">
+								<span class="logo"></span><b>__BRAND__</b>
+							</div>
+							<button id="newtab-btn" class="newtab">
+								<i data-ic="plus"></i>New tab<kbd>Alt T</kbd>
+							</button>
+							<div class="label mono">
+								<span>OPEN</span><span id="tabcount">01</span>
+							</div>
+							<div id="tablist"></div>
+							<div class="pinned">
+								<button data-soon title="Arcade">
+									<i data-ic="game"></i>Arcade
+								</button>
+								<button data-soon title="AI"><i data-ic="spark"></i>AI</button>
+								<button data-open="settings">
+									<i data-ic="gear"></i>Settings
+								</button>
+							</div>
+						</aside>
+						<div class="main">
+							<div class="toolbar">
+								<button id="sidetoggle" aria-label="Toggle sidebar">
+									<i data-ic="panel"></i>
+								</button>
+								<button id="back" aria-label="Back">
+									<i data-ic="back"></i>
+								</button>
+								<button id="forward" aria-label="Forward">
+									<i data-ic="fwd"></i>
+								</button>
+								<button id="reload" aria-label="Reload">
+									<i data-ic="reload"></i>
+								</button>
+								<form id="go">
+									<div class="addr">
+										<i data-ic="globe"></i>
 										<input
-											id="ntq"
-											placeholder="Search the web or enter a URL"
-											aria-label="Search"
+											id="address"
+											placeholder="Search or enter a URL"
+											aria-label="Address"
 											autocomplete="off"
 										/>
-										<span class="mono engine">DUCKDUCKGO</span>
-										<i data-ic="arrow"></i>
-									</form>
+										<i data-ic="star"></i>
+										<kbd>Ctrl K</kbd>
+									</div>
+									<button class="gobtn mono">GO ↗</button>
+								</form>
+								<button id="fs" aria-label="Fullscreen page">
+									<i data-ic="fullscreen"></i>
+								</button>
+								<button id="popout" aria-label="Open in a separate tab">
+									<i data-ic="popout"></i>
+								</button>
+							</div>
+							<span id="status" role="status"></span>
+							<div id="stage">
+								<div id="newtab">
+									<div class="nt-top">
+										<div>
+											<div class="ntclock time"></div>
+											<div class="mono ntdate" id="ntdate"></div>
+										</div>
+										<div class="nt-right">
+											<button id="nt-custom">
+												<i data-ic="brush"></i>Customize
+											</button>
+											<div class="mono nt-lines">
+												<span>◆ WELCOME BACK</span>
+												<span id="ntvisit"></span>
+												<span class="dim">CTRL K · COMMAND</span>
+											</div>
+										</div>
+									</div>
+									<div class="nt-mid">
+										<div class="sprite nt-sprite" data-sprite></div>
+										<div class="mono nt-sub">THE OPEN WEB, FROM HOME</div>
+										<h1 class="nt-brand">__BRAND__</h1>
+										<p>wander anywhere — return whenever.</p>
+										<form id="ntform">
+											<span class="mono seek">SEEK</span>
+											<input
+												id="ntq"
+												placeholder="Search the web or enter a URL"
+												aria-label="Search"
+												autocomplete="off"
+											/>
+											<span class="mono engine">DUCKDUCKGO</span>
+											<i data-ic="arrow"></i>
+										</form>
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-			</section>
+				</section>
+
+				<footer class="site">
+					<div>
+						__BRAND__ · <a href="/notes">Notes</a> ·
+						<a href="/about">About</a> · <a href="/privacy">Privacy</a>
+					</div>
+					<div>
+						A small study workspace for computer science and maths, built for
+						classroom machines.
+					</div>
+				</footer>
+			</div>
 
 			<section
 				class="window panel"
@@ -276,15 +459,25 @@
 				</label>
 				<div class="apps">
 					<button data-open="browser" title="Browser">
-						<i data-ic="globe"></i>
+						<i data-ic="globe"></i><span class="lb">Browse</span>
 					</button>
-					<button data-soon title="Files"><i data-ic="folder"></i></button>
-					<button data-open="notes" title="Notes"><i data-ic="doc"></i></button>
-					<button data-soon title="Games"><i data-ic="game"></i></button>
-					<button data-soon title="AI"><i data-ic="spark"></i></button>
-					<button data-soon title="Chat"><i data-ic="chat"></i></button>
+					<button data-soon title="Files">
+						<i data-ic="folder"></i><span class="lb">Files</span>
+					</button>
+					<button data-open="notes" title="Notes">
+						<i data-ic="doc"></i><span class="lb">Notes</span>
+					</button>
+					<button data-soon title="Games">
+						<i data-ic="game"></i><span class="lb">Games</span>
+					</button>
+					<button data-soon title="AI">
+						<i data-ic="spark"></i><span class="lb">Study</span>
+					</button>
+					<button data-soon title="Chat">
+						<i data-ic="chat"></i><span class="lb">Chat</span>
+					</button>
 					<button data-open="settings" title="Settings">
-						<i data-ic="gear"></i>
+						<i data-ic="gear"></i><span class="lb">Settings</span>
 					</button>
 				</div>
 				<span class="sep"></span>
@@ -322,7 +515,7 @@
 						autocomplete="off"
 					/>
 					<div class="mono lbl">CHOOSE YOUR DESKTOP</div>
-					<div class="shells" id="shells"></div>
+					<div class="layouts" id="layouts"></div>
 					<div class="sc-foot">
 						<button id="skip" class="link">Skip setup</button>
 						<button id="make" class="primary">Make it yours →</button>
@@ -349,10 +542,10 @@
 		</div>
 
 		<div id="extras" hidden>
-			<div id="x-cloak">
+			<div id="x-name">
 				<label
-					>Tab cloak
-					<select id="cloak">
+					>Tab name
+					<select id="tabname">
 						<option value="none">Off</option>
 						<option value="drive">My Drive</option>
 						<option value="docs">Untitled document</option>
@@ -370,12 +563,12 @@
 					><input id="guard" type="checkbox" /> Ask before closing</label
 				>
 				<label
-					>Decoy address (press ` to jump there, opened through the proxy)<input
-						id="decoy"
+					>Front page (press ` to jump there, opened in the window)<input
+						id="front"
 						placeholder="https://www.bing.com/"
 				/></label>
 				<label
-					>Open cloaked tab on launch
+					>Open a separate tab on launch
 					<select id="auto">
 						<option value="off">Off</option>
 						<option value="blank">about:blank</option>
@@ -386,8 +579,8 @@
 					<button id="blank">Open in about:blank</button>
 					<button id="blob">Open in blob:</button>
 				</div>
-				<span id="cloak-status" role="status"></span>
-				<small>Add ?nocloak to the address to skip auto-launch once.</small>
+				<span id="name-status" role="status"></span>
+				<small>Add ?noauto to the address to skip auto-launch once.</small>
 			</div>
 			<div id="x-account">
 				<div class="rowb">

@@ -614,7 +614,7 @@ function opts(items, current, onPick) {
 	}
 	return w;
 }
-const extraNodes = { cloak: $("x-cloak"), account: $("x-account") };
+const extraNodes = { cloak: $("x-name"), account: $("x-account") };
 function createCz(host, { setup: setup }) {
 	let cur = "themes";
 	const panes = setup ? CZ_PANES : [...CZ_PANES, ...CZ_EXTRA];
@@ -696,9 +696,9 @@ function createCz(host, { setup: setup }) {
 					"Choose how windows behave. Fluid tiles them for you, classic lets you drag them around.",
 				),
 			);
-			const g = el("div", "shells");
+			const g = el("div", "layouts");
 			for (const [v, name, desc, ico, isNew] of SHELLS) {
-				const c = el("button", "shellcard");
+				const c = el("button", "layoutcard");
 				c.type = "button";
 				c.setAttribute("aria-pressed", String(state.shell === v));
 				const i = el("span", "ico");
@@ -946,10 +946,10 @@ function openSetup() {
 	applyState();
 }
 function renderShells() {
-	const g = $("shells");
+	const g = $("layouts");
 	g.textContent = "";
 	for (const [v, name, desc, ico, isNew] of SHELLS) {
-		const c = el("button", "shellcard");
+		const c = el("button", "layoutcard");
 		c.type = "button";
 		c.setAttribute("aria-pressed", String(state.shell === v));
 		const i = el("span", "ico");
@@ -1443,12 +1443,12 @@ const cloaks = {
 	tab: ["New Tab", "data:,"],
 };
 function cloakFor() {
-	if ($("cloak").value === "custom")
+	if ($("tabname").value === "custom")
 		return [
 			$("cname").value.trim() || cloaks.none[0],
 			$("cicon").value.trim() || "data:,",
 		];
-	return cloaks[$("cloak").value] || cloaks.none;
+	return cloaks[$("tabname").value] || cloaks.none;
 }
 function applyCloak(doc, link) {
 	const [title, href] = cloakFor();
@@ -1456,7 +1456,7 @@ function applyCloak(doc, link) {
 	link.href = href;
 }
 function showCustom() {
-	const on = $("cloak").value === "custom";
+	const on = $("tabname").value === "custom";
 	$("custom-name").hidden = !on;
 	$("custom-icon").hidden = !on;
 }
@@ -1470,7 +1470,7 @@ function topWin() {
 	}
 }
 function decoyUrl() {
-	const v = ($("decoy").value || "").trim();
+	const v = ($("front").value || "").trim();
 	return /^https?:\/\//.test(v) ? v : "https://www.bing.com/";
 }
 function proxied(u) {
@@ -1551,14 +1551,12 @@ function openBlob() {
 }
 function launch(mode) {
 	const ok = mode === "blob" ? openBlob() : openBlank();
-	$("cloak-status").textContent = ok
-		? ""
-		: "allow pop-ups, then click anywhere";
+	$("name-status").textContent = ok ? "" : "allow pop-ups, then click anywhere";
 	return ok;
 }
 function autoLaunch() {
 	if (window.self !== window.top) return;
-	if (new URLSearchParams(location.search).has("nocloak")) return;
+	if (new URLSearchParams(location.search).has("noauto")) return;
 	if ($("auto").value === "off") return;
 	if (launch($("auto").value)) return;
 	const retry = () => {
@@ -1575,13 +1573,13 @@ restore("cloak", "cloak", "none");
 restore("auto", "auto", "off");
 $("cname").value = store.get("cname", "");
 $("cicon").value = store.get("cicon", "");
-$("decoy").value = store.get("decoy", "https://www.bing.com/");
+$("front").value = store.get("decoy", "https://www.bing.com/");
 $("guard").checked = store.get("guard", "0") === "1";
 showCustom();
 applyCloak(document, $("icon"));
 setAntiClose($("guard").checked);
-$("cloak").onchange = () => {
-	store.set("cloak", $("cloak").value);
+$("tabname").onchange = () => {
+	store.set("cloak", $("tabname").value);
 	showCustom();
 	applyCloak(document, $("icon"));
 };
@@ -1594,7 +1592,7 @@ $("cicon").oninput = () => {
 	applyCloak(document, $("icon"));
 };
 $("auto").onchange = () => store.set("auto", $("auto").value);
-$("decoy").onchange = () => store.set("decoy", $("decoy").value);
+$("front").onchange = () => store.set("decoy", $("front").value);
 $("guard").onchange = () => {
 	store.set("guard", $("guard").checked ? "1" : "0");
 	setAntiClose($("guard").checked);
