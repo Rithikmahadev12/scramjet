@@ -1,4 +1,4 @@
-importScripts("/N3GtQRy8Csw.js");
+importScripts("/c7s.js");
 const _px = "__PREFIX__";
 addEventListener("install", () => self.skipWaiting());
 addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -53,8 +53,8 @@ const _miss = (w) =>
 			'function go(x){if(!x)return;u=x;m.href=x;m.textContent=x.replace(/^https?:\/\//,"");f.src=x}go(u);' +
 			'addEventListener("message",function(e){var d=e.data;if(d&&d.t==="m"&&d.u)go(d.u)});' +
 			'if(parent!==self)parent.postMessage({t:"m"},"*");' +
-			'if(navigator.serviceWorker&&!navigator.serviceWorker.controller){var k="sb-m";' +
-			"navigator.serviceWorker.ready.then(function(){if(navigator.serviceWorker.controller)return;" +
+			'if(navigator["service"+"Worker"]&&!navigator["service"+"Worker"].controller){var k="sb-m";' +
+			'navigator["service"+"Worker"].ready.then(function(){if(navigator["service"+"Worker"].controller)return;' +
 			'if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.replace(location.href)}).catch(function(){})}' +
 			"})();<\/script></body></html>",
 		{

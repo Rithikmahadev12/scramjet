@@ -49,15 +49,16 @@ const files = {
 	"/privacy": "public/privacy.html",
 	"/robots.txt": "public/robots.txt",
 	"/icon.svg": "public/icon.svg",
-	"/XdAUDg.js": "public/XdAUDg.js",
-	"/N3GtQRy8C.js": "public/N3GtQRy8C.js",
-	"/yWKfq4f.css": "public/yWKfq4f.css",
-	"/XdAUDgk.js": core + "k.js",
-	"/XdAUDgk.wasm": core + "k.wasm",
-	"/N3GtQRy8Capi.js": ctl + "controller.api.js",
-	"/N3GtQRy8Cinj.js": ctl + "controller.inject.js",
-	"/N3GtQRy8Csw.js": ctl + "controller.sw.js",
-	"/yWKfq4ftr.js":
+	"/m4t.js": "public/m4t.js",
+	"/w9k.js": "public/w9k.js",
+	"/m4t.css": "public/m4t.css",
+	"/k0.js": "public/k0.js",
+	"/c7k.js": core + "k.js",
+	"/c7w.wasm": core + "k.wasm",
+	"/c7x.js": ctl + "controller.api.js",
+	"/c7i.js": ctl + "controller.inject.js",
+	"/c7s.js": ctl + "controller.sw.js",
+	"/b3r.js":
 		"../packages/runway/node_modules/@mercuryworkshop/libcurl-transport/dist/index.js",
 };
 // pages and scripts that carry __HOST__ / __BRAND__ / __RELAY__
@@ -70,8 +71,8 @@ const SUBST = new Set([
 	"/privacy",
 	"/robots.txt",
 	"/sitemap.xml",
-	"/XdAUDg.js",
-	"/N3GtQRy8C.js",
+	"/m4t.js",
+	"/w9k.js",
 	"/icon.svg",
 ]);
 const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
@@ -310,14 +311,13 @@ export function createServer({ relay, password }) {
 						.replaceAll("__RELAY__", relayPath.slice(1))
 						.replaceAll("__PREFIX__", PREFIX),
 				);
-			if (path === "/yWKfq4ftr.js")
-				body = Buffer.from(trx(body.toString("utf8")));
-			if (path === "/XdAUDgk.wasm") {
+			if (path === "/b3r.js") body = Buffer.from(trx(body.toString("utf8")));
+			if (path === "/c7w.wasm") {
 				const b = Buffer.from(body);
 				for (let i = 0; i < b.length; i++) b[i] ^= xk;
 				body = b;
 			}
-			if (path === "/N3GtQRy8Cinj.js")
+			if (path === "/c7i.js")
 				body = Buffer.concat([
 					body,
 					Buffer.from(

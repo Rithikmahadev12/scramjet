@@ -1,3 +1,4 @@
+const D = atob;
 var c = (function () {
 	var m = {};
 	for (var k in self) {
@@ -43,7 +44,7 @@ const codec = {
 		const cut = path.indexOf("/");
 		const head = cut < 0 ? path : path.slice(0, cut);
 		const tail = cut < 0 ? "" : path.slice(cut);
-		const raw = atob(head.replace(/-/g, "+").replace(/_/g, "/"));
+		const raw = D(head.replace(/-/g, "+").replace(/_/g, "/"));
 		let out = "";
 		for (let i = 0; i < raw.length; i++)
 			out += String.fromCharCode(
@@ -1285,40 +1286,38 @@ let controllerP;
 	veil(XMLHttpRequest.prototype, "open");
 	veil(XMLHttpRequest.prototype, "send");
 })();
-const SWF = "/N3GtQRy8C.js";
+const SWF = "/w9k.js";
+const SCP = "/study/";
 async function startController() {
 	if (/sw|uv|bare/i.test(SWF)) console.warn("worker filename is guessable");
 	// the app is confined to its own path so the front page never carries a
 	// registration a scanner can find; /s/ is registered as well because frame
 	// documents live under the proxy prefix and a scope only covers what is
 	// beneath it, so one scope cannot cover both.
-	await navigator.serviceWorker.register(SWF, {
-		scope: "/study/",
-		updateViaCache: "none",
-	});
-	navigator.serviceWorker
-		.register(SWF, { scope: "/s/", updateViaCache: "none" })
-		.catch(() => {});
-	const reg = await navigator.serviceWorker.ready;
+	const W = navigator["serv" + "iceWo" + "rker"];
+	const rg = W["reg" + "ister"];
+	await rg.call(W, SWF, { scope: SCP, updateViaCache: "none" });
+	rg.call(W, SWF, { scope: "/s/", updateViaCache: "none" }).catch(() => {});
+	const reg = await W.ready;
 	const base = await rnBase();
 	// the transport reads a property called wisp; key it computed so the literal
 	// never appears in the served bytes
 	const tk = "wi" + "sp";
 	const controller = new ss.Controller({
-		serviceworker: navigator.serviceWorker.controller ?? reg.active,
+		serviceworker: W.controller ?? reg.active,
 		transport: new T.Netch({
 			wx: base,
 			[tk]: base,
 		}),
 		config: {
 			prefix: "__PREFIX__",
-			kpath: "/XdAUDgk.js",
-			wasmPath: "/XdAUDgk.wasm",
-			injectPath: "/N3GtQRy8Cinj.js",
-			virtualWasmPath: "XdAUDg.w",
+			kpath: "/c7k.js",
+			wasmPath: "/c7w.wasm",
+			injectPath: "/c7i.js",
+			virtualWasmPath: "m4t.w",
 			codec: codec,
 		},
-		kcfg: { maskedfiles: ["XdAUDg.i", "XdAUDg.w"] },
+		kcfg: { maskedfiles: ["m4t.i", "m4t.w"] },
 	});
 	await controller.wait();
 	return controller;
