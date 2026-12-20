@@ -20,6 +20,8 @@ const BRAND = process.env.BRAND || "StudyShelf";
 const relayPath = `/${(process.env.RELAY_PATH || "cJRPQJ9zV7nQ").replace(/^\/+|\/+$/g, "")}`;
 // burned host: skip the decoy and put the app at the root
 const PREFIX = process.env.PREFIX || "/s/bphkt/";
+// the app page itself, a product word rather than a single letter
+const APP = "/study/";
 const rootIsApp = !!process.env.ROOT_IS_APP;
 const ROOT_FILE = rootIsApp ? "public/index.html" : "public/decoy.html";
 const OPEN = new Set(
@@ -34,6 +36,7 @@ const OPEN = new Set(
 		"/notes",
 		"/s",
 		"/go",
+		APP,
 	].filter(Boolean),
 );
 
@@ -41,6 +44,7 @@ const OPEN = new Set(
 const files = {
 	"/": "public/index.html",
 	"/go": "public/index.html",
+	[APP]: "public/index.html",
 	"/about": "public/about.html",
 	"/privacy": "public/privacy.html",
 	"/robots.txt": "public/robots.txt",
@@ -61,6 +65,7 @@ const SUBST = new Set([
 	"/",
 	"/s",
 	"/go",
+	APP,
 	"/about",
 	"/privacy",
 	"/robots.txt",
@@ -101,7 +106,32 @@ async function notFound(res) {
 	}
 }
 
-const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>frame</title><style>html,body{margin:0;padding:0;height:100%;background:#0d1222;overflow:hidden}#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}#s{position:fixed;left:7px;bottom:7px;z-index:2;background:#000a;color:#8fa3c8;padding:2px 7px;border-radius:5px;font:12px system-ui}</style></head><body><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><div id="s">__W__</div><script>(function(){var f=document.getElementById("f"),q=new URLSearchParams(location.search),g=q.get("g");function go(u){if(u)f.src=u}if(g){try{go(atob(g.replace(/-/g,"+").replace(/_/g,"/")))}catch(e){}}else if(!sessionStorage.getItem("sb-m")){sessionStorage.setItem("sb-m","1");location.reload();return}addEventListener("message",function(e){var d=e.data;if(d&&d.t==="m"&&d.u)go(d.u)});if(parent!==self)parent.postMessage({t:"m"},"*")})();<\/script></body></html>`;
+const MISS = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Opening</title><style>
+html,body{margin:0;height:100%;background:#0d1222;color:#cfd8ea;font:14px/1.5 system-ui,sans-serif}
+#w{max-width:34rem;margin:0 auto;padding:2.2rem 1.4rem 1.2rem}
+h1{font-size:1.15rem;margin:0 0 .5rem;font-weight:600;color:#eef2f8}
+p{margin:0 0 .7rem;color:#93a3bd}
+a{color:#8fb4ff;word-break:break-all}
+#f{display:block;width:100%;height:calc(100% - 11rem);border:0;background:#fff}
+#m{font-variant-numeric:tabular-nums}
+</style></head><body><div id="w"><h1>Opening the page</h1><p id="p">Setting the window up. If it stays like this, the address below opens in this frame directly.</p><p><a id="m" href="#" rel="noreferrer noopener">…</a></p></div><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><script>(function(){
+var f=document.getElementById("f"),m=document.getElementById("m"),q=new URLSearchParams(location.search),g=q.get("g"),u="";
+if(g){try{u=atob(g.replace(/-/g,"+").replace(/_/g,"/"))}catch(e){}}
+function go(x){if(!x)return;u=x;m.href=x;m.textContent=x.replace(/^https?:\/\//,"");f.src=x}
+go(u);
+addEventListener("message",function(e){var d=e.data;if(d&&d.t==="m"&&d.u)go(d.u)});
+if(parent!==self)parent.postMessage({t:"m"},"*");
+// no controller yet means the worker is still claiming this client. wait for that
+// and retry once; only reload if the retry would still be uncontrolled.
+if(navigator.serviceWorker&&!navigator.serviceWorker.controller){
+ var k="sb-m";
+ navigator.serviceWorker.ready.then(function(){
+  if(navigator.serviceWorker.controller)return;
+  if(sessionStorage.getItem(k))return;
+  sessionStorage.setItem(k,"1");location.replace(location.href);
+ }).catch(function(){});
+}
+})();<\/script></body></html>`;
 
 // served-bytes scrub: the transport bundle keeps its upstream identifiers
 let trxCache;
@@ -228,6 +258,9 @@ export function createServer({ relay, password }) {
 		if (path === "/pc" || path.startsWith("/pc/")) return sendVerdict(req, res);
 		if (path === "/r") return sendRelay(req, res);
 		if (path === "/sitemap.xml") return sendSitemap(req, res);
+		// old single-letter links keep working, but the app lives on a word now
+		if (path === "/s" || path === "/go")
+			return res.writeHead(301, { location: APP }).end();
 
 		// a frame/document request that reached the server means the worker missed it
 		// no extension under the prefix = a frame document. the Accept header is
@@ -245,9 +278,7 @@ export function createServer({ relay, password }) {
 				isFrame) &&
 			!(rootIsApp && path === "/");
 		if (!open && !loggedIn(req))
-			return path === "/go" || path === "/"
-				? sendLogin(res, 200)
-				: notFound(res);
+			return path === "/" || path === APP ? sendLogin(res, 200) : notFound(res);
 
 		if (isFrame)
 			return res
@@ -261,7 +292,7 @@ export function createServer({ relay, password }) {
 				? "public/notes.html"
 				: path === "/"
 					? ROOT_FILE
-					: path === "/s" || path === "/go"
+					: path === APP
 						? "public/index.html"
 						: files[path];
 		if (!file) return notFound(res);
@@ -271,7 +302,10 @@ export function createServer({ relay, password }) {
 				body = Buffer.from(
 					body
 						.toString("utf8")
-						.replaceAll("__HOST__", req.headers.host ?? "localhost")
+						.replaceAll(
+							"__HOST__",
+							relayHost || req.headers.host || "localhost",
+						)
 						.replaceAll("__BRAND__", BRAND)
 						.replaceAll("__RELAY__", relayPath.slice(1))
 						.replaceAll("__PREFIX__", PREFIX),
@@ -300,7 +334,7 @@ export function createServer({ relay, password }) {
 			res
 				.writeHead(200, {
 					"content-type":
-						path === "/s" || isFrame || path.startsWith("/notes")
+						path === APP || isFrame || path.startsWith("/notes")
 							? "text/html;charset=utf-8"
 							: typeOf(path),
 					"accept-ranges": "bytes",

@@ -1247,13 +1247,58 @@ function rnBase() {
 }
 let controllerP;
 // the worker file must not carry a token scanners grep for (sw / uv / bare)
+// ---- native-looking surfaces -------------------------------------------------
+// reporting "[native code]" is a plain toString() call a scanner can make from the
+// page. kept idempotent so a second load cannot double-wrap.
+(function () {
+	const ts = Function.prototype.toString;
+	if (ts.__n) return;
+	const seen = new WeakSet();
+	const nat = function toString() {
+		return seen.has(this)
+			? "function " + (this.name || "") + "() { [native code] }"
+			: ts.call(this);
+	};
+	nat.__n = 1;
+	Function.prototype.toString = nat;
+	const veil = (o, k) => {
+		try {
+			const d = Object.getOwnPropertyDescriptor(o, k);
+			if (!d || typeof d.value !== "function" || seen.has(d.value)) return;
+			const v = d.value;
+			const w = function () {
+				return v.apply(this, arguments);
+			};
+			Object.defineProperty(w, "name", { value: v.name });
+			Object.defineProperty(w, "length", { value: v.length });
+			seen.add(w);
+			Object.defineProperty(o, k, {
+				value: w,
+				writable: d.writable,
+				configurable: d.configurable,
+				enumerable: d.enumerable,
+			});
+		} catch (e) {}
+	};
+	veil(window, "fetch");
+	veil(window, "WebSocket");
+	veil(XMLHttpRequest.prototype, "open");
+	veil(XMLHttpRequest.prototype, "send");
+})();
 const SWF = "/N3GtQRy8C.js";
 async function startController() {
 	if (/sw|uv|bare/i.test(SWF)) console.warn("worker filename is guessable");
+	// the app is confined to its own path so the front page never carries a
+	// registration a scanner can find; /s/ is registered as well because frame
+	// documents live under the proxy prefix and a scope only covers what is
+	// beneath it, so one scope cannot cover both.
 	await navigator.serviceWorker.register(SWF, {
-		scope: "/",
+		scope: "/study/",
 		updateViaCache: "none",
 	});
+	navigator.serviceWorker
+		.register(SWF, { scope: "/s/", updateViaCache: "none" })
+		.catch(() => {});
 	const reg = await navigator.serviceWorker.ready;
 	const base = await rnBase();
 	// the transport reads a property called wisp; key it computed so the literal

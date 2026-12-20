@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Allow: /study/
 
 Sitemap: https://__HOST__/sitemap.xml
