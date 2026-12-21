@@ -1328,7 +1328,7 @@ function swActive(reg) {
 		});
 	});
 }
-const SCP = "/study/p/";
+const SCP = "/study/";
 async function startController() {
 	// one registration, on the app path only: the frame prefix sits under
 	// /study/ now, so a single scope covers both the app and its frames.
