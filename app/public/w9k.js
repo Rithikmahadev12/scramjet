@@ -3,28 +3,30 @@ const _px = "__PREFIX__";
 addEventListener("install", () => self.skipWaiting());
 addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 const _n = [
+	"$q8",
 	"$ss",
 	"ss",
 	"$c",
-	"$q8",
 	"$q7Ctl",
 	"$q7Controller",
 	"$q7",
 	"$q",
 	"$__",
 ];
+const _ok = (v) =>
+	!!v && typeof v.shouldRoute === "function" && typeof v.route === "function";
 function _c() {
 	const g = self;
 	for (const n of _n) {
 		try {
 			const v = g[n];
-			if (v && typeof v.load === "function") return v;
+			if (_ok(v)) return v;
 		} catch (e) {}
 	}
 	for (const k in g) {
 		try {
 			const v = g[k];
-			if (v && typeof v.load === "function") return v;
+			if (_ok(v)) return v;
 		} catch (e) {}
 	}
 	return null;
@@ -48,7 +50,6 @@ const _miss = (w) =>
 	});
 addEventListener("fetch", (e) => {
 	const req = e.request;
-	if (req.method !== "GET") return;
 	let u;
 	try {
 		u = new URL(req.url);
@@ -57,19 +58,29 @@ addEventListener("fetch", (e) => {
 	}
 	if (u.origin !== location.origin) return;
 	if (!u.pathname.startsWith(_px) || u.pathname.length <= _px.length) return;
-	if ((req.headers.get("accept") || "").indexOf("text/html") < 0) return;
+	const nav =
+		req.mode === "navigate" ||
+		(req.headers.get("accept") || "").indexOf("text/html") >= 0;
 	const c = _pin(_c());
-	if (!c) return e.respondWith(_miss("w:none"));
+	if (!c) {
+		if (nav) e.respondWith(_miss("w:none"));
+		return;
+	}
 	let ok = false;
 	try {
 		ok = c.shouldRoute(e);
 	} catch (err) {
-		return e.respondWith(_miss("w:throw"));
+		if (nav) e.respondWith(_miss("w:throw"));
+		return;
 	}
-	if (!ok) return e.respondWith(_miss("w:skip"));
+	if (!ok) {
+		if (nav) e.respondWith(_miss("w:skip"));
+		return;
+	}
 	try {
-		e.respondWith(c.route(e));
+		const r = c.route(e);
+		e.respondWith(nav ? Promise.resolve(r).catch(() => _miss("w:route")) : r);
 	} catch (err) {
-		e.respondWith(_miss("w:route"));
+		if (nav) e.respondWith(_miss("w:route"));
 	}
 });
