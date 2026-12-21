@@ -1319,28 +1319,37 @@ let controllerP;
 })();
 const SWF = "/w9k.js";
 function swActive(reg) {
+	// resolve with the registration's ACTIVE WORKER, not the page's controller:
+	// the app page sits outside this scope, so navigator.serviceWorker.controller
+	// is null or the stale worker of the old /study/ registration. posting init
+	// there leaves the worker that actually serves /study/p/ with no tab.
 	return new Promise((res) => {
-		if (!reg || reg.active) return res(reg);
+		if (!reg) return res(null);
+		if (reg.active) return res(reg.active);
 		const w = reg.installing || reg.waiting;
-		if (!w) return res(reg);
+		if (!w) return res(reg.active || null);
+		const settle = () =>
+			res(reg.active || (w.state === "activated" ? w : null));
 		w.addEventListener("statechange", () => {
-			if (w.state === "activated" || w.state === "redundant") res(reg);
+			if (w.state === "activated") settle();
+			else if (w.state === "redundant") res(reg.active || null);
 		});
+		if (w.state === "activated") settle();
 	});
 }
-const SCP = "/study/";
+const SCP = "/study/p/";
 async function startController() {
-	// one registration, on the app path only: the frame prefix sits under
-	// /study/ now, so a single scope covers both the app and its frames.
+	// scope covers the FRAMES only: the app page at /study/ stays outside
+	// the worker's control, so a visit there is a plain document.
 	const W = navigator["serv" + "iceWo" + "rker"];
 	const rg = W["reg" + "ister"];
 	const reg = await rg.call(W, SWF, { scope: SCP, updateViaCache: "none" });
-	await swActive(reg);
+	const sw = await swActive(reg);
 	const base = await rnBase();
 	const tk = "wi" + "sp";
 	const sk = "serv" + "icewo" + "rker";
 	const controller = new ss.Controller({
-		[sk]: W.controller ?? (reg && reg.active),
+		[sk]: sw || (reg && reg.active) || W.controller,
 		transport: new T.Netch({
 			wx: base,
 			[tk]: base,
