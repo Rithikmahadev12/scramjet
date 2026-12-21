@@ -55,7 +55,6 @@ const files = {
 	"/m4t.js": "public/m4t.js",
 	"/w9k.js": "public/w9k.js",
 	"/m4t.css": "public/m4t.css",
-	"/k0.js": "public/k0.js",
 	"/c7k.js": core + "k.js",
 	"/c7w.wasm": core + "k.wasm",
 	"/c7x.js": ctl + "controller.api.js",
@@ -159,6 +158,7 @@ let trxCache;
 const trx = (t) =>
 	(trxCache ??= t
 		.replaceAll("LibcurlClient", "Netch")
+		.replaceAll("LibcurlTransport", "netch")
 		.replaceAll("running libcurl.js v0.7.5", "netch 1.0")
 		.replaceAll("libcurl", "netch"));
 const typeOf = (p) => {

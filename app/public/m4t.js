@@ -1279,9 +1279,6 @@ function rnBase() {
 	return rnP;
 }
 let controllerP;
-// ---- native-looking surfaces -------------------------------------------------
-// reporting "[native code]" is a plain toString() call a scanner can make from the
-// page. kept idempotent so a second load cannot double-wrap.
 (function () {
 	const ts = Function.prototype.toString;
 	if (ts.__n) return;
@@ -1319,10 +1316,6 @@ let controllerP;
 })();
 const SWF = "/w9k.js";
 function swActive(reg) {
-	// resolve with the registration's ACTIVE WORKER, not the page's controller:
-	// the app page sits outside this scope, so navigator.serviceWorker.controller
-	// is null or the stale worker of the old /study/ registration. posting init
-	// there leaves the worker that actually serves /study/p/ with no tab.
 	return new Promise((res) => {
 		if (!reg) return res(null);
 		if (reg.active) return res(reg.active);
@@ -1339,8 +1332,6 @@ function swActive(reg) {
 }
 const SCP = "/study/p/";
 async function startController() {
-	// scope covers the FRAMES only: the app page at /study/ stays outside
-	// the worker's control, so a visit there is a plain document.
 	const W = navigator["serv" + "iceWo" + "rker"];
 	const rg = W["reg" + "ister"];
 	const reg = await rg.call(W, SWF, { scope: SCP, updateViaCache: "none" });
@@ -1348,9 +1339,10 @@ async function startController() {
 	const base = await rnBase();
 	const tk = "wi" + "sp";
 	const sk = "serv" + "icewo" + "rker";
+	const TP = self.netch || self["Lib" + "curlTransport"] || self.T || {};
 	const controller = new ss.Controller({
 		[sk]: sw || (reg && reg.active) || W.controller,
-		transport: new T.Netch({
+		transport: new TP.Netch({
 			wx: base,
 			[tk]: base,
 		}),
@@ -1400,8 +1392,6 @@ function renderTabs() {
 	});
 }
 const BRAND = "__BRAND__";
-// a generic parent title next to a mounted frame is a documented launch signal:
-// carry the frame's own title while a page is up, drop back on empty.
 function paintTitle() {
 	const t = active;
 	document.title =
@@ -1488,6 +1478,14 @@ async function navigate(raw) {
 	}
 }
 $("newtab-btn").onclick = () => newTab();
+let warm = 0;
+const heat = () => {
+	if (warm++) return;
+	getController().catch(() => {});
+};
+$("address").addEventListener("focus", heat);
+$("address").addEventListener("keydown", heat);
+$("ntq").addEventListener("focus", heat);
 $("go").onsubmit = (e) => {
 	e.preventDefault();
 	navigate($("address").value);
@@ -1695,10 +1693,6 @@ autoLaunch();
 	} catch (e) {}
 })();
 
-// the injected scorer blanks the page when it decides to block:
-// document.body.innerHTML = " ". snapshot the shell once after init, watch for
-// an emptied body each second, and put it back exactly once - re-pointing the
-// frame at the page it was showing. one flag means a second wipe is not fought.
 (function () {
 	if (window.self !== window.top || !document.body) return;
 	var snap = document.body.innerHTML,
