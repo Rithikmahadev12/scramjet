@@ -117,7 +117,9 @@ export function createServer({ relay, password }) {
 	});
 
 	server.on("upgrade", (req, socket, head) => {
-		if (req.url === relayPath && loggedIn(req))
+		// cross-origin socket: the sid cookie is issued by the host in front and
+		// never rides along, so the path is the door here, not a session
+		if ((req.url ?? "").replace(/\?.*$/, "").replace(/\/+$/, "") === relayPath)
 			relay.routeRequest(req, socket, head);
 		else socket.destroy();
 	});

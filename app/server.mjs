@@ -541,14 +541,21 @@ export function createServer({ password }) {
 			return socket.destroy();
 		}
 		try {
-			const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
-			const bare = pathname.replace(/\/+$/, "");
-			if (bare === relayPath.replace(/\/+$/, "") && loggedIn(req)) {
-				req.url = bare + "/";
-				relay.routeRequest(req, socket, head);
-			} else {
-				socket.destroy();
-			}
+			const url = new URL(req.url ?? "/", "http://localhost");
+			const bare = url.pathname.replace(/\/+$/, "");
+			if (bare !== relayPath.replace(/\/+$/, "")) return socket.destroy();
+			// The socket is opened cross-origin, on the origin host, while the sid
+			// cookie was issued by the CDN host in front of it. A cross-origin
+			// upgrade carries no cookie at all (and SameSite=Lax would drop it on
+			// the way back), so a session can never be what this path checks: the
+			// path is the door. One password may still ride along as ?k= and is
+			// honoured when it is there, so the relay stays shut to whoever only
+			// guesses the segment.
+			const k = url.searchParams.get("k");
+			if (password && k && !loggedIn(req) && !same(k, password))
+				return socket.destroy();
+			req.url = bare + "/";
+			relay.routeRequest(req, socket, head);
 		} catch {
 			socket.destroy();
 		}
