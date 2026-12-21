@@ -1272,9 +1272,10 @@ function rnBase() {
 	rnP ??= (async () => {
 		const p = new URLSearchParams(location.search).get("r");
 		if (p) return rnNorm(p) || rnNorm(location.origin);
-		const ls = localStorage.getItem(RKEY);
-		if (ls) return rnNorm(ls);
-		return (await rnFromServer()) || rnNorm(location.origin);
+		try {
+			localStorage.removeItem(RKEY);
+		} catch {}
+		return rnNorm(location.origin);
 	})();
 	return rnP;
 }

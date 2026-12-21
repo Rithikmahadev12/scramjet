@@ -250,12 +250,18 @@ export function createServer({ password }) {
 	const relayHost =
 		process.env.WISP_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || "";
 	const sendRelay = (req, res) => {
+		// answer with the host you knocked on, so the socket follows the door
+		const asked = String(
+			req.headers["x-forwarded-host"] || req.headers.host || "",
+		)
+			.split(",")[0]
+			.trim();
 		res
 			.writeHead(200, {
 				"content-type": "application/json",
 				"cache-control": "no-store",
 			})
-			.end(JSON.stringify({ h: relayHost }));
+			.end(JSON.stringify({ h: process.env.WISP_HOST || asked || relayHost }));
 	};
 	const minted = new Set();
 	const doorPool = (req) => {
