@@ -1339,10 +1339,13 @@ async function startController() {
 	const base = await rnBase();
 	const tk = "wi" + "sp";
 	const sk = "serv" + "icewo" + "rker";
-	const TP = self.netch || self["Lib" + "curlTransport"] || self.T || {};
+	const txc = [self.netch, self["Lib" + "curlTransport"], self.T];
+	const NC = txc
+		.map((x) => (x && x.Netch) || (typeof x === "function" ? x : null))
+		.find(Boolean);
 	const controller = new ss.Controller({
 		[sk]: sw || (reg && reg.active) || W.controller,
-		transport: new TP.Netch({
+		transport: new NC({
 			wx: base,
 			[tk]: base,
 		}),
@@ -1478,14 +1481,6 @@ async function navigate(raw) {
 	}
 }
 $("newtab-btn").onclick = () => newTab();
-let warm = 0;
-const heat = () => {
-	if (warm++) return;
-	getController().catch(() => {});
-};
-$("address").addEventListener("focus", heat);
-$("address").addEventListener("keydown", heat);
-$("ntq").addEventListener("focus", heat);
 $("go").onsubmit = (e) => {
 	e.preventDefault();
 	navigate($("address").value);
