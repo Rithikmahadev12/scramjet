@@ -1,4 +1,4 @@
-var c = (function () {
+﻿var c = (function () {
 	var m = {};
 	for (var k in self) {
 		if (self[k] && typeof self[k] === "object" && self[k].Controller)
@@ -1400,8 +1400,8 @@ function paintTitle() {
 	const t = active;
 	document.title =
 		t && t.url && t.title
-			? `${t.title} · ${BRAND}`
-			: `${BRAND} — study workspace`;
+			? `${t.title} Â· ${BRAND}`
+			: `${BRAND} â€” study workspace`;
 }
 function hostOf(u) {
 	try {
@@ -1521,6 +1521,13 @@ mode(false);
 tick();
 applyState();
 if (user) unlock(user);
+try {
+	if (
+		window.self === window.top &&
+		!new URLSearchParams(location.search).has("lazy")
+	)
+		setTimeout(() => getController().catch(() => {}), 600);
+} catch (e) {}
 const icon = (color, text) =>
 	"data:image/svg+xml," +
 	encodeURIComponent(
