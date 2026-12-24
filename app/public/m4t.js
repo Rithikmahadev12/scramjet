@@ -1147,7 +1147,12 @@ function syncDock() {
 	for (const b of document.querySelectorAll("[data-open]"))
 		b.classList.toggle("on", !$(b.dataset.open).hidden);
 }
+let czReady = false;
 function showWin(id) {
+	if (id === "settings" && !czReady) {
+		czReady = true;
+		createCz($("settings-body"), { setup: false });
+	}
 	const w = $(id);
 	const was = w.hidden;
 	w.hidden = false;
@@ -1235,7 +1240,7 @@ $("dsearch").onkeydown = (e) => {
 const noteBox = $("notetext");
 noteBox.value = store.get("notes", "");
 noteBox.oninput = () => store.set("notes", noteBox.value);
-createCz($("settings-body"), { setup: false });
+
 const RKEY = "sb-rk";
 const RSEG = "/__RELAY__";
 let rnP;
@@ -1331,8 +1336,26 @@ function swActive(reg) {
 		if (w.state === "activated") settle();
 	});
 }
+let coreP;
+function loadCore() {
+	coreP ??= (async () => {
+		for (const src of ["/b3r.js", "/c7k.js", "/c7x.js"]) {
+			if (document.querySelector('script[src="' + src + '"]')) continue;
+			await new Promise((res, rej) => {
+				const s = document.createElement("script");
+				s.src = src;
+				s.onload = res;
+				s.onerror = rej;
+				document.head.append(s);
+			});
+		}
+		self.ss = self.c = self.$q8;
+	})();
+	return coreP;
+}
 const SCP = "/study/p/";
 async function startController() {
+	await loadCore();
 	const W = navigator["serv" + "iceWo" + "rker"];
 	const rg = W["reg" + "ister"];
 	const reg = await rg.call(W, SWF, { scope: SCP, updateViaCache: "none" });
@@ -1525,8 +1548,16 @@ try {
 	if (
 		window.self === window.top &&
 		!new URLSearchParams(location.search).has("lazy")
-	)
-		setTimeout(() => getController().catch(() => {}), 600);
+	) {
+		let warmed = false;
+		const warm = () => {
+			if (warmed) return;
+			warmed = true;
+			getController().catch(() => {});
+		};
+		for (const ev of ["pointerdown", "keydown", "focusin"])
+			addEventListener(ev, warm, { capture: true, passive: true });
+	}
 } catch (e) {}
 const icon = (color, text) =>
 	"data:image/svg+xml," +

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
@@ -7,13 +7,8 @@
 			name="description"
 			content="A study workspace for computer science and maths: subject notes, a scratchpad and a window for reading sites without retyping addresses."
 		/>
-		<title>__BRAND__ — study workspace</title>
+		<title>__BRAND__ â€” study workspace</title>
 		<link id="icon" rel="icon" type="image/svg+xml" href="/icon.svg" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@500;900&family=UnifrakturCook:wght@700&display=swap"
-		/>
 		<link rel="stylesheet" href="/m4t.css" />
 		<style>
 			#stage::before {
@@ -198,7 +193,7 @@
 					<p id="error" role="alert"></p>
 					<div class="card-foot">
 						<span>Accounts stay on this device</span>
-						<button type="button" id="guest" class="link">Guest →</button>
+						<button type="button" id="guest" class="link">Guest â†’</button>
 					</div>
 				</form>
 			</section>
@@ -283,9 +278,9 @@
 							<button data-fsw aria-label="Full screen">
 								<i data-ic="fullscreen"></i>
 							</button>
-							<button data-min aria-label="Minimize">–</button>
-							<button data-max aria-label="Maximize">▢</button>
-							<button data-close aria-label="Close">✕</button>
+							<button data-min aria-label="Minimize">â€“</button>
+							<button data-max aria-label="Maximize">â–¢</button>
+							<button data-close aria-label="Close">âœ•</button>
 						</div>
 					</header>
 					<div class="browser" id="browserbody">
@@ -347,7 +342,7 @@
 										<i data-ic="star"></i>
 										<kbd>Ctrl K</kbd>
 									</div>
-									<button class="gobtn mono">↗</button>
+									<button class="gobtn mono">â†—</button>
 								</form>
 								<button id="fs" aria-label="Fullscreen page">
 									<i data-ic="fullscreen"></i>
@@ -369,16 +364,16 @@
 												<i data-ic="brush"></i>Customize
 											</button>
 											<div class="mono nt-lines">
-												<span>◆ WELCOME BACK</span>
+												<span>â—† WELCOME BACK</span>
 												<span id="ntvisit"></span>
-												<span class="dim">CTRL K · COMMAND</span>
+												<span class="dim">CTRL K Â· COMMAND</span>
 											</div>
 										</div>
 									</div>
 									<div class="nt-mid">
 										<div class="sprite nt-sprite" data-sprite></div>
 										<div class="mono nt-sub">
-											NOTES · PRACTICE · PAST PAPERS
+											NOTES Â· PRACTICE Â· PAST PAPERS
 										</div>
 										<h1 class="nt-brand">__BRAND__</h1>
 										<p>notes, practice and past papers in one window.</p>
@@ -406,8 +401,8 @@
 
 				<footer class="site">
 					<div>
-						__BRAND__ · <a href="/notes">Notes</a> ·
-						<a href="/about">About</a> · <a href="/privacy">Privacy</a>
+						__BRAND__ Â· <a href="/notes">Notes</a> Â·
+						<a href="/about">About</a> Â· <a href="/privacy">Privacy</a>
 					</div>
 					<div>
 						A small study workspace for computer science and maths, built for
@@ -426,9 +421,9 @@
 				<header class="bar">
 					<span class="ttl"><i data-ic="gear"></i>Options</span>
 					<div class="wc">
-						<button data-min aria-label="Minimize">–</button>
-						<button data-max aria-label="Maximize">▢</button>
-						<button data-close aria-label="Close">✕</button>
+						<button data-min aria-label="Minimize">â€“</button>
+						<button data-max aria-label="Maximize">â–¢</button>
+						<button data-close aria-label="Close">âœ•</button>
 					</div>
 				</header>
 				<div id="settings-body"></div>
@@ -438,8 +433,8 @@
 				<header class="bar">
 					<span class="ttl"><i data-ic="doc"></i>Notes</span>
 					<div class="wc">
-						<button data-min aria-label="Minimize">–</button>
-						<button data-close aria-label="Close">✕</button>
+						<button data-min aria-label="Minimize">â€“</button>
+						<button data-close aria-label="Close">âœ•</button>
 					</div>
 				</header>
 				<textarea
@@ -452,7 +447,9 @@
 			<section class="window panel" id="soon" data-w="480" data-h="280" hidden>
 				<header class="bar">
 					<span class="ttl" id="soon-title"></span>
-					<div class="wc"><button data-close aria-label="Close">✕</button></div>
+					<div class="wc">
+						<button data-close aria-label="Close">âœ•</button>
+					</div>
 				</header>
 				<div class="soonbody mono">THIS APP IS COMING LATER.</div>
 			</section>
@@ -529,7 +526,7 @@
 					<div class="layouts" id="layouts"></div>
 					<div class="sc-foot">
 						<button id="skip" class="link">Skip setup</button>
-						<button id="make" class="primary">Make it yours →</button>
+						<button id="make" class="primary">Make it yours â†’</button>
 					</div>
 				</div>
 				<div class="pvcol">
@@ -598,9 +595,15 @@
 				</div>
 			</div>
 		</div>
-		<script defer src="/b3r.js"></script>
-		<script defer src="/c7k.js"></script>
-		<script defer src="/c7x.js"></script>
 		<script defer src="/m4t.js"></script>
+		<script>
+			addEventListener("load", function () {
+				var l = document.createElement("link");
+				l.rel = "stylesheet";
+				l.href =
+					"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@500;900&family=UnifrakturCook:wght@700&display=swap";
+				document.head.append(l);
+			});
+		</script>
 	</body>
 </html>
