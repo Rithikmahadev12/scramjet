@@ -1,4 +1,4 @@
-// run from the repo root after `./cv build`: node app/server.mjs
+﻿// run from the repo root after `./cv build`: node app/server.mjs
 import {
 	randomBytes,
 	createHash,
@@ -78,9 +78,14 @@ const SUBST = new Set([
 	"/icon.svg",
 ]);
 const fileFor = (p) => (Object.hasOwn(files, p) ? files[p] : undefined);
+// the door the visitor actually knocked on, not the origin behind it
+const askedHost = (req) =>
+	String(req.headers["x-forwarded-host"] || req.headers.host || "")
+		.split(",")[0]
+		.trim();
 
 // everything the map serves that is not a page: stylesheets, scripts, wasm.
-// these must load before anyone signs in — the sid cookie is per-host, so a
+// these must load before anyone signs in â€” the sid cookie is per-host, so a
 // session on the origin does not follow to the CDN, and every asset 404s into
 // the decoy page, leaving a raw unstyled form.
 const isAsset = (p) => Object.hasOwn(files, p) && !OPEN.has(p);
@@ -95,13 +100,7 @@ async function notFound(req, res) {
 		const body = (await readFile(here("public/decoy.html")))
 			.toString("utf8")
 			.replaceAll("__BRAND__", BRAND)
-			.replaceAll(
-				"__HOST__",
-				process.env.WISP_HOST ||
-					process.env.RENDER_EXTERNAL_HOSTNAME ||
-					req.headers.host ||
-					"localhost",
-			)
+			.replaceAll("__HOST__", askedHost(req) || relayHost || "localhost")
 			.replaceAll("__RELAY__", relayPath.slice(1))
 			.replaceAll("__PREFIX__", PREFIX);
 		res
@@ -127,7 +126,7 @@ a{color:#8fb4ff;word-break:break-all}
 #m{font-variant-numeric:tabular-nums}
 #r{position:fixed;right:10px;bottom:8px;font:11px/1 ui-monospace,monospace;color:#5d6d88}
 .b{font:11px/1.6 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7d8ea9}
-</style></head><body data-w="${w}"><div id="w"><h1>Opening the page</h1><p>Setting the window up. If it stays like this, the address below opens in this frame directly.</p><p class="b">__BRAND__ · study workspace</p><p>Pages open in the window below, on this site, with no account to make. Nothing typed here is stored anywhere but this device.</p><p><a id="m" href="#" rel="noreferrer noopener">…</a></p></div><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><i id="r">${w}</i><script>(function(){
+</style></head><body data-w="${w}"><div id="w"><h1>Opening the page</h1><p>Setting the window up. If it stays like this, the address below opens in this frame directly.</p><p class="b">__BRAND__ Â· study workspace</p><p>Pages open in the window below, on this site, with no account to make. Nothing typed here is stored anywhere but this device.</p><p><a id="m" href="#" rel="noreferrer noopener">â€¦</a></p></div><iframe id="f" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation"></iframe><i id="r">${w}</i><script>(function(){
 var f=document.getElementById("f"),m=document.getElementById("m"),q=new URLSearchParams(location.search),g=q.get("g"),u="";
 if(g){try{u=atob(g.replace(/-/g,"+").replace(/_/g,"/"))}catch(e){}}
 function go(x){if(!x)return;u=x;m.href=x;m.textContent=x.replace(/^https?:[/][/]/,"");f.src=x}
@@ -431,7 +430,7 @@ export function createServer({ password }) {
 			return res.writeHead(301, { location: APP }).end();
 
 		// the filter agent's injected script POSTs its score to a path we do not
-		// know (…/<redacted>/log) and parses the reply. a decoy 404 hands it HTML;
+		// know (â€¦/<redacted>/log) and parses the reply. a decoy 404 hands it HTML;
 		// give it parseable JSON instead, ahead of the gate, and keep every other
 		// unknown path on the decoy so crawlers and people still see the site.
 		const known =
@@ -491,10 +490,7 @@ export function createServer({ password }) {
 				body = Buffer.from(
 					body
 						.toString("utf8")
-						.replaceAll(
-							"__HOST__",
-							relayHost || req.headers.host || "localhost",
-						)
+						.replaceAll("__HOST__", askedHost(req) || relayHost || "localhost")
 						.replaceAll("__BRAND__", BRAND)
 						.replaceAll("__RELAY__", relayPath.slice(1))
 						.replaceAll("__PREFIX__", PREFIX),
