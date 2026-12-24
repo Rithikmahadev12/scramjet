@@ -1,18 +1,22 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<title>
-			__BRAND__ — free revision notes for computer science and maths
+			__BRAND__ â€” free revision notes for computer science and maths
 		</title>
 		<meta
 			name="description"
 			content="Free, exam-board aligned revision notes for GCSE and A-Level computer science, maths and the sciences. Written by students, checked by teachers."
 		/>
 		<meta name="robots" content="index,follow" />
-		<link rel="canonical" href="https://__HOST__/" />
-		<link id="icon" rel="icon" type="image/svg+xml" href="/icon.svg" />
+		<link
+			id="icon"
+			rel="icon"
+			type="image/svg+xml"
+			href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KCTxyZWN0IHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgcng9IjciIGZpbGw9IiMwYjYyZDYiIC8+Cgk8cGF0aCBkPSJNOCA5LjVoNy4yYzEgMCAxLjguOCAxLjggMS44VjIzYzAtMS0uOC0xLjYtMS44LTEuNkg4eiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjk1IiAvPgoJPHBhdGggZD0iTTI0IDkuNWgtNy4yYy0xIDAtMS44LjgtMS44IDEuOFYyM2MwLTEgLjgtMS42IDEuOC0xLjZIMjR6IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuNzIiIC8+Cgk8cmVjdCB4PSI4IiB5PSIyNC40IiB3aWR0aD0iMTYiIGhlaWdodD0iMS41IiByeD0iLjc1IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuNTUiIC8+Cjwvc3ZnPgo="
+		/>
 		<style>
 			:root {
 				--ink: #16202b;
@@ -176,45 +180,45 @@
 				<p class="lede">
 					Short, exam-board aligned notes for GCSE and A-Level computer science,
 					maths and the sciences. No account, no adverts, no video to sit
-					through — just the content you need to revise.
+					through â€” just the content you need to revise.
 				</p>
 			</section>
 
 			<h2>Popular this term</h2>
 			<div class="grid">
 				<a class="card" href="/notes/algorithms"
-					><b>Sorting and searching</b><em>CS · algorithms</em></a
+					><b>Sorting and searching</b><em>CS Â· algorithms</em></a
 				>
 				<a class="card" href="/notes/complexity"
-					><b>Big-O notation</b><em>CS · complexity</em></a
+					><b>Big-O notation</b><em>CS Â· complexity</em></a
 				>
 				<a class="card" href="/notes/databases"
-					><b>Relational databases</b><em>CS · SQL</em></a
+					><b>Relational databases</b><em>CS Â· SQL</em></a
 				>
 				<a class="card" href="/notes/algebra"
-					><b>Quadratic equations</b><em>Maths · algebra</em></a
+					><b>Quadratic equations</b><em>Maths Â· algebra</em></a
 				>
 				<a class="card" href="/notes/cells"
-					><b>Cell structure</b><em>Biology · cells</em></a
+					><b>Cell structure</b><em>Biology Â· cells</em></a
 				>
 				<a class="card" href="/notes/circuits"
-					><b>Series and parallel circuits</b><em>Physics · electricity</em></a
+					><b>Series and parallel circuits</b><em>Physics Â· electricity</em></a
 				>
 			</div>
 
 			<h2>Subjects</h2>
 			<div class="grid">
 				<a class="card" href="/notes/algorithms"
-					><b>Computer science</b><em>GCSE · A-Level</em></a
+					><b>Computer science</b><em>GCSE Â· A-Level</em></a
 				>
 				<a class="card" href="/notes/algebra"
-					><b>Mathematics</b><em>GCSE · A-Level</em></a
+					><b>Mathematics</b><em>GCSE Â· A-Level</em></a
 				>
 				<a class="card" href="/notes/cells"
-					><b>Biology</b><em>GCSE · A-Level</em></a
+					><b>Biology</b><em>GCSE Â· A-Level</em></a
 				>
 				<a class="card" href="/notes/circuits"
-					><b>Physics</b><em>GCSE · A-Level</em></a
+					><b>Physics</b><em>GCSE Â· A-Level</em></a
 				>
 			</div>
 
@@ -228,8 +232,8 @@
 
 		<footer>
 			<div class="wrap">
-				__BRAND__ Notes · <a href="/study/">Open the workspace</a> ·
-				<a href="/about">About</a> · <a href="/privacy">Privacy</a> ·
+				__BRAND__ Notes Â· <a href="/study/">Open the workspace</a> Â·
+				<a href="/about">About</a> Â· <a href="/privacy">Privacy</a> Â·
 				<a href="/notes/algorithms">Subjects</a>
 			</div>
 		</footer>
@@ -278,15 +282,38 @@
 						})
 						.then(function (j) {
 							clearTimeout(to);
-							if (j && j["h"]) stay();
-							else go();
+							if (j && j["h"]) {
+								stay();
+								busy = false;
+							} else go();
 						})
 						.catch(function () {
 							clearTimeout(to);
 							tryOne(i + 1);
 						});
 				}
-				tryOne(0);
+				var armed = false;
+				function arm(e) {
+					if (armed) return;
+					armed = true;
+					if (e && e.target && e.target.closest && e.target.closest("a"))
+						done = 1;
+					var busy = false;
+					function warm(e) {
+						if (busy) return;
+						if (e && e.target && e.target.closest && e.target.closest("a")) {
+							done = 1;
+							return;
+						}
+						busy = true;
+						done = 0;
+						tryOne(0);
+					}
+					for (const ev of ["pointerdown", "keydown", "focusin"])
+						addEventListener(ev, warm, { capture: true, passive: true });
+				}
+				for (const ev of ["pointerdown", "keydown", "focusin"])
+					addEventListener(ev, arm, { capture: true, passive: true });
 			})();
 		</script>
 	</body>
